@@ -14,7 +14,7 @@ import { siteConfig } from "@/config/site";
 /** Brand lockup: the Vivo script mark with the agency name set as its tag. */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("flex items-end gap-1.5 text-foreground sm:gap-2.5", className)}>
+    <span className={cn("flex items-end gap-1.5 text-primary sm:gap-2.5", className)}>
       <VivoLogo className="h-11 w-auto sm:h-10" />
       <span className="mb-0.5 whitespace-nowrap font-serif text-[0.52rem] uppercase tracking-[0.16em] text-current opacity-80 sm:mb-1 sm:text-[0.6rem] sm:tracking-[0.42em]">
         Talent Agency

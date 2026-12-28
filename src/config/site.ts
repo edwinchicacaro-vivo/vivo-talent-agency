@@ -40,7 +40,7 @@ export const siteConfig = {
       { src: "/media/vivo-salsa-cast.jpg", width: 1920, height: 1280, position: "60% center", fit: "cover" as const, es: "Elenco de Un Amor Hecho Salsa", en: "Cast of Un Amor Hecho Salsa" },
       { src: "/media/vivo-salsa-solo.jpg", width: 1920, height: 1280, position: "72% center", fit: "cover" as const, es: "Bailarina de Un Amor Hecho Salsa", en: "Dancer in Un Amor Hecho Salsa" },
       { src: "/media/vivo-cristal.jpg", width: 1280, height: 1920, position: "center 32%", fit: "cover" as const, es: "Artista de Cristal con maquillaje y tocado de cristales", en: "Cristal performer with crystal makeup and headdress" },
-      { src: "/media/vivo-cristal-closeup.jpg", width: 1280, height: 1920, position: "center 30%", mobilePosition: "center 30%", fit: "cover" as const, es: "Primer plano de artista de Cristal con tocado plateado", en: "Close-up of Cristal performer with silver headdress" },
+      { src: "/media/vivo-cristal-closeup.jpg", width: 1280, height: 1920, position: "center 58%", mobilePosition: "center 30%", fit: "cover" as const, es: "Primer plano de artista de Cristal con tocado plateado", en: "Close-up of Cristal performer with silver headdress" },
     ],
     production: "/media/vivo-production-stage.jpg",
     categories: {

@@ -27,7 +27,7 @@ export function TalentRequest({
     <Dialog>
       <DialogTrigger asChild>
         <Button
-          variant={cover ? "luxOutline" : "lux"}
+          variant={cover ? "luxOutline" : proposal ? "lux" : "brand"}
           size="xl"
           className={
             cover
