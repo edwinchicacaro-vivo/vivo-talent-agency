@@ -3,15 +3,34 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import { SiteHeader } from '@/components/site/SiteHeader'
+import { Button } from '@/components/ui/button'
+import { useLang } from '@/i18n/lang'
+
+type ArtistProfile = {
+  id?: string
+  user_id?: string
+  status?: string
+  full_name?: string | null
+  artistic_name?: string | null
+  phone_whatsapp?: string | null
+  nationality?: string | null
+  main_category?: string | null
+  years_experience?: number | null
+  photos?: string[] | null
+  videos?: string[] | null
+  cv_url?: string | null
+}
 
 export default function PerfilPage() {
-  const [user, setUser] = useState<any>(null)
-  const [profile, setProfile] = useState<any>({})
+  const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
+  const [profile, setProfile] = useState<ArtistProfile>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [message, setMessage] = useState('')
   const router = useRouter()
+  const { tr } = useLang()
 
   useEffect(() => {
     async function load() {
@@ -44,6 +63,7 @@ export default function PerfilPage() {
   }, [router])
 
   async function handleSave() {
+    if (!user) return
     setSaving(true)
     setMessage('')
     const { error } = await supabase
@@ -55,7 +75,7 @@ export default function PerfilPage() {
     setSaving(false)
   }
 
-  function updateField(field: string, value: any) {
+  function updateField<K extends keyof ArtistProfile>(field: K, value: ArtistProfile[K]) {
     setProfile({ ...profile, [field]: value })
   }
 
@@ -95,7 +115,6 @@ export default function PerfilPage() {
       if (type === 'cv') {
         updateField('cv_url', url)
       } else {
-        // Guardar en artist_documents
         await supabase.from('artist_documents').insert({
           artist_id: profile.id,
           document_type: type,
@@ -108,62 +127,67 @@ export default function PerfilPage() {
     setUploading(false)
   }
 
+  const fieldClass = "w-full border border-input bg-background px-3 py-2 text-foreground"
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0B0A0F] flex items-center justify-center text-white">
-        Cargando perfil...
+      <div className="min-h-screen bg-background">
+        <SiteHeader page="artists" />
+        <div className="flex min-h-screen items-center justify-center text-foreground">
+          {tr("Cargando perfil...", "Loading profile...")}
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0A0F] text-white p-6 md:p-10">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
+    <div className="min-h-screen bg-background text-foreground">
+      <SiteHeader page="artists" />
+      <div className="mx-auto max-w-4xl px-5 pb-16 pt-32 lg:px-10">
+        <div className="mb-8 flex items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-serif">Mi perfil de artista</h1>
-            <p className="text-gray-400 text-sm">{user?.email}</p>
+            <p className="eyebrow">{tr("Portal de artistas", "Artist portal")}</p>
+            <h1 className="mt-3 font-display text-4xl">{tr("Mi perfil de artista", "My artist profile")}</h1>
+            <p className="mt-2 text-sm text-muted-foreground">{user?.email}</p>
           </div>
-          <button
+          <Button
+            variant="luxOutline"
             onClick={() => supabase.auth.signOut().then(() => router.push('/'))}
-            className="text-sm text-gray-400 hover:text-white border border-white/20 px-4 py-2 rounded"
           >
-            Cerrar sesión
-          </button>
+            {tr("Cerrar sesión", "Sign out")}
+          </Button>
         </div>
 
         <div className="space-y-8">
-          {/* Datos personales */}
-          <section className="bg-black/40 border border-white/10 rounded-xl p-6">
-            <h2 className="text-xl font-serif mb-4">Datos personales</h2>
-            <div className="grid md:grid-cols-2 gap-4">
+          <section className="border border-border bg-stage p-6">
+            <h2 className="mb-4 font-display text-2xl">{tr("Datos personales", "Personal details")}</h2>
+            <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Nombre completo</label>
-                <input value={profile.full_name || ''} onChange={(e) => updateField('full_name', e.target.value)} className="w-full bg-black/50 border border-white/20 rounded px-3 py-2" />
+                <label className="mb-1 block text-sm text-foreground/80">{tr("Nombre completo", "Full name")}</label>
+                <input value={profile.full_name || ''} onChange={(e) => updateField('full_name', e.target.value)} className={fieldClass} />
               </div>
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Nombre artístico</label>
-                <input value={profile.artistic_name || ''} onChange={(e) => updateField('artistic_name', e.target.value)} className="w-full bg-black/50 border border-white/20 rounded px-3 py-2" />
+                <label className="mb-1 block text-sm text-foreground/80">{tr("Nombre artístico", "Stage name")}</label>
+                <input value={profile.artistic_name || ''} onChange={(e) => updateField('artistic_name', e.target.value)} className={fieldClass} />
               </div>
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Teléfono / WhatsApp</label>
-                <input value={profile.phone_whatsapp || ''} onChange={(e) => updateField('phone_whatsapp', e.target.value)} className="w-full bg-black/50 border border-white/20 rounded px-3 py-2" />
+                <label className="mb-1 block text-sm text-foreground/80">{tr("Teléfono / WhatsApp", "Phone / WhatsApp")}</label>
+                <input value={profile.phone_whatsapp || ''} onChange={(e) => updateField('phone_whatsapp', e.target.value)} className={fieldClass} />
               </div>
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Nacionalidad</label>
-                <input value={profile.nationality || ''} onChange={(e) => updateField('nationality', e.target.value)} className="w-full bg-black/50 border border-white/20 rounded px-3 py-2" />
+                <label className="mb-1 block text-sm text-foreground/80">{tr("Nacionalidad", "Nationality")}</label>
+                <input value={profile.nationality || ''} onChange={(e) => updateField('nationality', e.target.value)} className={fieldClass} />
               </div>
             </div>
           </section>
 
-          {/* Disciplina */}
-          <section className="bg-black/40 border border-white/10 rounded-xl p-6">
-            <h2 className="text-xl font-serif mb-4">Disciplina y disponibilidad</h2>
-            <div className="grid md:grid-cols-2 gap-4">
+          <section className="border border-border bg-stage p-6">
+            <h2 className="mb-4 font-display text-2xl">{tr("Disciplina y disponibilidad", "Discipline and availability")}</h2>
+            <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Categoría principal</label>
-                <select value={profile.main_category || ''} onChange={(e) => updateField('main_category', e.target.value)} className="w-full bg-black/50 border border-white/20 rounded px-3 py-2">
-                  <option value="">Selecciona...</option>
+                <label className="mb-1 block text-sm text-foreground/80">{tr("Categoría principal", "Main category")}</label>
+                <select value={profile.main_category || ''} onChange={(e) => updateField('main_category', e.target.value)} className={fieldClass}>
+                  <option value="">{tr("Selecciona...", "Select...")}</option>
                   <option value="bailarines">Bailarines</option>
                   <option value="samba_garotas">Samba, Garotas y Carnaval</option>
                   <option value="musicos_cantantes">Músicos y Cantantes</option>
@@ -173,60 +197,59 @@ export default function PerfilPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Años de experiencia</label>
-                <input type="number" value={profile.years_experience || ''} onChange={(e) => updateField('years_experience', parseInt(e.target.value) || null)} className="w-full bg-black/50 border border-white/20 rounded px-3 py-2" />
+                <label className="mb-1 block text-sm text-foreground/80">{tr("Años de experiencia", "Years of experience")}</label>
+                <input type="number" value={profile.years_experience || ''} onChange={(e) => updateField('years_experience', parseInt(e.target.value) || null)} className={fieldClass} />
               </div>
             </div>
           </section>
 
-          {/* Fotos */}
-          <section className="bg-black/40 border border-white/10 rounded-xl p-6">
-            <h2 className="text-xl font-serif mb-4">Fotos (hasta 10)</h2>
+          <section className="border border-border bg-stage p-6">
+            <h2 className="mb-4 font-display text-2xl">{tr("Fotos (hasta 10)", "Photos (up to 10)")}</h2>
             <input type="file" accept="image/*" multiple onChange={handlePhotoUpload} disabled={uploading} className="text-sm" />
-            <div className="grid grid-cols-3 md:grid-cols-5 gap-2 mt-4">
+            <div className="mt-4 grid grid-cols-3 gap-2 md:grid-cols-5">
               {(profile.photos || []).map((url: string, i: number) => (
-                <img key={i} src={url} alt="" className="w-full h-24 object-cover rounded" />
+                // Artist uploads come from Supabase storage; keep a plain img so remote hosts stay flexible.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={i} src={url} alt="" className="h-24 w-full object-cover" />
               ))}
             </div>
           </section>
 
-          {/* Videos */}
-          <section className="bg-black/40 border border-white/10 rounded-xl p-6">
-            <h2 className="text-xl font-serif mb-4">Videos (hasta 10 enlaces)</h2>
+          <section className="border border-border bg-stage p-6">
+            <h2 className="mb-4 font-display text-2xl">{tr("Videos (hasta 10 enlaces)", "Videos (up to 10 links)")}</h2>
             <textarea
-              placeholder="Pega los enlaces (uno por línea)"
+              placeholder={tr("Pega los enlaces (uno por línea)", "Paste the links (one per line)")}
               value={(profile.videos || []).join('\n')}
               onChange={(e) => updateField('videos', e.target.value.split('\n').filter(Boolean))}
               rows={4}
-              className="w-full bg-black/50 border border-white/20 rounded px-3 py-2"
+              className={fieldClass}
             />
           </section>
 
-          {/* Documentos */}
-          <section className="bg-black/40 border border-white/10 rounded-xl p-6">
-            <h2 className="text-xl font-serif mb-4">CV y documentos</h2>
+          <section className="border border-border bg-stage p-6">
+            <h2 className="mb-4 font-display text-2xl">{tr("CV y documentos", "CV and documents")}</h2>
             <div className="space-y-3">
               <div>
-                <label className="block text-sm text-gray-300 mb-1">CV (PDF)</label>
+                <label className="mb-1 block text-sm text-foreground/80">{tr("CV (PDF)", "CV (PDF)")}</label>
                 <input type="file" accept=".pdf" onChange={(e) => handleDocumentUpload(e, 'cv')} disabled={uploading} />
-                {profile.cv_url && <p className="text-xs text-green-400 mt-1">CV subido</p>}
+                {profile.cv_url && <p className="mt-1 text-xs text-success">{tr("CV subido", "CV uploaded")}</p>}
               </div>
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Cédula / Documento</label>
+                <label className="mb-1 block text-sm text-foreground/80">{tr("Cédula / Documento", "ID document")}</label>
                 <input type="file" accept=".pdf" onChange={(e) => handleDocumentUpload(e, 'cedula')} disabled={uploading} />
               </div>
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Pasaporte</label>
+                <label className="mb-1 block text-sm text-foreground/80">{tr("Pasaporte", "Passport")}</label>
                 <input type="file" accept=".pdf" onChange={(e) => handleDocumentUpload(e, 'pasaporte')} disabled={uploading} />
               </div>
             </div>
           </section>
 
-          <button onClick={handleSave} disabled={saving || uploading} className="bg-[#CB1F39] hover:bg-[#a81a30] px-8 py-3 rounded font-medium">
-            {saving ? 'Guardando...' : uploading ? 'Subiendo...' : 'Guardar perfil'}
-          </button>
+          <Button onClick={handleSave} disabled={saving || uploading} variant="lux" size="xl">
+            {saving ? tr("Guardando...", "Saving...") : uploading ? tr("Subiendo...", "Uploading...") : tr("Guardar perfil", "Save profile")}
+          </Button>
 
-          {message && <p className="text-sm text-gray-300">{message}</p>}
+          {message && <p className="text-sm text-muted-foreground">{message}</p>}
         </div>
       </div>
     </div>

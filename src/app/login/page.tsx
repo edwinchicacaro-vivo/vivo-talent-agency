@@ -1,8 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { supabase } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import { SiteHeader } from '@/components/site/SiteHeader'
+import { Button } from '@/components/ui/button'
+import { useLang } from '@/i18n/lang'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -10,6 +14,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
   const router = useRouter()
+  const { tr } = useLang()
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
@@ -22,7 +27,7 @@ export default function LoginPage() {
     })
 
     if (error) {
-      setMessage(error.message)
+      setMessage(error.message === 'Failed to fetch' ? 'No pudimos conectar. Inténtalo de nuevo.' : error.message)
     } else {
       router.push('/perfil')
     }
@@ -30,47 +35,47 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0A0F] flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-black/50 border border-white/10 rounded-xl p-8">
-        <h1 className="text-3xl font-serif text-white mb-2">Iniciar sesión</h1>
-        <p className="text-gray-400 mb-6">Accede a tu perfil de artista.</p>
+    <div className="min-h-screen bg-background">
+      <SiteHeader page="artists" />
+      <div className="flex min-h-screen items-center justify-center px-4 pt-24">
+        <div className="w-full max-w-md border border-border bg-stage p-8">
+          <p className="eyebrow">{tr("Acceso de artistas", "Artist access")}</p>
+          <h1 className="mt-4 font-display text-4xl text-foreground">{tr("Iniciar sesión", "Sign in")}</h1>
+          <p className="mt-3 text-muted-foreground">{tr("Accede a tu perfil de artista.", "Access your artist profile.")}</p>
 
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">Correo electrónico</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full bg-black/50 border border-white/20 rounded px-3 py-2 text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-sm text-gray-300 mb-1">Contraseña</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full bg-black/50 border border-white/20 rounded px-3 py-2 text-white"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-[#CB1F39] hover:bg-[#a81a30] text-white py-3 rounded font-medium"
-          >
-            {loading ? 'Entrando...' : 'Entrar'}
-          </button>
-        </form>
+          <form onSubmit={handleLogin} className="mt-8 space-y-4">
+            <div>
+              <label className="mb-1 block text-sm text-foreground/80">{tr("Correo electrónico", "Email")}</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full border border-input bg-background px-3 py-2 text-foreground"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm text-foreground/80">{tr("Contraseña", "Password")}</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="w-full border border-input bg-background px-3 py-2 text-foreground"
+              />
+            </div>
+            <Button type="submit" variant="lux" size="xl" disabled={loading} className="w-full">
+              {loading ? tr("Entrando...", "Signing in...") : tr("Entrar", "Sign in")}
+            </Button>
+          </form>
 
-        {message && <p className="mt-4 text-sm text-center text-red-400">{message}</p>}
+          {message && <p className="mt-4 text-center text-sm text-destructive">{message}</p>}
 
-        <p className="mt-6 text-center text-sm text-gray-400">
-          ¿No tienes cuenta?{' '}
-          <a href="/register" className="text-[#F5A623] hover:underline">Regístrate</a>
-        </p>
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            {tr("¿No tienes cuenta?", "Don't have an account?")}{' '}
+            <Link href="/register" className="text-gold hover:underline">{tr("Regístrate", "Register")}</Link>
+          </p>
+        </div>
       </div>
     </div>
   )
