@@ -11,7 +11,7 @@ export function SiteFooter() {
   const link = "transition-colors hover:text-foreground";
   return (
     <footer id="contacto" className="section-divider section-editorial bg-stage">
-      <div className="mx-auto grid max-w-7xl gap-14 px-5 py-20 md:grid-cols-[1.3fr_1fr_1fr] lg:px-10">
+      <div className="home-footer-inner mx-auto grid max-w-7xl gap-14 px-5 py-20 md:grid-cols-[1.3fr_1fr_1fr] lg:gap-10 lg:px-8 lg:py-14 xl:px-10 xl:py-16 2xl:gap-14 2xl:py-20">
         <div>
           <Wordmark className="text-foreground" />
           <p className="mt-7 max-w-sm font-serif text-xl font-light italic leading-snug text-foreground/80">

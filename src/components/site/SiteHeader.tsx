@@ -50,13 +50,13 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
   }, []);
 
   const solid = page !== "home" || scrolled || open;
-  const navLink = "whitespace-nowrap text-[0.62rem] uppercase tracking-[0.16em] text-foreground/80 transition-colors hover:text-foreground xl:text-[0.68rem] xl:tracking-[0.2em]";
+  const navLink = "whitespace-nowrap text-[0.58rem] uppercase tracking-[0.12em] text-foreground/80 transition-colors hover:text-foreground xl:text-[0.64rem] xl:tracking-[0.16em] 2xl:text-[0.68rem] 2xl:tracking-[0.2em]";
 
   return (
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-40 transition-all duration-500",
-        solid ? "border-b border-border bg-stage/92 py-3" : "py-5",
+        solid ? "border-b border-border bg-stage/92 py-2" : "py-3.5",
       )}
     >
       {page === "home" && scrolled && !open ? (
@@ -75,12 +75,12 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
           <div className="absolute inset-0 bg-linear-to-r from-stage via-stage/65 to-stage/45" />
         </div>
       ) : null}
-      <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 lg:px-10">
+      <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 lg:gap-3 lg:px-6 xl:gap-4 xl:px-8 2xl:px-10">
         <Link href="/" aria-label="Vivo Talent Agency" className="shrink-0" onClick={() => setOpen(false)}>
           <Wordmark tone="header" />
         </Link>
 
-        <nav className="hidden items-center gap-4 lg:flex xl:gap-6" aria-label={tr("Principal", "Main")}>
+        <nav className="hidden items-center gap-3 lg:flex xl:gap-4 2xl:gap-6" aria-label={tr("Principal", "Main")}>
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} className={navLink}>
               {l(item)}
@@ -89,8 +89,8 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
         </nav>
 
         <div className="flex min-w-0 items-center gap-1 sm:gap-3">
-          <LanguageSwitch />
-          <Button asChild variant="brand" size="sm" className="shrink-0 px-2.5 text-[0.6rem] tracking-[0.12em] sm:px-4 sm:text-[0.65rem] sm:tracking-[0.24em]">
+          <LanguageSwitch className="lg:min-h-8" />
+          <Button asChild variant="brand" size="sm" className="h-8 shrink-0 px-2.5 text-[0.6rem] tracking-[0.12em] sm:px-4 sm:text-[0.65rem] sm:tracking-[0.24em]">
             <Link href="/acceso">{tr("Acceder", "Account access")}</Link>
           </Button>
           <button
