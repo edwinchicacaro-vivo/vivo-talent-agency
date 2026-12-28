@@ -19,6 +19,11 @@ export function isExpiringSoon(contract: Contract) {
   return days >= 0 && days <= (contract.alert_days ?? 30);
 }
 
+export function isActive(contract: Contract) {
+  const days = daysUntil(contract.end_date);
+  return days === null || days >= 0;
+}
+
 export function currentContract(contracts: Contract[]) {
   const active = contracts
     .filter((contract) => {

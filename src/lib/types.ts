@@ -20,11 +20,11 @@ export const ARTIST_STATUS_LABELS: Record<ArtistStatus, string> = {
 
 export const ARTIST_CATEGORIES = [
   { value: "bailarines", label: "Bailarines" },
-  { value: "samba_garotas", label: "Samba, Garotas y Carnaval" },
-  { value: "musicos_cantantes", label: "Músicos y Cantantes" },
-  { value: "acrobatas_circo", label: "Acróbatas y Circo" },
-  { value: "actores", label: "Actores y Artistas Integrales" },
+  { value: "musicos", label: "Músicos" },
+  { value: "cantantes", label: "Cantantes" },
+  { value: "acrobatas", label: "Acróbatas" },
   { value: "tecnicos", label: "Técnicos" },
+  { value: "otro", label: "Otro" },
 ] as const;
 
 export type ArtistProfile = {
@@ -81,15 +81,25 @@ export type Contract = {
 export type Offer = {
   id: string;
   title: string;
-  description: string;
+  description: string | null;
   event_date: string | null;
   place: string | null;
   deadline: string | null;
   image_url: string | null;
   category_filter: string | null;
+  contract_start_date?: string | null;
+  contract_end_date?: string | null;
+  salary?: string | null;
   created_by: string | null;
   created_at: string;
 };
+
+export function formatDateEs(value: string | null | undefined) {
+  if (!value) return null;
+  const [year, month, day] = value.slice(0, 10).split("-");
+  if (!year || !month || !day) return value;
+  return `${day}/${month}/${year}`;
+}
 
 export type OfferInterest = {
   id: string;

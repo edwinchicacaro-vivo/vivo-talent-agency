@@ -2,24 +2,27 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { OfferDetails } from "@/components/offers/OfferDetails";
 import { DEMO_ARTISTS, DEMO_INTERESTS, DEMO_OFFERS, isDemoMode } from "@/lib/demo";
 import { supabase } from "@/lib/supabase/client";
 import {
   ARTIST_CATEGORIES,
   artistDisplayName,
-  categoryLabel,
   type ArtistProfile,
   type Offer,
   type OfferInterest,
 } from "@/lib/types";
 
 const emptyForm = {
-  title: "",
-  description: "",
-  event_date: "",
-  place: "",
-  deadline: "",
   category_filter: "",
+  title: "",
+  place: "",
+  contract_start_date: "",
+  contract_end_date: "",
+  event_date: "",
+  deadline: "",
+  salary: "",
+  description: "",
 };
 
 export function OffersAdmin() {
@@ -27,6 +30,7 @@ export function OffersAdmin() {
   const [artists, setArtists] = useState<ArtistProfile[]>([]);
   const [interests, setInterests] = useState<OfferInterest[]>([]);
   const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [emailConfigured, setEmailConfigured] = useState<boolean | null>(null);
   const [message, setMessage] = useState("");
@@ -72,36 +76,51 @@ export function OffersAdmin() {
     };
   }, []);
 
-  async function createOffer() {
-    if (!form.title.trim() || !form.description.trim()) {
-      setError("El título y la descripción son obligatorios.");
+  function startEdit(offer: Offer) {
+    setEditingId(offer.id);
+    setForm({
+      category_filter: offer.category_filter ?? "",
+      title: offer.title,
+      place: offer.place ?? "",
+      contract_start_date: offer.contract_start_date ?? "",
+      contract_end_date: offer.contract_end_date ?? "",
+      event_date: offer.event_date ?? "",
+      deadline: offer.deadline ?? "",
+      salary: offer.salary ?? "",
+      description: offer.description ?? "",
+    });
+    setImageFile(null);
+  }
+
+  async function saveOffer(sendEmail: boolean) {
+    if (!form.title.trim()) {
+      setError("El nombre de la convocatoria es obligatorio.");
       return;
     }
     setSaving(true);
     setError("");
     setMessage("");
+    const payload = {
+      title: form.title.trim(),
+      description: form.description.trim() || null,
+      place: form.place || null,
+      contract_start_date: form.contract_start_date || null,
+      contract_end_date: form.contract_end_date || null,
+      event_date: form.event_date || null,
+      deadline: form.deadline || null,
+      salary: form.salary || null,
+      category_filter: form.category_filter || null,
+    };
+
     if (isDemoMode()) {
-      const offer: Offer = {
-        id: `demo-offer-${Date.now()}`,
-        title: form.title.trim(),
-        description: form.description.trim(),
-        event_date: form.event_date || null,
-        place: form.place || null,
-        deadline: form.deadline || null,
-        image_url: imageFile ? URL.createObjectURL(imageFile) : null,
-        category_filter: form.category_filter || null,
-        created_by: "demo-admin",
-        created_at: new Date().toISOString(),
-      };
-      setOffers([offer, ...offers]);
+      setMessage(editingId ? "Convocatoria actualizada." : "Convocatoria creada.");
       setForm(emptyForm);
-      setImageFile(null);
-      setMessage("Oferta creada. Los correos no están configurados en este entorno de demostración.");
+      setEditingId(null);
       setSaving(false);
       return;
     }
 
-    let imageUrl: string | null = null;
+    let imageUrl: string | undefined;
     if (imageFile) {
       const ext = imageFile.name.split(".").pop();
       const path = `offers/${Date.now()}.${ext}`;
@@ -115,47 +134,55 @@ export function OffersAdmin() {
     }
 
     const { data: userData } = await supabase.auth.getUser();
-    const { data: created, error: insertError } = await supabase
-      .from("offers")
-      .insert({
-        title: form.title.trim(),
-        description: form.description.trim(),
-        event_date: form.event_date || null,
-        place: form.place || null,
-        deadline: form.deadline || null,
-        image_url: imageUrl,
-        category_filter: form.category_filter || null,
-        created_by: userData.user?.id ?? null,
-      })
-      .select()
-      .single();
-
-    if (insertError || !created) {
-      setError(insertError?.message || "No se pudo crear la oferta.");
+    const write = editingId
+      ? supabase.from("offers").update({ ...payload, ...(imageUrl ? { image_url: imageUrl } : {}) }).eq("id", editingId).select().single()
+      : supabase.from("offers").insert({ ...payload, image_url: imageUrl ?? null, created_by: userData.user?.id ?? null }).select().single();
+    const { data: saved, error: saveError } = await write;
+    if (saveError || !saved) {
+      setError(saveError?.message || "No se pudo guardar la convocatoria.");
       setSaving(false);
       return;
     }
 
-    const { data: sessionData } = await supabase.auth.getSession();
-    const notify = await fetch("/api/admin/offers/notify", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${sessionData.session?.access_token ?? ""}`,
-      },
-      body: JSON.stringify({ offerId: created.id }),
-    });
-    const notifyJson = (await notify.json()) as { skipped?: boolean; sent?: number; error?: string };
-    if (notifyJson.skipped) {
-      setMessage("Oferta publicada. Los correos no están configurados (faltan RESEND_API_KEY o RESEND_FROM).");
-    } else if (!notify.ok) {
-      setMessage("Oferta publicada, pero el envío de correos falló: " + (notifyJson.error || "error desconocido"));
+    if (sendEmail && !editingId) {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const notify = await fetch("/api/admin/offers/notify", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionData.session?.access_token ?? ""}`,
+        },
+        body: JSON.stringify({ offerId: saved.id }),
+      });
+      const notifyJson = (await notify.json()) as { skipped?: boolean; sent?: number; error?: string };
+      if (notifyJson.skipped) {
+        setMessage("Convocatoria publicada. Los correos no están configurados (faltan RESEND_API_KEY o RESEND_FROM).");
+      } else if (!notify.ok) {
+        setMessage("Convocatoria publicada, pero el envío de correos falló: " + (notifyJson.error || "error desconocido"));
+      } else {
+        setMessage(`Convocatoria publicada. Correos enviados: ${notifyJson.sent ?? 0}.`);
+      }
     } else {
-      setMessage(`Oferta publicada. Correos enviados: ${notifyJson.sent ?? 0}.`);
+      setMessage(editingId ? "Convocatoria actualizada." : "Convocatoria publicada.");
     }
     setForm(emptyForm);
+    setEditingId(null);
     setImageFile(null);
     setSaving(false);
+    await load();
+  }
+
+  async function deleteOffer(offer: Offer) {
+    if (!window.confirm(`¿Eliminar la convocatoria "${offer.title}"?`)) return;
+    if (isDemoMode()) {
+      setOffers(offers.filter((item) => item.id !== offer.id));
+      return;
+    }
+    const { error: deleteError } = await supabase.from("offers").delete().eq("id", offer.id);
+    if (deleteError) {
+      setError(deleteError.message);
+      return;
+    }
     await load();
   }
 
@@ -170,35 +197,62 @@ export function OffersAdmin() {
       ) : null}
 
       <section className="border border-border bg-stage p-6">
-        <h2 className="font-display text-3xl">Nueva oferta o comunicado</h2>
-        <div className="mt-6 grid gap-3 md:grid-cols-2">
-          <input className={fieldClass} placeholder="Título" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <input className={fieldClass} placeholder="Lugar" value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })} />
-          <input className={fieldClass} type="date" value={form.event_date} onChange={(e) => setForm({ ...form, event_date: e.target.value })} />
-          <input className={fieldClass} type="date" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} />
-          <select className={fieldClass} value={form.category_filter} onChange={(e) => setForm({ ...form, category_filter: e.target.value })}>
-            <option value="">Todas las categorías</option>
-            {ARTIST_CATEGORIES.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-          <label className="text-sm text-muted-foreground">
+        <h2 className="font-display text-3xl">{editingId ? "Editar convocatoria" : "Nueva oferta o comunicado"}</h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <label className="text-sm">
+            Categoría
+            <select className={`${fieldClass} mt-1`} value={form.category_filter} onChange={(e) => setForm({ ...form, category_filter: e.target.value })}>
+              <option value="">Todas las categorías</option>
+              {ARTIST_CATEGORIES.map((item) => (
+                <option key={item.value} value={item.value}>{item.label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm">
+            Nombre de la convocatoria
+            <input className={`${fieldClass} mt-1`} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          </label>
+          <label className="text-sm">
+            Lugar
+            <input className={`${fieldClass} mt-1`} value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })} />
+          </label>
+          <label className="text-sm">
+            Fecha inicio del contrato
+            <input className={`${fieldClass} mt-1`} type="date" value={form.contract_start_date} onChange={(e) => setForm({ ...form, contract_start_date: e.target.value })} />
+          </label>
+          <label className="text-sm">
+            Fecha final del contrato
+            <input className={`${fieldClass} mt-1`} type="date" value={form.contract_end_date} onChange={(e) => setForm({ ...form, contract_end_date: e.target.value })} />
+          </label>
+          <label className="text-sm">
+            Fecha de la convocatoria
+            <input className={`${fieldClass} mt-1`} type="date" value={form.event_date} onChange={(e) => setForm({ ...form, event_date: e.target.value })} />
+          </label>
+          <label className="text-sm">
+            Abierta hasta
+            <input className={`${fieldClass} mt-1`} type="date" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} />
+          </label>
+          <label className="text-sm">
+            Salario
+            <input className={`${fieldClass} mt-1`} value={form.salary} onChange={(e) => setForm({ ...form, salary: e.target.value })} placeholder="USD 2.000/mes" />
+          </label>
+          <label className="text-sm md:col-span-2">
+            Descripción
+            <textarea className={`${fieldClass} mt-1`} rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          </label>
+          <label className="text-sm md:col-span-2">
             Imagen opcional
             <input className="mt-1 block text-sm" type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} />
           </label>
-          <textarea
-            className={`${fieldClass} md:col-span-2`}
-            rows={4}
-            placeholder="Descripción"
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-          />
         </div>
-        <Button className="mt-4" variant="lux" disabled={saving} onClick={() => void createOffer()}>
-          {saving ? "Publicando..." : "Publicar y enviar"}
-        </Button>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Button variant="lux" disabled={saving} onClick={() => void saveOffer(!editingId)}>
+            {saving ? "Guardando..." : editingId ? "Guardar cambios" : "Publicar y enviar"}
+          </Button>
+          {editingId ? (
+            <Button variant="luxOutline" onClick={() => { setEditingId(null); setForm(emptyForm); }}>Cancelar</Button>
+          ) : null}
+        </div>
         {message ? <p className="mt-3 text-sm text-success">{message}</p> : null}
         {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
       </section>
@@ -208,19 +262,10 @@ export function OffersAdmin() {
           const interested = interests.filter((item) => item.offer_id === offer.id);
           return (
             <article key={offer.id} className="border border-border bg-stage p-6">
-              <div className="flex flex-col gap-4 md:flex-row">
-                {offer.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={offer.image_url} alt="" className="h-36 w-full object-cover md:w-56" />
-                ) : null}
-                <div className="flex-1">
-                  <p className="eyebrow">{offer.category_filter ? categoryLabel(offer.category_filter) : "Todas las categorías"}</p>
-                  <h3 className="mt-2 font-display text-3xl">{offer.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{offer.description}</p>
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    {[offer.event_date, offer.place, offer.deadline ? `Límite ${offer.deadline}` : null].filter(Boolean).join(" · ")}
-                  </p>
-                </div>
+              <OfferDetails offer={offer} />
+              <div className="mt-4 flex gap-3">
+                <Button variant="luxOutline" onClick={() => startEdit(offer)}>Editar</Button>
+                <Button variant="luxOutline" onClick={() => void deleteOffer(offer)}>Eliminar</Button>
               </div>
               <div className="mt-5 border-t border-border pt-4">
                 <p className="text-sm">Interesados: {interested.length}</p>

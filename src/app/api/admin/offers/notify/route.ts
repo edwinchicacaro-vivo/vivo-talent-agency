@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { offerEmailHtml } from "@/components/offers/OfferDetails";
+import type { Offer } from "@/lib/types";
 
 function envConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM);
@@ -41,6 +43,7 @@ export async function POST(request: Request) {
   }
 
   const { data: offer, error: offerError } = await supabase.from("offers").select("*").eq("id", body.offerId).single();
+  const typedOffer = offer as Offer;
   if (offerError || !offer) {
     return NextResponse.json({ error: offerError?.message || "Oferta no encontrada." }, { status: 404 });
   }
@@ -67,9 +70,7 @@ export async function POST(request: Request) {
         from: process.env.RESEND_FROM,
         to: [email],
         subject: offer.title,
-        html: `<p>${offer.description}</p>${offer.place ? `<p>Lugar: ${offer.place}</p>` : ""}${
-          offer.event_date ? `<p>Fecha: ${offer.event_date}</p>` : ""
-        }${offer.deadline ? `<p>Fecha límite: ${offer.deadline}</p>` : ""}<p>Entra a tu perfil en Vivo Talent Agency para marcar si te interesa.</p>`,
+        html: offerEmailHtml(typedOffer),
       }),
     });
     if (response.ok) sent += 1;

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { DEMO_ARTISTS, DEMO_CONTRACTS, isDemoMode } from "@/lib/demo";
 import { signedFileUrl } from "@/lib/storage";
 import { supabase } from "@/lib/supabase/client";
@@ -91,12 +92,26 @@ export function ArtistDirectory() {
   }
 
   const fieldClass = "w-full border border-input bg-background px-3 py-2 text-sm text-foreground";
+  const nuevoCount = artists.filter((artist) => artist.status === "nuevo").length;
+  const reviewCount = artists.filter((artist) => artist.status === "en_revision").length;
 
   if (loading) return <p className="text-sm text-muted-foreground">Cargando artistas...</p>;
   if (error) return <p className="text-sm text-destructive">{error}</p>;
 
   return (
     <div>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat label="Nuevo" value={nuevoCount} />
+          <Stat label="En revisión" value={reviewCount} />
+          {ARTIST_CATEGORIES.map((item) => (
+            <Stat key={item.value} label={item.label} value={artists.filter((artist) => artist.main_category === item.value).length} />
+          ))}
+        </div>
+        <Button asChild variant="lux">
+          <Link href="/admin/artistas/nuevo">Agregar artista</Link>
+        </Button>
+      </div>
       <div className="mb-6 grid gap-3 md:grid-cols-4">
         <input
           value={query}
@@ -172,6 +187,15 @@ export function ArtistDirectory() {
         </table>
         {filtered.length === 0 ? <p className="p-6 text-sm text-muted-foreground">No hay artistas con esos filtros.</p> : null}
       </div>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="border border-border bg-stage px-4 py-3">
+      <p className="text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
+      <p className="mt-1 font-sans text-2xl font-light">{value}</p>
     </div>
   );
 }

@@ -10,10 +10,10 @@ import { checkIsAdmin } from "@/lib/auth";
 import { currentContract } from "@/lib/contracts";
 import { DEMO_ARTIST_SESSION, DEMO_CONTRACTS, DEMO_DOCUMENTS, DEMO_INTERESTS, DEMO_OFFERS, isDemoMode } from "@/lib/demo";
 import { removeStoredFile, signedFileUrl, signedFileUrls } from "@/lib/storage";
+import { OfferDetails } from "@/components/offers/OfferDetails";
 import {
   ARTIST_CATEGORIES,
   artistDisplayName,
-  categoryLabel,
   statusLabel,
   type ArtistDocument,
   type ArtistProfile,
@@ -106,32 +106,14 @@ export default function PerfilPage() {
       }
       setUser(nextUser);
 
-      const { data: existing, error: profileError } = await supabase
-        .from("artist_profiles")
-        .select("*")
-        .eq("user_id", nextUser.id)
-        .maybeSingle();
-
-      if (profileError) {
-        setError(profileError.message);
+      const { data: ensured, error: profileError } = await supabase.rpc("ensure_artist_profile");
+      if (profileError || !ensured) {
+        setError(profileError?.message || "No se pudo cargar el perfil.");
         setLoading(false);
         return;
       }
-
-      let nextProfile = existing as ArtistProfile | null;
-      if (!nextProfile) {
-        const { data: created, error: insertError } = await supabase
-          .from("artist_profiles")
-          .insert({ user_id: nextUser.id, status: "nuevo", email: nextUser.email })
-          .select()
-          .single();
-        if (insertError) {
-          setError("No se pudo crear el perfil: " + insertError.message);
-          setLoading(false);
-          return;
-        }
-        nextProfile = created as ArtistProfile;
-      } else if (nextUser.email && nextProfile.email !== nextUser.email) {
+      let nextProfile = ensured as ArtistProfile;
+      if (nextUser.email && nextProfile.email !== nextUser.email) {
         await supabase.from("artist_profiles").update({ email: nextUser.email }).eq("id", nextProfile.id);
         nextProfile = { ...nextProfile, email: nextUser.email };
       }
@@ -588,16 +570,7 @@ export default function PerfilPage() {
             {offers.length === 0 ? <p className="text-sm text-muted-foreground">{tr("No hay ofertas por ahora.", "There are no offers yet.")}</p> : null}
             {offers.map((offer) => (
               <article key={offer.id} className="border border-border bg-stage p-6">
-                {offer.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={offer.image_url} alt="" className="mb-4 h-40 w-full object-cover" />
-                ) : null}
-                <p className="eyebrow">{offer.category_filter ? categoryLabel(offer.category_filter) : tr("Todas las categorías", "All categories")}</p>
-                <h2 className="mt-2 font-display text-3xl">{offer.title}</h2>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{offer.description}</p>
-                <p className="mt-3 text-xs text-muted-foreground">
-                  {[offer.event_date, offer.place, offer.deadline ? `${tr("Límite", "Deadline")} ${offer.deadline}` : null].filter(Boolean).join(" · ")}
-                </p>
+                <OfferDetails offer={offer} allCategoriesLabel={tr("Todas las categorías", "All categories")} />
                 <Button className="mt-4" variant={interested[offer.id] ? "lux" : "luxOutline"} onClick={() => void toggleInterest(offer.id)}>
                   {interested[offer.id] ? tr("Quitar interés", "Remove interest") : tr("Me interesa", "I'm interested")}
                 </Button>

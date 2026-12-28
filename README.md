@@ -33,6 +33,7 @@ Las migraciones están en `supabase/migrations/`. Aplícalas en el proyecto desp
 
 1. `20261228213000_admin_schema.sql`
 2. `20261228213100_rls_and_storage.sql`
+3. `20261228233000_admin_panel_feedback.sql`
 
 Después de aplicarlas:
 

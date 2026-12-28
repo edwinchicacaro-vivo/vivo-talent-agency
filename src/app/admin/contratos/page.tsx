@@ -1,5 +1,5 @@
-import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { ContractsAdmin } from "@/components/admin/ContractsAdmin";
 
 export default function AdminContractsPage() {
-  return <AdminDashboard contractsOnly />;
+  return <ContractsAdmin />;
 }
