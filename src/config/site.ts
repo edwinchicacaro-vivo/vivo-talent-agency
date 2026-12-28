@@ -13,20 +13,16 @@ export const siteConfig = {
     addressLine: "San Fernando, Calle 5 B5 # 36-94",
     cityLine: "Santiago de Cali, Colombia",
     phones: [
-      { label: "+57 316 4807835", href: "tel:+573164807835" },
-      { label: "602 5570618", href: "tel:+576025570618" },
+      { label: "+57 300 601 2736", href: "tel:+573006012736" },
+      { label: "+57 318 775 2294", href: "tel:+573187752294" },
     ],
-    whatsappUrl: "https://wa.me/message/HCGSFEFR57BXD1",
-    email: "info@vivoentretenimiento.co",
+    whatsappUrl: "https://wa.me/573006012736",
+    emails: ["audiciones@vivoentretenimiento.co", "paola.araque@vivoentretenimiento.co"],
     talentRequestsEmail: "paola.araque@vivoentretenimiento.co",
   },
 
   socials: [
-    { name: "Instagram", handle: "@vivoentretenimiento", url: "https://www.instagram.com/vivoentretenimiento" },
-    { name: "Facebook", handle: "/vivoentretenimiento", url: "https://www.facebook.com/vivoentretenimiento" },
-    { name: "YouTube", handle: "@vivo_entretenimiento", url: "https://www.youtube.com/@vivo_entretenimiento" },
-    { name: "Vimeo", handle: "/vivoentretenimiento", url: "https://vimeo.com/vivoentretenimiento" },
-    { name: "LinkedIn", handle: "/company/vivo-entretenimiento", url: "https://www.linkedin.com/company/vivo-entretenimiento/" },
+    { name: "Instagram", handle: "@vivotalentagency", url: "https://www.instagram.com/vivotalentagency/" },
   ],
 
   images: {

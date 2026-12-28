@@ -13,7 +13,7 @@ export function SiteFooter() {
     <footer id="contacto" className="section-divider section-editorial bg-stage">
       <div className="mx-auto grid max-w-7xl gap-14 px-5 py-20 md:grid-cols-[1.3fr_1fr_1fr] lg:px-10">
         <div>
-          <Wordmark />
+          <Wordmark className="text-foreground" />
           <p className="mt-7 max-w-sm font-serif text-xl font-light italic leading-snug text-foreground/80">
             {tr(
               "Talento para los grandes escenarios del mundo.",
@@ -37,13 +37,9 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h2 className="eyebrow">{tr("Contacto", "Contact")}</h2>
+          <h2 className="eyebrow !text-primary-vivid">{tr("Contacto", "Contact")}</h2>
           <ul className="mt-6 space-y-4 text-sm text-foreground/80">
-            <li>
-              {contact.addressLine}
-              <br />
-              {contact.cityLine}
-            </li>
+            <li>{contact.cityLine}</li>
             <li className="flex flex-col gap-1">
               {contact.phones.map((p) => (
                 <a key={p.href} href={p.href} className={link}>
@@ -56,16 +52,18 @@ export function SiteFooter() {
                 WhatsApp
               </a>
             </li>
-            <li>
-              <a href={`mailto:${contact.email}`} className={`break-all ${link}`}>
-                {contact.email}
-              </a>
+            <li className="flex flex-col gap-1">
+              {contact.emails.map((email) => (
+                <a key={email} href={`mailto:${email}`} className={`break-all ${link}`}>
+                  {email}
+                </a>
+              ))}
             </li>
           </ul>
         </div>
 
         <div>
-          <h2 className="eyebrow">{tr("Síguenos", "Follow us")}</h2>
+          <h2 className="eyebrow !text-primary-vivid">{tr("Síguenos", "Follow us")}</h2>
           <ul className="mt-6 text-sm">
             {socials.map((s) => (
               <li key={s.name}>
