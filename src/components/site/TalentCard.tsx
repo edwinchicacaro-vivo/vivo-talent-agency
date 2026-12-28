@@ -45,10 +45,10 @@ function photoPositionStyle(photo: { position: string; mobilePosition?: string }
 const photoPositionClass =
   "object-cover [object-position:var(--photo-pos-mobile)] lg:[object-position:var(--photo-pos)]";
 
-/** One portrait stage for every talent photo, on desktop and mobile. */
+/** Photo stage fills the fixed modal height; controls and thumbs stay pinned below it. */
 const galleryStageClass =
-  "talent-gallery-stage flex min-h-0 min-w-0 w-full max-w-full flex-col bg-card lg:shrink-0 lg:overflow-y-auto";
-const galleryFrameClass = "relative aspect-[3/4] w-full overflow-clip touch-pan-y bg-card";
+  "talent-gallery-stage flex h-full min-h-0 min-w-0 w-full max-w-full flex-col bg-card";
+const galleryFrameClass = "relative min-h-0 w-full flex-1 overflow-clip touch-pan-y bg-card";
 
 type TalentCardProps = {
   category: Category;
@@ -123,14 +123,14 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
             alt={photoIndex === active ? l(photo) : ""}
             aria-hidden={photoIndex !== active}
             fill
-            sizes="(min-width: 1024px) 40vw, 100vw"
+            sizes="(min-width: 768px) 58vw, 100vw"
             priority={photoIndex === 0}
             style={photoPositionStyle(photo)}
             className={`absolute inset-0 transition-[opacity,filter] duration-[1200ms] ease-in-out motion-reduce:transition-none motion-reduce:blur-none ${photoPositionClass} ${photoIndex === active ? "opacity-100 blur-none" : "opacity-0 blur-[3px]"}`}
           />
         ))}
       </div>
-      <div className="talent-gallery-controls flex items-center justify-between gap-2 px-4 py-3">
+      <div className="talent-gallery-controls flex shrink-0 items-center justify-between gap-2 px-4 py-3">
         <button type="button" aria-label={tr("Foto anterior", "Previous photo")} onClick={() => move(-1)} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
           <ChevronLeft className="size-5" aria-hidden="true" />
         </button>
@@ -144,12 +144,12 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
           <ChevronRight className="size-5" aria-hidden="true" />
         </button>
       </div>
-      <div className="talent-gallery-thumbs px-3 pb-3 sm:px-4 sm:pb-4">
+      <div className="talent-gallery-thumbs shrink-0 px-3 pb-3 sm:px-4 sm:pb-4">
         <div ref={stripRef} data-testid="talent-gallery-strip" className="overflow-hidden">
         <div className="flex touch-pan-y">
         {images.map((photo, photoIndex) => (
           <div key={photo.src} className="min-w-0 flex-[0_0_auto] pr-2 sm:pr-3">
-          <button type="button" aria-label={l(photo)} aria-pressed={active === photoIndex} onClick={() => { setPaused(true); strip?.scrollTo(photoIndex); }} className={`talent-gallery-thumb relative block h-[4.75rem] cursor-pointer overflow-clip border-2 transition-opacity focus-visible:outline-2 focus-visible:outline-foreground sm:h-[5.5rem] ${active === photoIndex ? "border-primary-vivid opacity-100" : "border-transparent opacity-60 hover:opacity-100"}`} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
+          <button type="button" aria-label={l(photo)} aria-pressed={active === photoIndex} onClick={() => { setPaused(true); strip?.scrollTo(photoIndex); }} className={`talent-gallery-thumb relative block h-[4.25rem] cursor-pointer overflow-clip border-2 transition-opacity focus-visible:outline-2 focus-visible:outline-foreground sm:h-[4.75rem] ${active === photoIndex ? "border-primary-vivid opacity-100" : "border-transparent opacity-60 hover:opacity-100"}`} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
             <Image src={photo.src} alt="" fill sizes="12rem" style={photoPositionStyle(photo)} className={photoPositionClass} data-gallery-thumb={photoIndex} />
           </button>
           </div>
@@ -236,39 +236,43 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
 
       <DialogContent
         data-testid={`talent-dialog-${category.value}`}
-        className="max-h-[92svh] w-[calc(100%_-_2rem)] max-w-5xl gap-0 overflow-y-auto border-foreground/15 bg-stage p-0 text-foreground max-lg:pt-14 sm:rounded-none lg:max-h-[92svh] lg:overflow-hidden [&>button]:z-20 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:bg-stage/85 [&>button]:text-foreground [&>button]:opacity-100"
+        className="talent-dialog flex h-[min(760px,92dvh)] max-h-[92dvh] w-[min(1080px,92vw)] max-w-none flex-col gap-0 overflow-hidden border-foreground/15 bg-stage p-0 text-foreground sm:rounded-none md:h-[min(640px,88dvh)] md:max-h-[90dvh] [&>button]:z-20 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:bg-stage/85 [&>button]:text-foreground [&>button]:opacity-100"
       >
-        <div className="grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-stretch">
+        <div className="grid h-full min-h-0 w-full grid-cols-1 grid-rows-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:grid-cols-[1.35fr_1fr] md:grid-rows-1">
           {detailImage.collage ? (
             <TalentGallery images={detailImage.collage} category={category.value} />
           ) : (
-          <div
-            data-testid="talent-gallery-frame"
-            className={`${galleryFrameClass} talent-gallery-frame-solo`}
-          >
+          <div className={`${galleryStageClass} talent-gallery-frame-solo`}>
+            <div
+              data-testid="talent-gallery-frame"
+              className={galleryFrameClass}
+            >
               <Image
                 src={detailImage.src}
                 alt={title}
                 fill
-                sizes="(min-width: 1024px) 40vw, 100vw"
+                sizes="(min-width: 768px) 58vw, 100vw"
                 style={photoPositionStyle(detailImage)}
                 className={photoPositionClass}
               />
+            </div>
           </div>
           )}
-          <div className="flex flex-col justify-center p-7 sm:p-10 lg:overflow-y-auto lg:p-12">
+          <div className="talent-dialog-copy flex h-full min-h-0 flex-col justify-center overflow-y-auto p-7 sm:p-10 lg:p-12">
             <span className="eyebrow-stage">{String(index + 1).padStart(2, "0")}</span>
-            <DialogTitle className="mt-5 font-display text-4xl font-normal leading-[1.05] tracking-normal sm:text-5xl">
+            <DialogTitle className="talent-dialog-title mt-5 font-display text-4xl font-normal leading-[1.05] tracking-normal sm:text-5xl">
               {title}
             </DialogTitle>
-            <span className="mt-6 h-px w-12 bg-gold/70" aria-hidden="true" />
-            <DialogDescription className="mt-6 text-base leading-relaxed text-muted-foreground">
+            <span className="talent-dialog-rule mt-6 h-px w-12 bg-gold/70" aria-hidden="true" />
+            <DialogDescription className="talent-dialog-blurb mt-6 text-base leading-relaxed text-muted-foreground">
               {l(category.blurb)}
             </DialogDescription>
-            <p className="mt-7 text-[0.7rem] uppercase leading-loose tracking-[0.16em] text-foreground/65">
+            <p className="talent-dialog-specialties mt-7 text-[0.7rem] uppercase leading-loose tracking-[0.16em] text-foreground/65">
               {category.specialties.map((specialty) => l(specialty)).join(" · ")}
             </p>
-            <TalentRequest category={category.value as "dancers" | "musicians" | "acrobats" | "technicians"} />
+            <div className="talent-dialog-request">
+              <TalentRequest category={category.value as "dancers" | "musicians" | "acrobats" | "technicians"} />
+            </div>
           </div>
         </div>
       </DialogContent>
