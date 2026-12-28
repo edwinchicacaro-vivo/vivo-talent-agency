@@ -97,7 +97,7 @@ function Stat({
   return (
     <Link href={href} className="border border-border bg-stage p-6 transition-colors hover:border-primary">
       <p className="eyebrow">{label}</p>
-      <p className="mt-3 flex items-center gap-3 font-display text-5xl">
+      <p className="mt-3 flex items-center gap-3 font-sans text-5xl font-light tracking-tight">
         {value}
         {badge && Number(value) > 0 ? (
           <span className="bg-primary px-2 py-1 text-[0.65rem] uppercase tracking-[0.16em] text-primary-foreground">

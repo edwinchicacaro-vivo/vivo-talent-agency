@@ -184,7 +184,10 @@ export function OffersAdmin() {
               </option>
             ))}
           </select>
-          <input className="text-sm" type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} />
+          <label className="text-sm text-muted-foreground">
+            Imagen opcional
+            <input className="mt-1 block text-sm" type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} />
+          </label>
           <textarea
             className={`${fieldClass} md:col-span-2`}
             rows={4}

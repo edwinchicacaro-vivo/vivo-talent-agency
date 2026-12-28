@@ -54,60 +54,55 @@ export function AdminShell({ children }: { children: ReactNode }) {
     };
   }, [router]);
 
-  if (!ready) {
-    return (
-      <div className="min-h-screen bg-background">
-        <SiteHeader page="artists" />
-        <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
-          Comprobando acceso del equipo...
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader page="artists" />
       <div className="mx-auto max-w-7xl px-5 pb-16 pt-32 lg:px-10">
-        <div className="mb-8 flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="eyebrow">Panel del equipo</p>
-            <h1 className="mt-3 font-display text-4xl sm:text-5xl">Administración</h1>
-            <p className="mt-2 text-sm text-muted-foreground">{email}</p>
-          </div>
-          <Button
-            variant="luxOutline"
-            onClick={() => {
-              if (isDemoMode()) {
-                router.push("/");
-                return;
-              }
-              void supabase.auth.signOut().then(() => router.push("/"));
-            }}
-          >
-            Cerrar sesión
-          </Button>
-        </div>
-        <nav className="mb-8 flex flex-wrap gap-2" aria-label="Secciones del panel">
-          {NAV.map((item) => {
-            const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "border px-4 py-2 text-[0.68rem] uppercase tracking-[0.18em] transition-colors",
-                  active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border text-muted-foreground hover:text-foreground",
-                )}
+        {!ready ? (
+          <p className="text-sm text-muted-foreground">Comprobando acceso del equipo...</p>
+        ) : (
+          <>
+            <div className="mb-8 flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="eyebrow">Panel del equipo</p>
+                <h1 className="mt-3 font-display text-4xl sm:text-5xl">Administración</h1>
+                <p className="mt-2 text-sm text-muted-foreground">{email}</p>
+              </div>
+              <Button
+                variant="luxOutline"
+                onClick={() => {
+                  if (isDemoMode()) {
+                    router.push("/");
+                    return;
+                  }
+                  void supabase.auth.signOut().then(() => router.push("/"));
+                }}
               >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-        {children}
+                Cerrar sesión
+              </Button>
+            </div>
+            <nav className="mb-8 flex flex-wrap gap-2" aria-label="Secciones del panel">
+              {NAV.map((item) => {
+                const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "border px-4 py-2 text-[0.68rem] uppercase tracking-[0.18em] transition-colors",
+                      active
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </>
+        )}
+        <div hidden={!ready}>{children}</div>
       </div>
     </div>
   );

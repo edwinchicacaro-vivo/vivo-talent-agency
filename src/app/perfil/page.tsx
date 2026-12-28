@@ -599,7 +599,7 @@ export default function PerfilPage() {
                   {[offer.event_date, offer.place, offer.deadline ? `${tr("Límite", "Deadline")} ${offer.deadline}` : null].filter(Boolean).join(" · ")}
                 </p>
                 <Button className="mt-4" variant={interested[offer.id] ? "lux" : "luxOutline"} onClick={() => void toggleInterest(offer.id)}>
-                  {interested[offer.id] ? tr("Te interesa", "Interested") : tr("Me interesa", "I'm interested")}
+                  {interested[offer.id] ? tr("Quitar interés", "Remove interest") : tr("Me interesa", "I'm interested")}
                 </Button>
               </article>
             ))}
