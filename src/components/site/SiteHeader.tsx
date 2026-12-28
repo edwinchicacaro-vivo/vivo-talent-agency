@@ -15,8 +15,8 @@ import { siteConfig } from "@/config/site";
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn("flex items-end gap-1.5 text-foreground sm:gap-2.5", className)}>
-      <VivoLogo className="h-8 w-auto sm:h-10" />
-      <span className="mb-0.5 whitespace-nowrap font-serif text-[0.4rem] uppercase tracking-[0.14em] text-current opacity-80 sm:mb-1 sm:text-[0.6rem] sm:tracking-[0.42em]">
+      <VivoLogo className="h-11 w-auto sm:h-10" />
+      <span className="mb-0.5 whitespace-nowrap font-serif text-[0.52rem] uppercase tracking-[0.16em] text-current opacity-80 sm:mb-1 sm:text-[0.6rem] sm:tracking-[0.42em]">
         Talent Agency
       </span>
     </span>
@@ -24,10 +24,11 @@ export function Wordmark({ className }: { className?: string }) {
 }
 
 const NAV = [
-  { hash: "trayectoria", es: "Trayectoria", en: "Track record" },
-  { hash: "talento", es: "Talento", en: "Talent" },
-  { hash: "producciones", es: "Producciones", en: "Productions" },
-  { hash: "contacto", es: "Contacto", en: "Contact" },
+  { href: "/#trayectoria", es: "Quiénes somos", en: "About us" },
+  { href: "/#talento", es: "Talento", en: "Talent" },
+  { href: "/#producciones", es: "Producciones", en: "Productions" },
+  { href: "/postulate", es: "Postúlate como artista", en: "Join the roster" },
+  { href: "/#contacto", es: "Contacto", en: "Contact" },
 ] as const;
 
 export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists"; coverIndex?: number }) {
@@ -43,7 +44,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
   }, []);
 
   const solid = page !== "home" || scrolled || open;
-  const navLink = "text-[0.68rem] uppercase tracking-[0.24em] text-foreground/80 transition-colors hover:text-foreground";
+  const navLink = "whitespace-nowrap text-[0.62rem] uppercase tracking-[0.16em] text-foreground/80 transition-colors hover:text-foreground xl:text-[0.68rem] xl:tracking-[0.2em]";
 
   return (
     <header
@@ -73,20 +74,17 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
           <Wordmark />
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex" aria-label={tr("Principal", "Main")}>
+        <nav className="hidden items-center gap-4 lg:flex xl:gap-6" aria-label={tr("Principal", "Main")}>
           {NAV.map((item) => (
-            <Link key={item.hash} href={`/#${item.hash}`} className={navLink}>
+            <Link key={item.href} href={item.href} className={navLink}>
               {l(item)}
             </Link>
           ))}
-          <Link href="/postulate" className={navLink}>
-            {tr("Artistas", "Artists")}
-          </Link>
         </nav>
 
         <div className="flex min-w-0 items-center gap-1 sm:gap-3">
           <LanguageSwitch />
-          <Button asChild variant={solid ? "lux" : "luxOutline"} size="sm" className="shrink-0 px-2.5 text-[0.6rem] tracking-[0.12em] sm:px-4 sm:text-[0.65rem] sm:tracking-[0.24em]">
+          <Button asChild variant="brand" size="sm" className="shrink-0 px-2.5 text-[0.6rem] tracking-[0.12em] sm:px-4 sm:text-[0.65rem] sm:tracking-[0.24em]">
             <Link href="/acceso">{tr("Acceder", "Account access")}</Link>
           </Button>
           <button
@@ -105,19 +103,14 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
         <nav className="border-t border-border px-5 pb-10 pt-6 lg:hidden" aria-label={tr("Móvil", "Mobile")}>
           <ul className="flex flex-col gap-4">
             {NAV.map((item) => (
-              <li key={item.hash}>
-                <Link href={`/#${item.hash}`} onClick={() => setOpen(false)} className="font-display text-3xl">
+              <li key={item.href}>
+                <Link href={item.href} onClick={() => setOpen(false)} className="block font-display text-[1.85rem] leading-tight sm:text-3xl">
                   {l(item)}
                 </Link>
               </li>
             ))}
-            <li>
-              <Link href="/postulate" onClick={() => setOpen(false)} className="font-display text-3xl italic">
-                {tr("Postúlate como artista", "Join the roster")}
-              </Link>
-            </li>
           </ul>
-          <Button asChild variant="lux" size="xl" className="mt-8 w-full">
+          <Button asChild variant="brand" size="xl" className="mt-8 w-full">
             <Link href="/acceso" onClick={() => setOpen(false)}>
               {tr("Acceder", "Account access")}
             </Link>

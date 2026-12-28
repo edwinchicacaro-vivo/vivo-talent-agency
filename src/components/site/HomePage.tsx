@@ -64,7 +64,7 @@ function Hero({ onActiveChange }: { onActiveChange: (index: number) => void }) {
             )}
           </p>
           <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-10 sm:flex sm:flex-wrap sm:gap-4">
-            <Button asChild variant="lux" size="xl" className="group min-w-0 w-full px-2 text-[0.55rem] tracking-[0.08em] sm:w-auto sm:px-8 sm:text-[0.7rem] sm:tracking-[0.24em] [&>span]:hidden sm:[&>span]:inline-block">
+            <Button asChild variant="brand" size="xl" className="group min-w-0 w-full px-2 text-[0.55rem] tracking-[0.08em] sm:w-auto sm:px-8 sm:text-[0.7rem] sm:tracking-[0.24em] [&>span]:hidden sm:[&>span]:inline-block">
               <Link href="/postulate">
                 {tr("Postúlate como artista", "Join the roster")}
                 <Line />

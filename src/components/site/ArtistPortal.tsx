@@ -111,7 +111,7 @@ export function ArtistPortal() {
               )}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild variant="lux" size="xl">
+              <Button asChild variant="brand" size="xl">
                 <Link href="/register">{tr("Postúlate como artista", "Join the roster")}</Link>
               </Button>
               <Button asChild variant="luxOutline" size="xl">

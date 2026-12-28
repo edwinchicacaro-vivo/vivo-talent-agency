@@ -18,6 +18,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         lux: "bg-foreground text-background font-normal uppercase tracking-[0.24em] transition-colors duration-500 hover:bg-primary hover:text-primary-foreground",
         luxOutline: "border border-foreground/60 bg-transparent text-foreground font-normal uppercase tracking-[0.24em] transition-colors duration-500 hover:bg-foreground hover:text-background",
+        brand: "bg-primary text-primary-foreground font-normal uppercase tracking-[0.24em] transition-colors duration-500 hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background active:bg-foreground active:text-background",
       },
       size: {
         default: "h-9 px-4 py-2",

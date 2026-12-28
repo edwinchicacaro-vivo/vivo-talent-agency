@@ -5,6 +5,7 @@ const dict: Record<string, string> = {
   "Producciones": "프로덕션",
   "Contacto": "연락처",
   "Artistas": "아티스트 지원",
+  "Artista": "아티스트",
   "Sitio principal": "메인 사이트",
   "Principal": "주 메뉴",
   "Móvil": "모바일 메뉴",

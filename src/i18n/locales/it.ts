@@ -5,6 +5,7 @@ const dict: Record<string, string> = {
   "Producciones": "Produzioni",
   "Contacto": "Contatti",
   "Artistas": "Artisti",
+  "Artista": "Artista",
   "Sitio principal": "Sito principale",
   "Principal": "Principale",
   "Móvil": "Mobile",
