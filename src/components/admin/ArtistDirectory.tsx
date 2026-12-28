@@ -12,6 +12,7 @@ import {
   ARTIST_STATUS_LABELS,
   artistDisplayName,
   categoryLabel,
+  formatDateEs,
   statusLabel,
   type ArtistProfile,
   type Contract,
@@ -88,7 +89,7 @@ export function ArtistDirectory() {
       .filter((contract) => contract.artist_id === artistId && contract.end_date)
       .map((contract) => contract.end_date as string)
       .sort();
-    return dates.at(-1) ?? "—";
+    return formatDateEs(dates.at(-1)) ?? "—";
   }
 
   const fieldClass = "w-full border border-input bg-background px-3 py-2 text-sm text-foreground";
