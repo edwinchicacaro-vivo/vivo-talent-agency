@@ -8,6 +8,7 @@ Sitio de Vivo Talent Agency en Next.js (App Router). El diseño proviene del pro
 - `/postulate` — portal de artistas
 - `/acceso` — entrada para artistas nuevos, artistas con perfil y equipo
 - `/register`, `/login`, `/perfil` — registro, acceso y ficha de artista (Supabase)
+- `/recuperar-contrasena`, `/restablecer-contrasena` — recuperación de contraseña
 - `/admin` — panel del equipo: artistas, contratos, ofertas y comunicados
 
 ## Desarrollo
@@ -39,6 +40,18 @@ Después de aplicarlas:
 - Si creas otro administrador, inserta su correo en `public.admins`.
 - El bucket `artist-photos` y `artist-documents` siguen privados; la app usa URLs firmadas.
 - Se crea el bucket público `offer-images` para las imágenes de ofertas.
+
+### Recuperación de contraseña
+
+En Authentication → URL Configuration añade:
+
+- Site URL: `https://vivo-talent-agency.vercel.app`
+- Redirect URLs:
+  - `https://vivo-talent-agency.vercel.app/**`
+  - `https://*-vivo-talent-agency.vercel.app/**`
+  - `http://localhost:3000/**`
+
+El correo integrado de Supabase tiene un límite bajo (unos 2 envíos por hora). Para producción conviene configurar SMTP propio.
 
 ## Scripts
 

@@ -72,6 +72,12 @@ export default function LoginPage() {
             </Button>
           </form>
 
+          <p className="mt-4 text-center text-sm">
+            <Link href="/recuperar-contrasena" className="text-gold hover:underline">
+              {tr("¿Olvidaste tu contraseña?", "Forgot your password?")}
+            </Link>
+          </p>
+
           {message && <p className="mt-4 text-center text-sm text-destructive">{message}</p>}
 
           <p className="mt-6 text-center text-sm text-muted-foreground">

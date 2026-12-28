@@ -28,6 +28,7 @@ export function AccessPage() {
             <p className="mt-5 flex-1 text-sm leading-relaxed text-muted-foreground">{tr("Tu entrada para consultar y actualizar tu propia ficha de artista.", "Your entry to view and update your own artist profile.")}</p>
             <Button asChild variant="luxOutline" className="mt-8 w-full"><Link href="/login">{tr("Iniciar sesión como artista", "Artist sign in")}</Link></Button>
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{tr("Entra con el correo y la contraseña de tu cuenta.", "Sign in with your account email and password.")}</p>
+            <Link href="/recuperar-contrasena" className="mt-3 text-xs text-gold hover:underline">{tr("¿Olvidaste tu contraseña?", "Forgot your password?")}</Link>
           </article>
           <article className="flex flex-col border border-border p-8">
             <p className="eyebrow">03</p>
@@ -35,6 +36,7 @@ export function AccessPage() {
             <p className="mt-5 flex-1 text-sm leading-relaxed text-muted-foreground">{tr("Acceso reservado al equipo autorizado para gestionar perfiles y preparar selecciones de artistas para clientes.", "Access reserved for the authorized team to manage profiles and prepare artist selections for clients.")}</p>
             <Button asChild variant="luxOutline" className="mt-8 w-full"><Link href="/login?next=/admin">{tr("Iniciar sesión como equipo", "Team sign in")}</Link></Button>
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{tr("Entra con la cuenta autorizada del equipo.", "Sign in with an authorized team account.")}</p>
+            <Link href="/recuperar-contrasena" className="mt-3 text-xs text-gold hover:underline">{tr("¿Olvidaste tu contraseña?", "Forgot your password?")}</Link>
           </article>
         </div>
       </main>
