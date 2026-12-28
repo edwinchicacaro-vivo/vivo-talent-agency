@@ -363,10 +363,11 @@
 
   .talent-card-title {
     margin-top: 0.7rem;
+    min-height: 2.7rem;
   }
 
   .talent-card-title span {
-    font-size: 1.45rem;
+    font-size: 1.35rem;
   }
 
   .home-productions-lead {

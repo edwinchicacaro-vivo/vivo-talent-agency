@@ -190,7 +190,7 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
 
   return (
     <Dialog>
-      <article className="reveal group">
+      <article className="reveal group flex h-full flex-col">
         <DialogTrigger asChild>
           <button
             ref={photoRef}
@@ -203,7 +203,7 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
               src={siteConfig.images.categories[category.value]}
               alt={title}
               fill
-              sizes="(min-width: 1280px) 25vw, 50vw"
+              sizes="(min-width: 1024px) 25vw, 50vw"
               className={`object-cover transition-all duration-[1600ms] ease-out sm:scale-100 sm:origin-center sm:group-hover:scale-105 group-hover:saturate-100 ${mobileFraming} ${category.value === "technicians" ? "saturate-[0.35]" : "saturate-[0.85]"}`}
             />
             <span className="absolute inset-0 bg-linear-to-t from-stage/75 via-transparent to-transparent" aria-hidden="true" />
@@ -219,15 +219,15 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
           </button>
         </DialogTrigger>
 
-        <h3 className="talent-card-title mt-6">
+        <h3 className="talent-card-title mt-6 lg:min-h-[4.5rem]">
           <DialogTrigger asChild>
             <button
               type="button"
               aria-label={openLabel}
               data-testid={`talent-title-${category.value}`}
-              className="flex w-full cursor-pointer items-center justify-between gap-3 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+              className="flex w-full cursor-pointer items-start justify-between gap-3 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             >
-              <span className={`font-display text-2xl transition-colors duration-300 group-hover:text-primary-vivid group-focus-within:text-primary-vivid motion-reduce:transition-none sm:text-3xl ${scrollActive ? "text-primary-vivid" : "text-foreground"}`}>{title}</span>
+              <span className={`font-display text-2xl leading-tight transition-colors duration-300 group-hover:text-primary-vivid group-focus-within:text-primary-vivid motion-reduce:transition-none sm:text-3xl lg:text-[1.65rem] xl:text-3xl ${scrollActive ? "text-primary-vivid" : "text-foreground"}`}>{title}</span>
               <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" />
             </button>
           </DialogTrigger>

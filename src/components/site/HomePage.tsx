@@ -184,7 +184,7 @@ function Talent() {
           </p>
         </div>
 
-        <div className="home-talent-grid mt-16 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 xl:grid-cols-4">
+        <div className="home-talent-grid mt-16 grid grid-cols-2 items-stretch gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-5 xl:gap-x-6">
           {categories.map((cat, index) => (
             <TalentCard
               key={cat.value}
