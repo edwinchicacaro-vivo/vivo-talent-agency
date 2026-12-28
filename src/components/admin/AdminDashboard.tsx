@@ -188,7 +188,7 @@ export function AdminDashboard() {
                     <div className="sm:text-right">
                       <p>{offer.deadline ? formatDateEs(offer.deadline) : tr("Sin fecha de cierre", "No closing date")}</p>
                       <p className="text-xs text-muted-foreground">
-                        {interested} {tr("interesados", "interested")}
+                        {interested} {interested === 1 ? tr("interesado", "interested") : tr("interesados", "interested")}
                       </p>
                     </div>
                   </Link>
