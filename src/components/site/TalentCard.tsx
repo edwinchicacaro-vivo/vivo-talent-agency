@@ -45,6 +45,11 @@ function photoPositionStyle(photo: { position: string; mobilePosition?: string }
 const photoPositionClass =
   "object-cover [object-position:var(--photo-pos-mobile)] lg:[object-position:var(--photo-pos)]";
 
+/** One portrait stage for every talent photo, on desktop and mobile. */
+const galleryStageClass =
+  "flex min-h-0 min-w-0 flex-col bg-card lg:w-[min(26rem,calc((92svh-17.5rem)*0.75))]";
+const galleryFrameClass = "relative aspect-[3/4] w-full overflow-clip touch-pan-y bg-card";
+
 type TalentCardProps = {
   category: Category;
   index: number;
@@ -87,17 +92,14 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
     if (direction > 0) strip?.scrollNext();
     else strip?.scrollPrev();
   };
-  const frameRatio = image.width / image.height;
-
   return (
     <div
       data-testid={`talent-${category}-gallery`}
-      className="flex min-h-0 min-w-0 flex-col bg-card lg:w-[min(32rem,calc((92svh-17.5rem)*var(--frame-ratio)))]"
-      style={{ ["--frame-ratio" as string]: String(frameRatio) }}
+      className={galleryStageClass}
     >
       <div
-        className="relative w-full overflow-clip touch-pan-y"
-        style={{ aspectRatio: `${frameRatio}` }}
+        data-testid="talent-gallery-frame"
+        className={galleryFrameClass}
         onTouchStart={(event) => {
           const touch = event.touches[0];
           if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY };
@@ -241,8 +243,8 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
             <TalentGallery images={detailImage.collage} category={category.value} />
           ) : (
           <div
-            className="relative w-full overflow-hidden bg-card lg:w-[min(32rem,calc(92svh*var(--frame-ratio)))]"
-            style={{ aspectRatio: `${detailImage.width} / ${detailImage.height}`, ["--frame-ratio" as string]: String(detailImage.width / detailImage.height) }}
+            data-testid="talent-gallery-frame"
+            className={`${galleryFrameClass} lg:w-[min(26rem,calc((92svh-17.5rem)*0.75))]`}
           >
               <Image
                 src={detailImage.src}
