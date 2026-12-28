@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { LanguageSwitch } from "@/components/site/LanguageSwitch";
 import { VivoLogo } from "@/components/site/VivoLogo";
 import { useLang } from "@/i18n/lang";
+import { checkIsAdmin } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
 
@@ -41,12 +42,17 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
   const { tr, l } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    void checkIsAdmin().then(setIsAdmin);
   }, []);
 
   const solid = page !== "home" || scrolled || open;
@@ -91,6 +97,11 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
 
         <div className="flex min-w-0 items-center gap-1 sm:gap-3">
           <LanguageSwitch className="lg:min-h-8" />
+          {isAdmin ? (
+            <Link href="/admin" className={navLink}>
+              Admin
+            </Link>
+          ) : null}
           <Button asChild variant="brand" size="sm" className="h-8 shrink-0 px-2.5 text-[0.6rem] tracking-[0.12em] sm:px-4 sm:text-[0.65rem] sm:tracking-[0.24em]">
             <Link href="/acceso">{tr("Acceder", "Account access")}</Link>
           </Button>
@@ -116,6 +127,13 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
                 </Link>
               </li>
             ))}
+            {isAdmin ? (
+              <li>
+                <Link href="/admin" onClick={() => setOpen(false)} className="block font-display text-[1.85rem] leading-tight sm:text-3xl">
+                  Admin
+                </Link>
+              </li>
+            ) : null}
           </ul>
           <Button asChild variant="brand" size="xl" className="mt-8 w-full">
             <Link href="/acceso" onClick={() => setOpen(false)}>

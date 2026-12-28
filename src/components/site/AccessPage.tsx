@@ -33,8 +33,8 @@ export function AccessPage() {
             <p className="eyebrow">03</p>
             <h2 className="mt-5 font-display text-3xl">{tr("Equipo interno", "Internal team")}</h2>
             <p className="mt-5 flex-1 text-sm leading-relaxed text-muted-foreground">{tr("Acceso reservado al equipo autorizado para gestionar perfiles y preparar selecciones de artistas para clientes.", "Access reserved for the authorized team to manage profiles and prepare artist selections for clients.")}</p>
-            <Button asChild variant="luxOutline" className="mt-8 w-full"><Link href="/admin">{tr("Iniciar sesión como equipo", "Team sign in")}</Link></Button>
-            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{tr("En preparación. El panel privado aún no está habilitado.", "In preparation. The private panel is not enabled yet.")}</p>
+            <Button asChild variant="luxOutline" className="mt-8 w-full"><Link href="/login?next=/admin">{tr("Iniciar sesión como equipo", "Team sign in")}</Link></Button>
+            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{tr("Entra con la cuenta autorizada del equipo.", "Sign in with an authorized team account.")}</p>
           </article>
         </div>
       </main>

@@ -8,7 +8,7 @@ Sitio de Vivo Talent Agency en Next.js (App Router). El diseño proviene del pro
 - `/postulate` — portal de artistas
 - `/acceso` — entrada para artistas nuevos, artistas con perfil y equipo
 - `/register`, `/login`, `/perfil` — registro, acceso y ficha de artista (Supabase)
-- `/admin` — panel del equipo (en construcción)
+- `/admin` — panel del equipo: artistas, contratos, ofertas y comunicados
 
 ## Desarrollo
 
@@ -17,10 +17,28 @@ npm install
 npm run dev
 ```
 
-Variables de entorno (ya configuradas en Vercel):
+Variables de entorno:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `RESEND_API_KEY` — clave de Resend para enviar ofertas y comunicados. Si falta, el panel publica la oferta y muestra un aviso; no se envían correos.
+- `RESEND_FROM` — remitente verificado en Resend, por ejemplo `Vivo Talent Agency <noreply@vivoentretenimiento.co>`
+
+Copia `.env.example` a `.env.local` para desarrollo. En Vercel configura las mismas variables en Production y Preview.
+
+## Supabase
+
+Las migraciones están en `supabase/migrations/`. Aplícalas en el proyecto después de revisarlas:
+
+1. `20261228213000_admin_schema.sql`
+2. `20261228213100_rls_and_storage.sql`
+
+Después de aplicarlas:
+
+- Confirma que existe el usuario de Auth `director@vivoentretenimiento.co` (ya está creado en el proyecto actual). La migración lo marca como administrador por correo.
+- Si creas otro administrador, inserta su correo en `public.admins`.
+- El bucket `artist-photos` y `artist-documents` siguen privados; la app usa URLs firmadas.
+- Se crea el bucket público `offer-images` para las imágenes de ofertas.
 
 ## Scripts
 

@@ -1,12 +1,5 @@
-import type { Metadata } from "next";
-import { AdminPlaceholder } from "@/components/site/AdminPlaceholder";
-
-export const metadata: Metadata = {
-  title: "Panel del equipo — Vivo Talent Agency",
-  description: "Acceso privado del equipo de Vivo Talent Agency.",
-  robots: { index: false },
-};
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
 
 export default function AdminPage() {
-  return <AdminPlaceholder />;
+  return <AdminDashboard />;
 }

@@ -1,0 +1,177 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { DEMO_ARTISTS, DEMO_CONTRACTS, isDemoMode } from "@/lib/demo";
+import { signedFileUrl } from "@/lib/storage";
+import { supabase } from "@/lib/supabase/client";
+import {
+  ARTIST_CATEGORIES,
+  ARTIST_STATUSES,
+  ARTIST_STATUS_LABELS,
+  artistDisplayName,
+  categoryLabel,
+  statusLabel,
+  type ArtistProfile,
+  type Contract,
+} from "@/lib/types";
+
+export function ArtistDirectory() {
+  const [artists, setArtists] = useState<ArtistProfile[]>([]);
+  const [contracts, setContracts] = useState<Contract[]>([]);
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const [place, setPlace] = useState("");
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      if (isDemoMode()) {
+        setArtists(DEMO_ARTISTS);
+        setContracts(DEMO_CONTRACTS);
+        setThumbs(Object.fromEntries(DEMO_ARTISTS.map((artist) => [artist.id, artist.photos?.[0] || ""])));
+        setLoading(false);
+        return;
+      }
+      const [{ data, error: artistError }, { data: contractRows }] = await Promise.all([
+        supabase.from("artist_profiles").select("*").order("created_at", { ascending: false }),
+        supabase.from("contracts").select("*"),
+      ]);
+      if (artistError) {
+        setError(artistError.message);
+        setLoading(false);
+        return;
+      }
+      const profiles = (data ?? []) as ArtistProfile[];
+      setArtists(profiles);
+      setContracts((contractRows ?? []) as Contract[]);
+      const entries = await Promise.all(
+        profiles.map(async (artist) => {
+          const first = artist.photos?.[0];
+          const url = first ? await signedFileUrl("artist-photos", first) : null;
+          return [artist.id, url || ""] as const;
+        }),
+      );
+      setThumbs(Object.fromEntries(entries));
+      setLoading(false);
+    }
+    void load();
+  }, []);
+
+  const places = useMemo(() => {
+    const values = new Set<string>();
+    for (const artist of artists) {
+      if (artist.address_city) values.add(artist.address_city);
+      if (artist.address_country) values.add(artist.address_country);
+    }
+    return Array.from(values).sort();
+  }, [artists]);
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return artists.filter((artist) => {
+      const haystack = `${artist.full_name ?? ""} ${artist.artistic_name ?? ""} ${artist.email ?? ""}`.toLowerCase();
+      if (needle && !haystack.includes(needle)) return false;
+      if (category && artist.main_category !== category) return false;
+      if (status && artist.status !== status) return false;
+      if (place && artist.address_city !== place && artist.address_country !== place) return false;
+      return true;
+    });
+  }, [artists, query, category, status, place]);
+
+  function contractEnd(artistId: string) {
+    const dates = contracts
+      .filter((contract) => contract.artist_id === artistId && contract.end_date)
+      .map((contract) => contract.end_date as string)
+      .sort();
+    return dates.at(-1) ?? "—";
+  }
+
+  const fieldClass = "w-full border border-input bg-background px-3 py-2 text-sm text-foreground";
+
+  if (loading) return <p className="text-sm text-muted-foreground">Cargando artistas...</p>;
+  if (error) return <p className="text-sm text-destructive">{error}</p>;
+
+  return (
+    <div>
+      <div className="mb-6 grid gap-3 md:grid-cols-4">
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Buscar por nombre o correo"
+          className={fieldClass}
+        />
+        <select value={category} onChange={(event) => setCategory(event.target.value)} className={fieldClass}>
+          <option value="">Todas las categorías</option>
+          {ARTIST_CATEGORIES.map((item) => (
+            <option key={item.value} value={item.value}>
+              {item.label}
+            </option>
+          ))}
+        </select>
+        <select value={place} onChange={(event) => setPlace(event.target.value)} className={fieldClass}>
+          <option value="">Ciudad o país</option>
+          {places.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
+        <select value={status} onChange={(event) => setStatus(event.target.value)} className={fieldClass}>
+          <option value="">Todos los estados</option>
+          {ARTIST_STATUSES.map((item) => (
+            <option key={item} value={item}>
+              {ARTIST_STATUS_LABELS[item]}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="overflow-x-auto border border-border">
+        <table className="w-full min-w-[860px] text-left text-sm">
+          <thead className="bg-stage text-[0.68rem] uppercase tracking-[0.16em] text-muted-foreground">
+            <tr>
+              <th className="px-4 py-3 font-normal">Foto</th>
+              <th className="px-4 py-3 font-normal">Nombre</th>
+              <th className="px-4 py-3 font-normal">Categoría</th>
+              <th className="px-4 py-3 font-normal">Ciudad</th>
+              <th className="px-4 py-3 font-normal">Estado</th>
+              <th className="px-4 py-3 font-normal">Fin de contrato</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((artist) => (
+              <tr key={artist.id} className="border-t border-border">
+                <td className="px-4 py-3">
+                  {thumbs[artist.id] ? (
+                    // Signed or demo URLs; keep a plain img for remote storage hosts.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={thumbs[artist.id]} alt="" className="h-14 w-14 object-cover" />
+                  ) : (
+                    <div className="h-14 w-14 bg-muted" />
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  <Link href={`/admin/artistas/${artist.id}`} className="hover:text-primary">
+                    {artistDisplayName(artist)}
+                  </Link>
+                  <p className="text-xs text-muted-foreground">{artist.email}</p>
+                </td>
+                <td className="px-4 py-3">{categoryLabel(artist.main_category)}</td>
+                <td className="px-4 py-3">
+                  {[artist.address_city, artist.address_country].filter(Boolean).join(", ") || "—"}
+                </td>
+                <td className="px-4 py-3">{statusLabel(artist.status)}</td>
+                <td className="px-4 py-3">{contractEnd(artist.id)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {filtered.length === 0 ? <p className="p-6 text-sm text-muted-foreground">No hay artistas con esos filtros.</p> : null}
+      </div>
+    </div>
+  );
+}

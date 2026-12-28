@@ -1,0 +1,196 @@
+import type {
+  AdminNote,
+  ArtistDocument,
+  ArtistProfile,
+  Contract,
+  Offer,
+  OfferInterest,
+} from "@/lib/types";
+
+/** Local screenshot/dev data only. Never enable this in Vercel. */
+export function isDemoMode() {
+  return process.env.NEXT_PUBLIC_DEMO === "1";
+}
+
+const PHOTO_A = "/media/talent-dancers.jpg";
+const PHOTO_B = "/media/talent-singers.jpg";
+const PHOTO_C = "/media/vivo-actors.jpg";
+const PHOTO_D = "/media/acrobats-circus-33.jpg";
+
+export const DEMO_ARTISTS: ArtistProfile[] = [
+  {
+    id: "demo-artist-1",
+    user_id: "demo-user-1",
+    email: "lucia.mora@example.com",
+    status: "en_contrato",
+    full_name: "Lucía Mora",
+    artistic_name: "Lucía Mora",
+    phone_whatsapp: "+57 300 111 2233",
+    nationality: "Colombiana",
+    main_category: "bailarines",
+    years_experience: 8,
+    address_city: "Cali",
+    address_country: "Colombia",
+    photos: [PHOTO_A, "/media/talent-dance-salsa-solo.jpg"],
+    videos: ["https://www.youtube.com/watch?v=dQw4w9WgXcQ"],
+    cv_url: null,
+    bio: "Bailarina de salsa y jazz teatral.",
+  },
+  {
+    id: "demo-artist-2",
+    user_id: "demo-user-2",
+    email: "marco.silva@example.com",
+    status: "en_revision",
+    full_name: "Marco Silva",
+    artistic_name: "Marco Silva",
+    phone_whatsapp: "+55 21 98888 0000",
+    nationality: "Brasileña",
+    main_category: "musicos_cantantes",
+    years_experience: 12,
+    address_city: "Rio de Janeiro",
+    address_country: "Brasil",
+    photos: [PHOTO_B],
+    videos: ["https://vimeo.com/123456"],
+    cv_url: null,
+  },
+  {
+    id: "demo-artist-3",
+    user_id: "demo-user-3",
+    email: "ana.ruiz@example.com",
+    status: "aprobado",
+    full_name: "Ana Ruiz",
+    artistic_name: "Ana Ruiz",
+    phone_whatsapp: "+34 600 123 456",
+    nationality: "Española",
+    main_category: "actores",
+    years_experience: 6,
+    address_city: "Madrid",
+    address_country: "España",
+    photos: [PHOTO_C],
+    videos: [],
+    cv_url: null,
+  },
+  {
+    id: "demo-artist-4",
+    user_id: "demo-user-4",
+    email: "kenji.sato@example.com",
+    status: "nuevo",
+    full_name: "Kenji Sato",
+    artistic_name: "Kenji Sato",
+    phone_whatsapp: "+81 90 0000 1111",
+    nationality: "Japonesa",
+    main_category: "acrobatas_circo",
+    years_experience: 10,
+    address_city: "Tokio",
+    address_country: "Japón",
+    photos: [PHOTO_D],
+    videos: [],
+    cv_url: null,
+  },
+];
+
+export const DEMO_DOCUMENTS: ArtistDocument[] = [
+  {
+    id: "demo-doc-1",
+    artist_id: "demo-artist-1",
+    document_type: "cedula",
+    file_name: "cedula-lucia.pdf",
+    file_url: "demo/cedula-lucia.pdf",
+    uploaded_at: "2026-11-02T10:00:00Z",
+  },
+  {
+    id: "demo-doc-2",
+    artist_id: "demo-artist-1",
+    document_type: "pasaporte",
+    file_name: "pasaporte-lucia.pdf",
+    file_url: "demo/pasaporte-lucia.pdf",
+    uploaded_at: "2026-11-02T10:05:00Z",
+  },
+];
+
+export const DEMO_NOTES: AdminNote[] = [
+  {
+    id: "demo-note-1",
+    artist_id: "demo-artist-1",
+    author_id: "demo-admin",
+    body: "Disponible para crucero a partir de marzo. Buen nivel de inglés.",
+    created_at: "2026-12-10T15:00:00Z",
+  },
+];
+
+function isoDate(offsetDays: number) {
+  const date = new Date();
+  date.setDate(date.getDate() + offsetDays);
+  return date.toISOString().slice(0, 10);
+}
+
+export const DEMO_CONTRACTS: Contract[] = [
+  {
+    id: "demo-contract-1",
+    artist_id: "demo-artist-1",
+    contract_type: "Crucero — elenco de baile",
+    start_date: isoDate(-80),
+    end_date: isoDate(18),
+    place: "Caribe — MSC",
+    notes: "Renovar pasaporte antes del embarque.",
+    alert_days: 30,
+  },
+  {
+    id: "demo-contract-2",
+    artist_id: "demo-artist-2",
+    contract_type: "Hotel — lounge",
+    start_date: isoDate(-200),
+    end_date: isoDate(-5),
+    place: "Cancún",
+    notes: "Contrato vencido, pendiente de cierre.",
+    alert_days: 30,
+  },
+  {
+    id: "demo-contract-3",
+    artist_id: "demo-artist-3",
+    contract_type: "Temporada teatral",
+    start_date: isoDate(-10),
+    end_date: isoDate(120),
+    place: "Madrid",
+    notes: null,
+    alert_days: 45,
+  },
+];
+
+export const DEMO_OFFERS: Offer[] = [
+  {
+    id: "demo-offer-1",
+    title: "Audición elenco de crucero 2027",
+    description: "Buscamos bailarines y cantantes para temporada de primavera en el Caribe.",
+    event_date: isoDate(40),
+    place: "Cali / remoto",
+    deadline: isoDate(20),
+    image_url: "/media/vivo-salsa-cast.jpg",
+    category_filter: null,
+    created_by: "demo-admin",
+    created_at: "2026-12-20T12:00:00Z",
+  },
+  {
+    id: "demo-offer-2",
+    title: "Convocatoria acróbatas — parque temático",
+    description: "Actos aéreos para temporada de verano.",
+    event_date: isoDate(60),
+    place: "Orlando",
+    deadline: isoDate(25),
+    image_url: "/media/talent-aerial-silks.webp",
+    category_filter: "acrobatas_circo",
+    created_by: "demo-admin",
+    created_at: "2026-12-22T12:00:00Z",
+  },
+];
+
+export const DEMO_INTERESTS: OfferInterest[] = [
+  {
+    id: "demo-interest-1",
+    offer_id: "demo-offer-1",
+    artist_id: "demo-artist-1",
+    created_at: "2026-12-21T09:00:00Z",
+  },
+];
+
+export const DEMO_ARTIST_SESSION = DEMO_ARTISTS[0];

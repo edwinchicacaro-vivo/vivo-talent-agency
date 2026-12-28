@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { Button } from '@/components/ui/button'
 import { useLang } from '@/i18n/lang'
+import { checkIsAdmin } from '@/lib/auth'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -29,7 +30,9 @@ export default function LoginPage() {
     if (error) {
       setMessage(error.message === 'Failed to fetch' ? 'No pudimos conectar. Inténtalo de nuevo.' : error.message)
     } else {
-      router.push('/perfil')
+      const next = new URLSearchParams(window.location.search).get('next')
+      const admin = await checkIsAdmin()
+      router.push(admin ? '/admin' : next && next.startsWith('/') ? next : '/perfil')
     }
     setLoading(false)
   }
