@@ -68,7 +68,8 @@ export function CoverPhotos({ onActiveChange }: { onActiveChange?: (index: numbe
                 alt={l(slide)}
                 fill
                 priority={index === 0}
-                sizes="(min-width: 1024px) 82vw, 100vw"
+                sizes="(min-width: 1024px) 192vw, 200vw"
+                quality={90}
                 className={cn("cover-img object-cover", isMoving && "cover-drift")}
                 style={{
                   "--cover-pos": slide.position,

@@ -67,7 +67,8 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
               src={slide.src}
               alt=""
               fill
-              sizes="82vw"
+              sizes="192vw"
+              quality={90}
               className={cn("object-cover transition-opacity duration-[1800ms]", coverIndex === index ? "opacity-100" : "opacity-0")}
               style={{ objectPosition: slide.position }}
             />

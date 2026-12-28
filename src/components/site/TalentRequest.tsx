@@ -12,10 +12,12 @@ export function TalentRequest({
   category,
   cover = false,
   proposal = false,
+  outline = false,
 }: {
   category?: TalentValue;
   cover?: boolean;
   proposal?: boolean;
+  outline?: boolean;
 }) {
   const { tr } = useLang();
   const { contact } = siteConfig;
@@ -27,14 +29,16 @@ export function TalentRequest({
     <Dialog>
       <DialogTrigger asChild>
         <Button
-          variant={cover ? "luxOutline" : proposal ? "lux" : "brand"}
+          variant={cover || outline ? "luxOutline" : proposal ? "lux" : "brand"}
           size="xl"
           className={
             cover
               ? "group min-w-0 w-full px-2 text-[0.55rem] tracking-[0.08em] sm:w-auto sm:px-8 sm:text-[0.7rem] sm:tracking-[0.24em] [&>svg]:hidden sm:[&>svg]:inline-block"
               : proposal
                 ? "w-full bg-primary px-6 text-[0.65rem] text-primary-foreground hover:bg-primary/90 sm:w-auto"
-                : "mt-9 w-full self-start px-4 text-[0.65rem] sm:w-auto"
+                : outline
+                  ? "w-full border-primary/80 bg-transparent px-6 text-[0.65rem] text-foreground hover:border-primary hover:bg-primary/15 hover:text-foreground sm:w-auto"
+                  : "mt-9 w-full self-start px-4 text-[0.65rem] sm:w-auto"
           }
         >
           {proposal ? tr("Solicitar una propuesta", "Request a proposal") : tr("Solicita un talento", "Request talent")}

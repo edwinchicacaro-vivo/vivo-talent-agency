@@ -176,12 +176,6 @@ function Talent() {
           <div className="mt-7 lg:mt-5 2xl:mt-7">
             <Ornament />
           </div>
-          <p className="mt-7 max-w-2xl text-base leading-relaxed text-muted-foreground lg:mt-5 2xl:mt-7">
-            {tr(
-              "Seleccionamos, preparamos y representamos a cada artista según los estándares y las necesidades de nuestros clientes y aliados, y cuidamos cada detalle hasta su llegada al escenario. Así, nuestros clientes encuentran artistas confiables, y nuestros artistas, una agencia que los representa con respeto, transparencia y visión internacional.",
-              "We select, prepare and represent every artist to the standards and needs of our clients and partners, and we care for every detail until they reach the stage. That way our clients find reliable artists, and our artists find an agency that represents them with respect, transparency and international vision.",
-            )}
-          </p>
         </div>
 
         <div className="mt-16 grid grid-cols-2 items-stretch gap-x-4 gap-y-12 sm:gap-x-6 lg:mt-10 lg:grid-cols-4 lg:gap-x-4 lg:gap-y-8 xl:gap-x-5 2xl:mt-16 2xl:gap-x-6">
@@ -194,8 +188,16 @@ function Talent() {
             />
           ))}
         </div>
-        <div data-testid="talent-section-request" className="mt-8 flex justify-center sm:mt-12 lg:mt-8 2xl:mt-12">
-          <TalentRequest />
+        <div data-testid="talent-section-request" className="mt-10 flex flex-col items-center gap-6 sm:mt-12 lg:mt-10 lg:flex-row lg:items-center lg:justify-between lg:gap-10 2xl:mt-14">
+          <p className="max-w-2xl text-center text-base leading-relaxed text-muted-foreground lg:max-w-[60%] lg:text-left">
+            {tr(
+              "Seleccionamos, preparamos y representamos a cada artista según los estándares y las necesidades de nuestros clientes y aliados, y cuidamos cada detalle hasta su llegada al escenario. Así, nuestros clientes encuentran artistas confiables, y nuestros artistas, una agencia que los representa con respeto, transparencia y visión internacional.",
+              "We select, prepare and represent every artist to the standards and needs of our clients and partners, and we care for every detail until they reach the stage. That way our clients find reliable artists, and our artists find an agency that represents them with respect, transparency and international vision.",
+            )}
+          </p>
+          <div className="shrink-0">
+            <TalentRequest outline />
+          </div>
         </div>
       </div>
     </section>
@@ -252,7 +254,8 @@ function Productions() {
                 height={1280}
                 alt={tr("Artistas en escena con alas luminosas y luces teatrales", "Performers on stage with luminous wings and theatrical lighting")}
                 className="h-auto w-full"
-                sizes="(min-width: 1024px) 50vw, 100vw"
+                sizes="(min-width: 1024px) 100vw, 200vw"
+                quality={85}
               />
             </figure>
             <p className="reveal mt-7 text-base leading-relaxed text-muted-foreground sm:text-lg lg:mt-5 lg:text-base xl:text-lg 2xl:mt-7">

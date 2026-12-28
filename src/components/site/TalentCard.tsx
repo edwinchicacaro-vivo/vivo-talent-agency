@@ -123,7 +123,8 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
             alt={photoIndex === active ? l(photo) : ""}
             aria-hidden={photoIndex !== active}
             fill
-            sizes="(min-width: 1536px) 26rem, (min-width: 900px) 18rem, 100vw"
+            sizes="(min-width: 1536px) 52rem, (min-width: 900px) 36rem, 100vw"
+            quality={90}
             priority={photoIndex === 0}
             style={photoPositionStyle(photo)}
             className={`absolute inset-0 transition-[opacity,filter] duration-[1200ms] ease-in-out motion-reduce:transition-none motion-reduce:blur-none ${galleryPhotoPositionClass} ${photoIndex === active ? "opacity-100 blur-none" : "opacity-0 blur-[3px]"}`}
@@ -150,7 +151,7 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
         {images.map((photo, photoIndex) => (
           <div key={photo.src} className="min-w-0 flex-[0_0_auto] pr-2 sm:pr-3">
           <button type="button" aria-label={l(photo)} aria-pressed={active === photoIndex} onClick={() => { setPaused(true); strip?.scrollTo(photoIndex); }} className={`talent-gallery-thumb relative block h-[4.75rem] cursor-pointer overflow-clip border-2 transition-opacity focus-visible:outline-2 focus-visible:outline-foreground sm:h-[5.5rem] lg:h-[5rem] ${active === photoIndex ? "border-primary-vivid opacity-100" : "border-transparent opacity-60 hover:opacity-100"}`} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
-            <Image src={photo.src} alt="" fill sizes="12rem" style={photoPositionStyle(photo)} className={galleryPhotoPositionClass} data-gallery-thumb={photoIndex} />
+            <Image src={photo.src} alt="" fill sizes="16rem" quality={85} style={photoPositionStyle(photo)} className={galleryPhotoPositionClass} data-gallery-thumb={photoIndex} />
           </button>
           </div>
         ))}
@@ -203,7 +204,8 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
               src={siteConfig.images.categories[category.value]}
               alt={title}
               fill
-              sizes="(min-width: 1024px) 25vw, 50vw"
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              quality={85}
               className={`object-cover transition-all duration-[1600ms] ease-out sm:scale-100 sm:origin-center sm:group-hover:scale-105 group-hover:saturate-100 ${mobileFraming} ${category.value === "technicians" ? "saturate-[0.35]" : "saturate-[0.85]"}`}
             />
             <span className="absolute inset-0 bg-linear-to-t from-stage/75 via-transparent to-transparent" aria-hidden="true" />
@@ -251,7 +253,8 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
                   src={detailImage.src}
                   alt={title}
                   fill
-                  sizes="(min-width: 1536px) 26rem, (min-width: 900px) 18rem, 100vw"
+                  sizes="(min-width: 1536px) 52rem, (min-width: 900px) 36rem, 100vw"
+                  quality={90}
                   style={photoPositionStyle(detailImage)}
                   className={galleryPhotoPositionClass}
                 />
