@@ -15,6 +15,7 @@ const NAV = [
   { href: "/admin/artistas", label: "Artistas" },
   { href: "/admin/contratos", label: "Contratos" },
   { href: "/admin/ofertas", label: "Ofertas y comunicados" },
+  { href: "/admin/equipo", label: "Equipo" },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
