@@ -261,7 +261,7 @@ export function OffersAdmin() {
         {offers.map((offer) => {
           const interested = interests.filter((item) => item.offer_id === offer.id);
           return (
-            <article key={offer.id} className="border border-border bg-stage p-6">
+            <article key={offer.id} id={`offer-${offer.id}`} className="border border-border bg-stage p-6">
               <OfferDetails offer={offer} />
               <div className="mt-4 flex gap-3">
                 <Button variant="luxOutline" onClick={() => startEdit(offer)}>Editar</Button>

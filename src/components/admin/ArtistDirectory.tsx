@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { DEMO_ARTISTS, DEMO_CONTRACTS, isDemoMode } from "@/lib/demo";
+import { isActive } from "@/lib/contracts";
 import { signedFileUrl } from "@/lib/storage";
 import { supabase } from "@/lib/supabase/client";
 import {
@@ -25,7 +27,9 @@ export function ArtistDirectory() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [place, setPlace] = useState("");
-  const [status, setStatus] = useState("");
+  const searchParams = useSearchParams();
+  const [status, setStatus] = useState(searchParams.get("status") || "");
+  const specialFilter = searchParams.get("filtro") || "";
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -79,10 +83,15 @@ export function ArtistDirectory() {
       if (needle && !haystack.includes(needle)) return false;
       if (category && artist.main_category !== category) return false;
       if (status && artist.status !== status) return false;
+      if (specialFilter === "revision" && artist.status !== "nuevo" && artist.status !== "en_revision") return false;
+      if (specialFilter === "en_contrato") {
+        const active = contracts.some((contract) => contract.artist_id === artist.id && isActive(contract));
+        if (artist.status !== "en_contrato" && !active) return false;
+      }
       if (place && artist.address_city !== place && artist.address_country !== place) return false;
       return true;
     });
-  }, [artists, query, category, status, place]);
+  }, [artists, contracts, query, category, status, place, specialFilter]);
 
   function contractEnd(artistId: string) {
     const dates = contracts
