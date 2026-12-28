@@ -56,7 +56,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-40 transition-all duration-500",
-        solid ? "border-b border-border bg-stage/92 py-3" : "py-5",
+        solid ? "border-b border-border bg-stage/92 py-2" : "py-3",
       )}
     >
       {page === "home" && scrolled && !open ? (
@@ -90,7 +90,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
 
         <div className="flex min-w-0 items-center gap-1 sm:gap-3">
           <LanguageSwitch />
-          <Button asChild variant="brand" size="sm" className="shrink-0 px-2.5 text-[0.6rem] tracking-[0.12em] sm:px-4 sm:text-[0.65rem] sm:tracking-[0.24em]">
+          <Button asChild variant="brand" size="sm" className="h-8 shrink-0 px-2.5 py-1 text-[0.6rem] tracking-[0.12em] sm:px-4 sm:text-[0.65rem] sm:tracking-[0.24em]">
             <Link href="/acceso">{tr("Acceder", "Account access")}</Link>
           </Button>
           <button

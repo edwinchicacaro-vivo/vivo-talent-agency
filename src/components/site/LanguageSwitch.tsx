@@ -19,7 +19,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
       <DropdownMenuTrigger
         aria-label={`${tr("Idioma", "Language")}: ${current.name}`}
         className={cn(
-          "inline-flex min-h-10 shrink-0 items-center gap-1.5 px-2 text-[0.68rem] tracking-[0.24em] text-foreground transition-colors hover:text-foreground/70 focus-visible:outline-2 focus-visible:outline-foreground",
+          "inline-flex min-h-8 shrink-0 items-center gap-1.5 px-2 text-[0.68rem] tracking-[0.24em] text-foreground transition-colors hover:text-foreground/70 focus-visible:outline-2 focus-visible:outline-foreground",
           className,
         )}
       >
