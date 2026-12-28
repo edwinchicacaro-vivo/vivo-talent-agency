@@ -230,8 +230,8 @@ function Productions() {
     <section id="producciones" data-testid="production-section" className="section-about section-divider section-editorial py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-5 lg:px-10">
         <div className="reveal max-w-4xl">
-            <p className="eyebrow">{tr("CREACIÓN Y PRODUCCIÓN", "CREATION AND PRODUCTION")}</p>
-            <h2 className="mt-4 font-display text-5xl sm:text-6xl lg:text-7xl">
+            <p className="eyebrow text-[0.85rem]">{tr("CREACIÓN Y PRODUCCIÓN", "CREATION AND PRODUCTION")}</p>
+            <h2 className="mt-5 font-display text-5xl sm:text-6xl lg:text-7xl">
               {tr("Espectáculos creados", "Shows created")}{" "}
               <em className="italic text-primary">{tr("a su medida", "just for you")}</em>
             </h2>
