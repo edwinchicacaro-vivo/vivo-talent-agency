@@ -43,31 +43,22 @@ export function TeamAdmin() {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [serviceRoleConfigured, setServiceRoleConfigured] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
-  async function authHeader() {
-    const { data } = await supabase.auth.getSession();
-    return { Authorization: `Bearer ${data.session?.access_token ?? ""}` };
-  }
 
   async function load() {
     if (isDemoMode()) {
       setMembers(DEMO_MEMBERS);
-      setServiceRoleConfigured(false);
       setLoading(false);
       return;
     }
-    const response = await fetch("/api/admin/team", { headers: await authHeader() });
-    const json = (await response.json()) as { members?: Member[]; serviceRoleConfigured?: boolean; error?: string };
-    if (!response.ok) {
-      setError(json.error || "No se pudo cargar el equipo.");
+    const { data, error: listError } = await supabase.rpc("list_team_members");
+    if (listError) {
+      setError(listError.message);
       setLoading(false);
       return;
     }
-    setMembers(json.members ?? []);
-    setServiceRoleConfigured(Boolean(json.serviceRoleConfigured));
+    setMembers((data ?? []) as Member[]);
     setLoading(false);
   }
 
@@ -81,27 +72,30 @@ export function TeamAdmin() {
     return () => {
       cancelled = true;
     };
-    // Load the team list once when the tab opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function invite() {
+  async function authorize() {
     setSaving(true);
     setError("");
     setMessage("");
+    const normalized = email.trim().toLowerCase();
     if (isDemoMode()) {
-      setMessage("Invitación de demostración. En el sitio real se enviará un correo.");
+      setMessage("Colaborador autorizado en la demostración.");
       setSaving(false);
       return;
     }
-    const response = await fetch("/api/admin/team", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(await authHeader()) },
-      body: JSON.stringify({ email, name, origin: window.location.origin }),
+    const { error: insertError } = await supabase.from("admins").insert({
+      email: normalized,
+      name: name.trim() || null,
     });
-    const json = (await response.json()) as { message?: string; error?: string };
-    if (!response.ok && !json.message) setError(json.error || "No se pudo invitar.");
-    else setMessage(json.message || json.error || "");
+    if (insertError) {
+      setError(insertError.message.includes("duplicate") || insertError.code === "23505"
+        ? "Ese correo ya está autorizado."
+        : insertError.message);
+      setSaving(false);
+      return;
+    }
+    setMessage("Correo autorizado. La persona puede crear su cuenta de equipo desde el acceso.");
     setEmail("");
     setName("");
     setSaving(false);
@@ -116,14 +110,9 @@ export function TeamAdmin() {
       setMembers(members.filter((item) => item.id !== member.id));
       return;
     }
-    const response = await fetch("/api/admin/team", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json", ...(await authHeader()) },
-      body: JSON.stringify({ id: member.id }),
-    });
-    const json = (await response.json()) as { error?: string };
-    if (!response.ok) {
-      setError(json.error || "No se pudo quitar el acceso.");
+    const { error: deleteError } = await supabase.from("admins").delete().eq("id", member.id);
+    if (deleteError) {
+      setError(deleteError.message);
       return;
     }
     await load();
@@ -134,15 +123,11 @@ export function TeamAdmin() {
 
   return (
     <div className="space-y-8">
-      {serviceRoleConfigured === false ? (
-        <p className="border border-primary/40 bg-stage p-4 text-sm">
-          Falta `SUPABASE_SERVICE_ROLE_KEY` en Vercel (Preview y Production). Sin esa variable se puede ver el equipo, pero no invitar ni quitar acceso.
-        </p>
-      ) : null}
-
       <section className="border border-border bg-stage p-6">
-        <h2 className="font-display text-3xl">Invitar colaborador</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Todos los miembros del equipo tienen el mismo acceso completo al panel.</p>
+        <h2 className="font-display text-3xl">Autorizar colaborador</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Autoriza el correo. La persona crea su propia cuenta de equipo. Todos tienen el mismo acceso completo al panel.
+        </p>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           <label className="text-sm">
             Correo
@@ -153,8 +138,8 @@ export function TeamAdmin() {
             <input className={`${fieldClass} mt-1`} value={name} onChange={(e) => setName(e.target.value)} />
           </label>
         </div>
-        <Button className="mt-4" variant="lux" disabled={saving || !email} onClick={() => void invite()}>
-          {saving ? "Invitando..." : "Invitar colaborador"}
+        <Button className="mt-4" variant="lux" disabled={saving || !email} onClick={() => void authorize()}>
+          {saving ? "Guardando..." : "Autorizar colaborador"}
         </Button>
         {message ? <p className="mt-3 text-sm text-success">{message}</p> : null}
         {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
@@ -177,7 +162,11 @@ export function TeamAdmin() {
                 <td className="px-4 py-3">{member.email}</td>
                 <td className="px-4 py-3">{member.name || "—"}</td>
                 <td className="px-4 py-3">{formatDateEs(member.created_at) || "—"}</td>
-                <td className="px-4 py-3">{member.accepted ? "Ya ingresó" : "Pendiente de aceptar"}</td>
+                <td className="px-4 py-3">
+                  {member.accepted
+                    ? `Activo${member.last_sign_in_at ? ` · ${formatDateEs(member.last_sign_in_at)}` : ""}`
+                    : "Pendiente de registro"}
+                </td>
                 <td className="px-4 py-3">
                   <button type="button" className="text-xs uppercase tracking-[0.16em] text-destructive" onClick={() => void removeMember(member)}>
                     Quitar acceso

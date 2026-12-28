@@ -84,6 +84,11 @@ export default function LoginPage() {
             {tr("¿No tienes cuenta?", "Don't have an account?")}{' '}
             <Link href="/register" className="text-gold hover:underline">{tr("Regístrate", "Register")}</Link>
           </p>
+          <p className="mt-3 text-center text-sm">
+            <Link href="/crear-cuenta-equipo" className="text-gold hover:underline">
+              {tr("Crear mi cuenta de equipo", "Create my team account")}
+            </Link>
+          </p>
         </div>
       </div>
     </div>

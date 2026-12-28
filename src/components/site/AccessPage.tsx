@@ -37,6 +37,7 @@ export function AccessPage() {
             <Button asChild variant="luxOutline" className="mt-8 w-full"><Link href="/login?next=/admin">{tr("Iniciar sesión como equipo", "Team sign in")}</Link></Button>
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{tr("Entra con la cuenta autorizada del equipo.", "Sign in with an authorized team account.")}</p>
             <Link href="/recuperar-contrasena" className="mt-3 text-xs text-gold hover:underline">{tr("¿Olvidaste tu contraseña?", "Forgot your password?")}</Link>
+            <Link href="/crear-cuenta-equipo" className="mt-2 text-xs text-gold hover:underline">{tr("Crear mi cuenta de equipo", "Create my team account")}</Link>
           </article>
         </div>
       </main>

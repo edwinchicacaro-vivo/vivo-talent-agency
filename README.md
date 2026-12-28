@@ -24,7 +24,6 @@ Variables de entorno:
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `RESEND_API_KEY` — clave de Resend para enviar ofertas y comunicados. Si falta, el panel publica la oferta y muestra un aviso; no se envían correos.
 - `RESEND_FROM` — remitente verificado en Resend, por ejemplo `Vivo Talent Agency <noreply@vivoentretenimiento.co>`
-- `SUPABASE_SERVICE_ROLE_KEY` — solo en el servidor. Hace falta para invitar colaboradores y quitar acceso. No la pongas en variables `NEXT_PUBLIC_`.
 
 Copia `.env.example` a `.env.local` para desarrollo. En Vercel configura las mismas variables en Production y Preview.
 
@@ -36,6 +35,7 @@ Las migraciones están en `supabase/migrations/`. Aplícalas en el proyecto desp
 2. `20261228213100_rls_and_storage.sql`
 3. `20261228233000_admin_panel_feedback.sql`
 4. `20261228234500_team_access.sql`
+5. `20261229001000_team_self_signup.sql`
 
 Después de aplicarlas:
 
