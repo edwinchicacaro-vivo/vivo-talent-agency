@@ -11,22 +11,22 @@ export function SiteFooter() {
   const link = "transition-colors hover:text-foreground";
   return (
     <footer id="contacto" className="section-divider section-editorial bg-stage">
-      <div className="mx-auto grid max-w-7xl gap-14 px-5 py-20 md:grid-cols-[1.3fr_1fr_1fr] lg:px-10">
+      <div className="home-footer-inner mx-auto grid max-w-7xl gap-14 px-5 py-20 md:grid-cols-[1.3fr_1fr_1fr] lg:px-10">
         <div>
           <Wordmark className="text-foreground" />
-          <p className="mt-7 max-w-sm font-serif text-xl font-light italic leading-snug text-foreground/80">
+          <p className="home-footer-tagline mt-7 max-w-sm font-serif text-xl font-light italic leading-snug text-foreground/80">
             {tr(
               "Talento para los grandes escenarios del mundo.",
               "Talent for the world's great stages.",
             )}
           </p>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
+          <p className="home-footer-meta mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
             {tr(
               `Más de ${siteConfig.yearsOfExperience} años de trayectoria como ${siteConfig.legacyName}.`,
               `Over ${siteConfig.yearsOfExperience} years of experience as ${siteConfig.legacyName}.`,
             )}
           </p>
-          <div className="mt-8 flex flex-wrap gap-x-7 gap-y-2 text-[0.68rem] uppercase tracking-[0.24em]">
+          <div className="home-footer-links mt-8 flex flex-wrap gap-x-7 gap-y-2 text-[0.68rem] uppercase tracking-[0.24em]">
             <Link href="/postulate" className="text-foreground underline decoration-primary decoration-2 underline-offset-8">
               {tr("Postúlate como artista", "Join the roster")}
             </Link>
@@ -38,7 +38,7 @@ export function SiteFooter() {
 
         <div>
           <h2 className="eyebrow !text-primary-vivid">{tr("Contacto", "Contact")}</h2>
-          <ul className="mt-6 space-y-4 text-sm text-foreground/80">
+          <ul className="home-footer-list mt-6 space-y-4 text-sm text-foreground/80">
             <li>{contact.cityLine}</li>
             <li className="flex flex-col gap-1">
               {contact.phones.map((p) => (
@@ -64,7 +64,7 @@ export function SiteFooter() {
 
         <div>
           <h2 className="eyebrow !text-primary-vivid">{tr("Síguenos", "Follow us")}</h2>
-          <ul className="mt-6 text-sm">
+          <ul className="home-footer-list mt-6 text-sm">
             {socials.map((s) => (
               <li key={s.name}>
                 <a

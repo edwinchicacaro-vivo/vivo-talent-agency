@@ -51,19 +51,19 @@ function Hero({ onActiveChange }: { onActiveChange: (index: number) => void }) {
       <div className="absolute inset-0 bg-linear-to-r from-stage via-stage/45 to-transparent" aria-hidden="true" />
       <div className="absolute inset-0 bg-linear-to-t from-stage/90 via-transparent to-stage/25" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-32 sm:pb-24 lg:px-10 lg:pb-28">
+      <div className="home-hero-copy relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-32 sm:pb-24 lg:px-10 lg:pb-28">
         <div className="fade-up max-w-2xl lg:max-w-[52%]">
-          <h1 className="mt-8 font-display text-5xl sm:mt-10 sm:text-6xl lg:text-7xl">
+          <h1 className="home-hero-title mt-8 font-display text-5xl sm:mt-10 sm:text-6xl lg:text-7xl">
             {tr("Talento para los grandes", "Talent for the world's")}{" "}
             <em className="italic">{tr("escenarios del mundo.", "greatest stages.")}</em>
           </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-foreground/85 sm:mt-7 sm:text-lg">
+          <p className="home-hero-lead mt-4 max-w-xl text-base leading-relaxed text-foreground/85 sm:mt-7 sm:text-lg">
             {tr(
               `Más de ${siteConfig.yearsOfExperience} años conectando artistas y técnicos con cruceros, teatros, hoteles, festivales y parques temáticos internacionales.`,
               `Over ${siteConfig.yearsOfExperience} years connecting artists and technicians with international cruise lines, theatres, hotels, festivals and theme parks.`,
             )}
           </p>
-          <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-10 sm:flex sm:flex-wrap sm:gap-4">
+          <div className="home-hero-actions mt-6 grid grid-cols-2 gap-2 sm:mt-10 sm:flex sm:flex-wrap sm:gap-4">
             <Button asChild variant="brand" size="xl" className="group min-w-0 w-full px-2 text-[0.55rem] tracking-[0.08em] sm:w-auto sm:px-8 sm:text-[0.7rem] sm:tracking-[0.24em] [&>span]:hidden sm:[&>span]:inline-block">
               <Link href="/postulate">
                 {tr("Postúlate como artista", "Join the roster")}
@@ -114,17 +114,17 @@ function TrackRecord() {
     },
   ];
   return (
-    <section id="trayectoria" className="section-divider section-editorial section-about py-16 lg:py-24">
+    <section id="trayectoria" className="home-about section-divider section-editorial section-about py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-5 lg:px-10">
         <div className="reveal">
-          <h2 className="font-display text-5xl leading-[1.02] text-primary sm:text-6xl lg:text-7xl">
+          <h2 className="home-about-title font-display text-5xl leading-[1.02] text-primary sm:text-6xl lg:text-7xl">
             {tr("Quiénes somos", "About us")}
           </h2>
         </div>
 
-        <div className="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-12 lg:gap-16">
+        <div className="home-about-grid mt-8 grid gap-10 lg:mt-10 lg:grid-cols-12 lg:gap-16">
           <div className="reveal lg:col-span-6 lg:col-start-1">
-            <div className="max-w-2xl space-y-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <div className="home-about-copy max-w-2xl space-y-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
               {aboutParagraphs.map((paragraph) => (
                 <p key={paragraph.es}>{tr(paragraph.es, paragraph.en)}</p>
               ))}
@@ -133,9 +133,9 @@ function TrackRecord() {
 
           <div className="reveal lg:col-span-5 lg:col-start-8">
             <p className="eyebrow">{tr("Lo que nos define", "What defines us")}</p>
-            <ul className="mt-8 border-t border-border">
+            <ul className="home-about-pillars mt-8 border-t border-border">
               {values.map((value, index) => (
-                <li key={value.title} className="border-b border-border py-7 first:pt-0 last:pb-0">
+                <li key={value.title} className="home-about-pillar border-b border-border py-7 first:pt-0 last:pb-0">
                   <div className="flex items-start gap-5">
                     <span className="pt-1 font-display text-2xl italic text-primary">
                       {String(index + 1).padStart(2, "0")}
@@ -165,18 +165,18 @@ function Talent() {
     ...(cat.value === "technicians" ? { es: "Técnicos de Sonido y Luces", en: "Sound & Lighting Technicians" } : {}),
   }));
   return (
-    <section id="talento" className="section-divider section-editorial bg-stage pt-16 pb-24 lg:pt-24 lg:pb-36">
+    <section id="talento" className="home-talent section-divider section-editorial bg-stage pt-16 pb-24 lg:pt-24 lg:pb-36">
       <div className="mx-auto max-w-7xl px-5 lg:px-10">
         <div className="reveal flex flex-col items-center text-center">
           <p className="eyebrow-stage">{tr("Nuestro talento", "Our talent")}</p>
-          <h2 className="mt-5 max-w-3xl font-display text-4xl sm:text-5xl lg:text-6xl">
+          <h2 className="home-talent-title mt-5 max-w-3xl font-display text-4xl sm:text-5xl lg:text-6xl">
             {tr("Artistas y técnicos para cada", "Performers and technicians for every")}{" "}
             <em className="italic">{tr("escenario", "stage")}</em>
           </h2>
-          <div className="mt-7">
+          <div className="home-talent-ornament mt-7">
             <Ornament />
           </div>
-          <p className="mt-7 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          <p className="home-talent-lead mt-7 max-w-2xl text-base leading-relaxed text-muted-foreground">
             {tr(
               "Seleccionamos, preparamos y representamos a cada artista según los estándares y las necesidades de nuestros clientes y aliados, y cuidamos cada detalle hasta su llegada al escenario. Así, nuestros clientes encuentran artistas confiables, y nuestros artistas, una agencia que los representa con respeto, transparencia y visión internacional.",
               "We select, prepare and represent every artist to the standards and needs of our clients and partners, and we care for every detail until they reach the stage. That way our clients find reliable artists, and our artists find an agency that represents them with respect, transparency and international vision.",
@@ -184,7 +184,7 @@ function Talent() {
           </p>
         </div>
 
-        <div className="mt-16 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 xl:grid-cols-4">
+        <div className="home-talent-grid mt-16 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 xl:grid-cols-4">
           {categories.map((cat, index) => (
             <TalentCard
               key={cat.value}
@@ -194,7 +194,7 @@ function Talent() {
             />
           ))}
         </div>
-        <div data-testid="talent-section-request" className="mt-8 flex justify-center sm:mt-12">
+        <div data-testid="talent-section-request" className="home-talent-cta mt-8 flex justify-center sm:mt-12">
           <TalentRequest />
         </div>
       </div>
@@ -227,15 +227,15 @@ function Productions() {
     },
   ];
   return (
-    <section id="producciones" data-testid="production-section" className="section-about section-divider section-editorial py-16 lg:py-24">
+    <section id="producciones" data-testid="production-section" className="home-productions section-about section-divider section-editorial py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-5 lg:px-10">
         <div className="reveal max-w-4xl">
             <p className="eyebrow text-[0.85rem]">{tr("CREACIÓN Y PRODUCCIÓN", "CREATION AND PRODUCTION")}</p>
-            <h2 className="mt-5 font-display text-5xl sm:text-6xl lg:text-7xl">
+            <h2 className="home-productions-title mt-5 font-display text-5xl sm:text-6xl lg:text-7xl">
               {tr("Espectáculos creados", "Shows created")}{" "}
               <em className="italic text-primary">{tr("a su medida", "just for you")}</em>
             </h2>
-            <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+            <p className="home-productions-lead mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
               {tr(
                 "Desde un solo artista hasta producciones completas de gran formato, creamos experiencias únicas e inolvidables para públicos exigentes de todo el mundo.",
                 "From a single artist to complete large-scale productions, we create unique, unforgettable experiences for discerning audiences around the world.",
@@ -243,7 +243,7 @@ function Productions() {
             </p>
         </div>
 
-        <div className="mt-10 grid items-start gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-14">
+        <div className="home-productions-grid mt-10 grid items-start gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-14">
           <div className="min-w-0 lg:col-span-6">
             <figure className="reveal overflow-hidden bg-stage">
               <Image
@@ -255,7 +255,7 @@ function Productions() {
                 sizes="(min-width: 1024px) 50vw, 100vw"
               />
             </figure>
-            <p className="reveal mt-7 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="home-productions-note reveal mt-7 text-base leading-relaxed text-muted-foreground sm:text-lg">
               {tr(
                 "El talento de nuestros artistas, el brillo de nuestros vestuarios, las luces y la magia que toma vida en cada escenario nos permiten crear espectáculos que permanecen en la memoria del público. Gracias a nuestra dirección artística y a nuestro equipo creativo, convertimos las necesidades de cada cliente en una puesta en escena llena de color, alegría, pasión y elegancia, donde fusionamos músicos, cantantes, actores, acróbatas y bailarines.",
                 "The talent of our artists, the sparkle of our costumes, the lights and the magic that comes alive on every stage allow us to create shows that stay in the audience's memory. With our artistic direction and creative team, we turn each client's needs into a staging full of colour, joy, passion and elegance, bringing together musicians, singers, actors, acrobats and dancers.",
@@ -264,9 +264,9 @@ function Productions() {
           </div>
 
           <div className="min-w-0 lg:col-span-6">
-            <h3 className="reveal mb-5 font-display text-3xl text-primary sm:text-4xl">{tr("Lo que creamos", "What we create")}</h3>
+            <h3 className="home-productions-list-title reveal mb-5 font-display text-3xl text-primary sm:text-4xl">{tr("Lo que creamos", "What we create")}</h3>
             {services.map((s, i) => (
-              <article key={s.title} className="reveal grid grid-cols-[auto_minmax(0,1fr)] gap-5 border-t border-border py-5">
+              <article key={s.title} className="home-productions-item reveal grid grid-cols-[auto_minmax(0,1fr)] gap-5 border-t border-border py-5">
                 <span className="pt-1 font-display text-xl italic text-primary">{String(i + 1).padStart(2, "0")}</span>
                 <div>
                   <h4 className="font-display text-2xl sm:text-[1.7rem]">{s.title}</h4>
@@ -277,8 +277,8 @@ function Productions() {
           </div>
         </div>
 
-        <div className="reveal mt-10 flex flex-col items-start gap-6 border-t border-border pt-8 lg:mt-12 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
-          <p className="max-w-2xl font-display text-2xl leading-snug sm:text-3xl">{tr(
+        <div className="home-productions-cta reveal mt-10 flex flex-col items-start gap-6 border-t border-border pt-8 lg:mt-12 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+          <p className="home-productions-cta-copy max-w-2xl font-display text-2xl leading-snug sm:text-3xl">{tr(
             "Diseñamos espectáculos a la medida de cada cliente, con la calidad y el profesionalismo que exige la industria internacional del entretenimiento.",
             "We design shows tailored to each client, with the quality and professionalism the international entertainment industry demands.",
           )}</p>

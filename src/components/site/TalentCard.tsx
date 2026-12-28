@@ -197,7 +197,7 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
             type="button"
             aria-label={openLabel}
             data-testid={`talent-photo-${category.value}`}
-            className="relative block aspect-3/4 w-full cursor-pointer overflow-hidden bg-card text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+            className="talent-card-photo relative block aspect-3/4 w-full cursor-pointer overflow-hidden bg-card text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
           >
             <Image
               src={siteConfig.images.categories[category.value]}
@@ -219,7 +219,7 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
           </button>
         </DialogTrigger>
 
-        <h3 className="mt-6">
+        <h3 className="talent-card-title mt-6">
           <DialogTrigger asChild>
             <button
               type="button"
