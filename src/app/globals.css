@@ -342,8 +342,7 @@
     font-size: 2.85rem;
   }
 
-  .home-talent-ornament,
-  .home-talent-lead {
+  .home-talent-ornament {
     margin-top: 0.95rem;
   }
 
@@ -352,8 +351,17 @@
     row-gap: 1.5rem;
   }
 
-  .home-talent-cta {
+  .home-talent-footer {
     margin-top: 1.35rem;
+    gap: 1.15rem;
+  }
+
+  .home-talent-lead {
+    font-size: 0.95rem;
+  }
+
+  .home-talent-cta {
+    margin-top: 0;
   }
 
   .talent-card-photo {

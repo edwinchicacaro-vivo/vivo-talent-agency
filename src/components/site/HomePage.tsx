@@ -176,15 +176,9 @@ function Talent() {
           <div className="home-talent-ornament mt-7">
             <Ornament />
           </div>
-          <p className="home-talent-lead mt-7 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            {tr(
-              "Seleccionamos, preparamos y representamos a cada artista según los estándares y las necesidades de nuestros clientes y aliados, y cuidamos cada detalle hasta su llegada al escenario. Así, nuestros clientes encuentran artistas confiables, y nuestros artistas, una agencia que los representa con respeto, transparencia y visión internacional.",
-              "We select, prepare and represent every artist to the standards and needs of our clients and partners, and we care for every detail until they reach the stage. That way our clients find reliable artists, and our artists find an agency that represents them with respect, transparency and international vision.",
-            )}
-          </p>
         </div>
 
-        <div className="home-talent-grid mt-16 grid grid-cols-2 items-stretch gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-5 xl:gap-x-6">
+        <div className="home-talent-grid mt-12 grid grid-cols-2 items-stretch gap-x-4 gap-y-12 sm:gap-x-6 lg:mt-14 lg:grid-cols-4 lg:gap-x-5 xl:gap-x-6">
           {categories.map((cat, index) => (
             <TalentCard
               key={cat.value}
@@ -194,8 +188,16 @@ function Talent() {
             />
           ))}
         </div>
-        <div data-testid="talent-section-request" className="home-talent-cta mt-8 flex justify-center sm:mt-12">
-          <TalentRequest />
+        <div className="home-talent-footer reveal mt-10 flex flex-col items-start gap-6 lg:mt-12 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+          <p className="home-talent-lead max-w-2xl text-left text-base leading-relaxed text-muted-foreground">
+            {tr(
+              "Seleccionamos, preparamos y representamos a cada artista según los estándares y las necesidades de nuestros clientes y aliados, y cuidamos cada detalle hasta su llegada al escenario. Así, nuestros clientes encuentran artistas confiables, y nuestros artistas, una agencia que los representa con respeto, transparencia y visión internacional.",
+              "We select, prepare and represent every artist to the standards and needs of our clients and partners, and we care for every detail until they reach the stage. That way our clients find reliable artists, and our artists find an agency that represents them with respect, transparency and international vision.",
+            )}
+          </p>
+          <div data-testid="talent-section-request" className="home-talent-cta w-full shrink-0 lg:w-auto">
+            <TalentRequest inline />
+          </div>
         </div>
       </div>
     </section>
