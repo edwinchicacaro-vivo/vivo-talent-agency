@@ -12,6 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { Category } from "@/config/options";
+import type { Bi } from "@/i18n/lang";
 import { siteConfig } from "@/config/site";
 import { useLang } from "@/i18n/lang";
 import { TalentRequest } from "@/components/site/TalentRequest";
@@ -42,16 +43,20 @@ function photoPositionStyle(photo: { position: string; mobilePosition?: string }
   };
 }
 
-const photoPositionClass =
-  "object-cover [object-position:var(--photo-pos-mobile)] lg:[object-position:var(--photo-pos)]";
+const galleryPhotoPositionClass =
+  "talent-gallery-photo object-cover [object-position:var(--photo-pos-mobile)]";
 
 /** One portrait stage for every talent photo, on desktop and mobile. */
 const galleryStageClass =
-  "flex min-h-0 min-w-0 flex-col bg-card lg:w-[min(26rem,calc((92svh-17.5rem)*0.75))]";
+  "talent-gallery-stage flex min-h-0 min-w-0 flex-col bg-card";
 const galleryFrameClass = "relative aspect-[3/4] w-full overflow-clip touch-pan-y bg-card";
 
+type TalentCardCategory = Category & {
+  cardTitle?: Bi;
+};
+
 type TalentCardProps = {
-  category: Category;
+  category: TalentCardCategory;
   index: number;
   detailImage: TalentDetailImage;
 };
@@ -123,34 +128,35 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
             alt={photoIndex === active ? l(photo) : ""}
             aria-hidden={photoIndex !== active}
             fill
-            sizes="(min-width: 1024px) 40vw, 100vw"
+            sizes="(min-width: 1536px) 52rem, (min-width: 900px) 36rem, 100vw"
+            quality={90}
             priority={photoIndex === 0}
             style={photoPositionStyle(photo)}
-            className={`absolute inset-0 transition-[opacity,filter] duration-[1200ms] ease-in-out motion-reduce:transition-none motion-reduce:blur-none ${photoPositionClass} ${photoIndex === active ? "opacity-100 blur-none" : "opacity-0 blur-[3px]"}`}
+            className={`absolute inset-0 transition-[opacity,filter] duration-[1200ms] ease-in-out motion-reduce:transition-none motion-reduce:blur-none ${galleryPhotoPositionClass} ${photoIndex === active ? "opacity-100 blur-none" : "opacity-0 blur-[3px]"}`}
           />
         ))}
       </div>
-      <div className="flex items-center justify-between px-4 py-3">
-        <button type="button" aria-label={tr("Foto anterior", "Previous photo")} onClick={() => move(-1)} className="grid size-10 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
+      <div className="talent-gallery-controls flex items-center justify-between px-4 py-3 lg:py-2.5">
+        <button type="button" aria-label={tr("Foto anterior", "Previous photo")} onClick={() => move(-1)} className="talent-gallery-control grid size-10 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
           <ChevronLeft className="size-5" aria-hidden="true" />
         </button>
         <div className="flex items-center gap-3">
           <span aria-live={playing ? "off" : "polite"} aria-atomic="true" className="text-xs tracking-[0.2em] text-foreground">{String(active + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
-          <button type="button" aria-label={playing ? tr("Pausar fotografías", "Pause photos") : tr("Reproducir fotografías", "Play photos")} onClick={() => setPaused((current) => !current)} className="grid size-10 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
+          <button type="button" aria-label={playing ? tr("Pausar fotografías", "Pause photos") : tr("Reproducir fotografías", "Play photos")} onClick={() => setPaused((current) => !current)} className="talent-gallery-control grid size-10 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
             {playing ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
           </button>
         </div>
-        <button type="button" aria-label={tr("Foto siguiente", "Next photo")} onClick={() => move(1)} className="grid size-10 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
+        <button type="button" aria-label={tr("Foto siguiente", "Next photo")} onClick={() => move(1)} className="talent-gallery-control grid size-10 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
           <ChevronRight className="size-5" aria-hidden="true" />
         </button>
       </div>
-      <div className="px-3 pb-3 sm:px-4 sm:pb-4">
+      <div className="talent-gallery-thumbs px-3 pb-3 sm:px-4 sm:pb-4 lg:pb-3">
         <div ref={stripRef} data-testid="talent-gallery-strip" className="overflow-hidden">
         <div className="flex touch-pan-y">
         {images.map((photo, photoIndex) => (
           <div key={photo.src} className="min-w-0 flex-[0_0_auto] pr-2 sm:pr-3">
-          <button type="button" aria-label={l(photo)} aria-pressed={active === photoIndex} onClick={() => { setPaused(true); strip?.scrollTo(photoIndex); }} className={`relative block h-[4.75rem] cursor-pointer overflow-clip border-2 transition-opacity focus-visible:outline-2 focus-visible:outline-foreground sm:h-[5.5rem] ${active === photoIndex ? "border-primary-vivid opacity-100" : "border-transparent opacity-60 hover:opacity-100"}`} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
-            <Image src={photo.src} alt="" fill sizes="12rem" style={photoPositionStyle(photo)} className={photoPositionClass} data-gallery-thumb={photoIndex} />
+          <button type="button" aria-label={l(photo)} aria-pressed={active === photoIndex} onClick={() => { setPaused(true); strip?.scrollTo(photoIndex); }} className={`talent-gallery-thumb relative block h-[4.75rem] cursor-pointer overflow-clip border-2 transition-opacity focus-visible:outline-2 focus-visible:outline-foreground sm:h-[5.5rem] lg:h-[5rem] ${active === photoIndex ? "border-primary-vivid opacity-100" : "border-transparent opacity-60 hover:opacity-100"}`} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
+            <Image src={photo.src} alt="" fill sizes="16rem" quality={85} style={photoPositionStyle(photo)} className={galleryPhotoPositionClass} data-gallery-thumb={photoIndex} />
           </button>
           </div>
         ))}
@@ -164,7 +170,8 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
 export function TalentCard({ category, index, detailImage }: TalentCardProps) {
   const { tr, l } = useLang();
   const title = l(category);
-  const openLabel = `${tr("Explorar", "Explore")} ${title}`;
+  const cardTitle = l(category.cardTitle ?? category);
+  const openLabel = `${tr("Explorar", "Explore")} ${cardTitle}`;
   const photoRef = useRef<HTMLButtonElement>(null);
   const [scrollActive, setScrollActive] = useState(false);
 
@@ -190,7 +197,7 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
 
   return (
     <Dialog>
-      <article className="reveal group">
+      <article className="reveal group flex h-full flex-col">
         <DialogTrigger asChild>
           <button
             ref={photoRef}
@@ -201,9 +208,10 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
           >
             <Image
               src={siteConfig.images.categories[category.value]}
-              alt={title}
+              alt={cardTitle}
               fill
-              sizes="(min-width: 1280px) 25vw, 50vw"
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              quality={85}
               className={`object-cover transition-all duration-[1600ms] ease-out sm:scale-100 sm:origin-center sm:group-hover:scale-105 group-hover:saturate-100 ${mobileFraming} ${category.value === "technicians" ? "saturate-[0.35]" : "saturate-[0.85]"}`}
             />
             <span className="absolute inset-0 bg-linear-to-t from-stage/75 via-transparent to-transparent" aria-hidden="true" />
@@ -219,15 +227,15 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
           </button>
         </DialogTrigger>
 
-        <h3 className="mt-6">
+        <h3 className="mt-6 lg:mt-4 lg:min-h-[3.75rem] xl:min-h-[4.25rem] 2xl:mt-6 2xl:min-h-[4.5rem]">
           <DialogTrigger asChild>
             <button
               type="button"
               aria-label={openLabel}
               data-testid={`talent-title-${category.value}`}
-              className="flex w-full cursor-pointer items-center justify-between gap-3 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+              className="flex w-full cursor-pointer items-start justify-between gap-3 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             >
-              <span className={`font-display text-2xl transition-colors duration-300 group-hover:text-primary-vivid group-focus-within:text-primary-vivid motion-reduce:transition-none sm:text-3xl ${scrollActive ? "text-primary-vivid" : "text-foreground"}`}>{title}</span>
+              <span className={`font-display text-2xl leading-tight transition-colors duration-300 group-hover:text-primary-vivid group-focus-within:text-primary-vivid motion-reduce:transition-none sm:text-3xl lg:text-[1.35rem] xl:text-2xl 2xl:text-3xl ${scrollActive ? "text-primary-vivid" : "text-foreground"}`}>{cardTitle}</span>
               <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" />
             </button>
           </DialogTrigger>
@@ -236,39 +244,42 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
 
       <DialogContent
         data-testid={`talent-dialog-${category.value}`}
-        className="max-h-[92svh] w-[calc(100%_-_2rem)] max-w-5xl gap-0 overflow-y-auto border-foreground/15 bg-stage p-0 text-foreground max-lg:pt-14 sm:rounded-none lg:max-h-[92svh] lg:overflow-hidden [&>button]:z-20 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:bg-stage/85 [&>button]:text-foreground [&>button]:opacity-100"
+        className="talent-dialog max-h-[92dvh] w-[calc(100%_-_2rem)] max-w-5xl gap-0 overflow-hidden border-foreground/15 bg-stage p-0 text-foreground sm:rounded-none [&>button]:absolute [&>button]:right-4 [&>button]:top-4 [&>button]:z-30 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:bg-stage/85 [&>button]:text-foreground [&>button]:opacity-100"
       >
-        <div className="grid lg:grid-cols-[auto_minmax(0,1fr)]">
-          {detailImage.collage ? (
-            <TalentGallery images={detailImage.collage} category={category.value} />
-          ) : (
-          <div
-            data-testid="talent-gallery-frame"
-            className={`${galleryFrameClass} lg:w-[min(26rem,calc((92svh-17.5rem)*0.75))]`}
-          >
-              <Image
-                src={detailImage.src}
-                alt={title}
-                fill
-                sizes="(min-width: 1024px) 40vw, 100vw"
-                style={photoPositionStyle(detailImage)}
-                className={photoPositionClass}
-              />
-          </div>
-          )}
-          <div className="flex flex-col justify-center p-7 sm:p-10 lg:overflow-y-auto lg:p-12">
-            <span className="eyebrow-stage">{String(index + 1).padStart(2, "0")}</span>
-            <DialogTitle className="mt-5 font-display text-4xl font-normal leading-[1.05] tracking-normal sm:text-5xl">
-              {title}
-            </DialogTitle>
-            <span className="mt-6 h-px w-12 bg-gold/70" aria-hidden="true" />
-            <DialogDescription className="mt-6 text-base leading-relaxed text-muted-foreground">
-              {l(category.blurb)}
-            </DialogDescription>
-            <p className="mt-7 text-[0.7rem] uppercase leading-loose tracking-[0.16em] text-foreground/65">
-              {category.specialties.map((specialty) => l(specialty)).join(" · ")}
-            </p>
-            <TalentRequest category={category.value as "dancers" | "musicians" | "acrobats" | "technicians"} />
+        <div className="talent-dialog-scroll max-h-[92dvh] overflow-y-auto overscroll-contain">
+          <div className="talent-dialog-layout grid">
+            {detailImage.collage ? (
+              <TalentGallery images={detailImage.collage} category={category.value} />
+            ) : (
+            <div
+              data-testid="talent-gallery-frame"
+              className={`${galleryFrameClass} ${galleryStageClass}`}
+            >
+                <Image
+                  src={detailImage.src}
+                  alt={title}
+                  fill
+                  sizes="(min-width: 1536px) 52rem, (min-width: 900px) 36rem, 100vw"
+                  quality={90}
+                  style={photoPositionStyle(detailImage)}
+                  className={galleryPhotoPositionClass}
+                />
+            </div>
+            )}
+            <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-10 xl:p-12">
+              <span className="eyebrow-stage">{String(index + 1).padStart(2, "0")}</span>
+              <DialogTitle className="mt-5 font-display text-4xl font-normal leading-[1.05] tracking-normal sm:text-5xl">
+                {title}
+              </DialogTitle>
+              <span className="mt-6 h-px w-12 bg-gold/70" aria-hidden="true" />
+              <DialogDescription className="mt-6 text-base leading-relaxed text-muted-foreground">
+                {l(category.blurb)}
+              </DialogDescription>
+              <p className="mt-7 text-[0.7rem] uppercase leading-loose tracking-[0.16em] text-foreground/65">
+                {category.specialties.map((specialty) => l(specialty)).join(" · ")}
+              </p>
+              <TalentRequest category={category.value as "dancers" | "musicians" | "acrobats" | "technicians"} />
+            </div>
           </div>
         </div>
       </DialogContent>
