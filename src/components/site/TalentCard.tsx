@@ -22,17 +22,28 @@ export type TalentDetailImage = {
   height: number;
   fit: "cover" | "contain";
   position: string;
+  mobilePosition?: string;
   collage?: {
     src: string;
     width: number;
     height: number;
     position: string;
+    mobilePosition?: string;
     fit?: "cover" | "contain";
-    crop?: { left: number; width: number };
     es: string;
     en: string;
   }[];
 };
+
+function photoPositionStyle(photo: { position: string; mobilePosition?: string }) {
+  return {
+    ["--photo-pos" as string]: photo.position,
+    ["--photo-pos-mobile" as string]: photo.mobilePosition ?? photo.position,
+  };
+}
+
+const photoPositionClass =
+  "object-cover [object-position:var(--photo-pos-mobile)] lg:[object-position:var(--photo-pos)]";
 
 type TalentCardProps = {
   category: Category;
@@ -76,23 +87,17 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
     if (direction > 0) strip?.scrollNext();
     else strip?.scrollPrev();
   };
-  const photoStyle = (photo: typeof image) => ({
-    objectPosition: photo.position,
-  });
-  const cropStyle = (photo: typeof image) =>
-    photo.crop
-      ? {
-          objectPosition: photo.position,
-          width: `${100 / photo.crop.width}%`,
-          left: `${(-100 * photo.crop.left) / photo.crop.width}%`,
-          maxWidth: "none" as const,
-        }
-      : { objectPosition: photo.position };
+  const frameRatio = image.width / image.height;
 
   return (
-    <div data-testid={`talent-${category}-gallery`} className="flex min-h-0 min-w-0 flex-col bg-card lg:h-full">
+    <div
+      data-testid={`talent-${category}-gallery`}
+      className="flex min-h-0 min-w-0 flex-col bg-card lg:w-[min(32rem,calc((92svh-17.5rem)*var(--frame-ratio)))]"
+      style={{ ["--frame-ratio" as string]: String(frameRatio) }}
+    >
       <div
-        className="relative aspect-3/4 w-full overflow-clip touch-pan-y lg:aspect-auto lg:min-h-0 lg:flex-1"
+        className="relative w-full overflow-clip touch-pan-y"
+        style={{ aspectRatio: `${frameRatio}` }}
         onTouchStart={(event) => {
           const touch = event.touches[0];
           if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY };
@@ -107,34 +112,7 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
           if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
         }}
       >
-        {images.filter((photo) => photo.fit === "contain").map((photo) => (
-          <Image
-            key={`background-${photo.src}`}
-            src={photo.src}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 40vw, 100vw"
-            aria-hidden="true"
-            priority={photo.src === images[0]?.src}
-            className={`object-cover blur-xl brightness-50 transition-opacity duration-[1200ms] motion-reduce:transition-none ${image.src === photo.src ? "opacity-100" : "opacity-0"}`}
-          />
-        ))}
         {images.map((photo, photoIndex) => (
-          photo.crop ? (
-            <Image
-              key={photo.src}
-              {...(photoIndex === active ? { "data-testid": "talent-gallery-main" } : {})}
-              data-gallery-photo={photoIndex}
-              src={photo.src}
-              alt={photoIndex === active ? l(photo) : ""}
-              aria-hidden={photoIndex !== active}
-              width={photo.width}
-              height={photo.height}
-              sizes="(min-width: 1024px) 40vw, 100vw"
-              style={cropStyle(photo)}
-              className={`absolute top-0 h-full object-cover transition-[opacity,filter] duration-[1200ms] ease-in-out motion-reduce:transition-none motion-reduce:blur-none ${photoIndex === active ? "opacity-100 blur-none" : "opacity-0 blur-[3px]"}`}
-            />
-          ) : (
           <Image
             key={photo.src}
             {...(photoIndex === active ? { "data-testid": "talent-gallery-main" } : {})}
@@ -145,38 +123,32 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
             fill
             sizes="(min-width: 1024px) 40vw, 100vw"
             priority={photoIndex === 0}
-            style={photoStyle(photo)}
-            className={`absolute inset-0 ${photo.fit === "contain" ? "object-contain" : "object-cover"} transition-[opacity,filter] duration-[1200ms] ease-in-out motion-reduce:transition-none motion-reduce:blur-none ${photoIndex === active ? "opacity-100 blur-none" : "opacity-0 blur-[3px]"}`}
+            style={photoPositionStyle(photo)}
+            className={`absolute inset-0 transition-[opacity,filter] duration-[1200ms] ease-in-out motion-reduce:transition-none motion-reduce:blur-none ${photoPositionClass} ${photoIndex === active ? "opacity-100 blur-none" : "opacity-0 blur-[3px]"}`}
           />
-          )
         ))}
-        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-linear-to-t from-stage/80 to-transparent px-4 pb-4 pt-10">
-          <button type="button" aria-label={tr("Foto anterior", "Previous photo")} onClick={() => move(-1)} className="grid size-10 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
-            <ChevronLeft className="size-5" aria-hidden="true" />
-          </button>
-          <div className="flex items-center gap-3">
-            <span aria-live={playing ? "off" : "polite"} aria-atomic="true" className="text-xs tracking-[0.2em] text-foreground">{String(active + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
-            <button type="button" aria-label={playing ? tr("Pausar fotografías", "Pause photos") : tr("Reproducir fotografías", "Play photos")} onClick={() => setPaused((current) => !current)} className="grid size-10 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
-              {playing ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
-            </button>
-          </div>
-          <button type="button" aria-label={tr("Foto siguiente", "Next photo")} onClick={() => move(1)} className="grid size-10 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
-            <ChevronRight className="size-5" aria-hidden="true" />
+      </div>
+      <div className="flex items-center justify-between px-4 py-3">
+        <button type="button" aria-label={tr("Foto anterior", "Previous photo")} onClick={() => move(-1)} className="grid size-10 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
+          <ChevronLeft className="size-5" aria-hidden="true" />
+        </button>
+        <div className="flex items-center gap-3">
+          <span aria-live={playing ? "off" : "polite"} aria-atomic="true" className="text-xs tracking-[0.2em] text-foreground">{String(active + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}</span>
+          <button type="button" aria-label={playing ? tr("Pausar fotografías", "Pause photos") : tr("Reproducir fotografías", "Play photos")} onClick={() => setPaused((current) => !current)} className="grid size-10 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
+            {playing ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
           </button>
         </div>
+        <button type="button" aria-label={tr("Foto siguiente", "Next photo")} onClick={() => move(1)} className="grid size-10 cursor-pointer place-items-center rounded-full border border-foreground/50 bg-stage/40 text-foreground focus-visible:outline-2 focus-visible:outline-foreground">
+          <ChevronRight className="size-5" aria-hidden="true" />
+        </button>
       </div>
-      <div className="p-3 sm:p-4">
+      <div className="px-3 pb-3 sm:px-4 sm:pb-4">
         <div ref={stripRef} data-testid="talent-gallery-strip" className="overflow-hidden">
         <div className="flex touch-pan-y">
         {images.map((photo, photoIndex) => (
-          <div key={photo.src} className="min-w-0 flex-[0_0_25%] pr-2 sm:pr-3">
-          <button type="button" aria-label={l(photo)} aria-pressed={active === photoIndex} onClick={() => { setPaused(true); strip?.scrollTo(photoIndex); }} className={`relative block aspect-3/4 w-full cursor-pointer overflow-clip border-2 transition-opacity focus-visible:outline-2 focus-visible:outline-foreground ${active === photoIndex ? "border-primary-vivid opacity-100" : "border-transparent opacity-60 hover:opacity-100"}`}>
-            {photo.fit === "contain" && <Image src={photo.src} alt="" fill sizes="20vw" className="object-cover blur-sm brightness-50" />}
-            {photo.crop ? (
-              <Image src={photo.src} alt="" width={photo.width} height={photo.height} sizes="20vw" style={cropStyle(photo)} className="absolute top-0 h-full max-w-none object-cover" />
-            ) : (
-              <Image src={photo.src} alt="" fill sizes="20vw" style={photoStyle(photo)} className={`${photo.fit === "contain" ? "object-contain" : "object-cover"}`} />
-            )}
+          <div key={photo.src} className="min-w-0 flex-[0_0_auto] pr-2 sm:pr-3">
+          <button type="button" aria-label={l(photo)} aria-pressed={active === photoIndex} onClick={() => { setPaused(true); strip?.scrollTo(photoIndex); }} className={`relative block h-[4.75rem] cursor-pointer overflow-clip border-2 transition-opacity focus-visible:outline-2 focus-visible:outline-foreground sm:h-[5.5rem] ${active === photoIndex ? "border-primary-vivid opacity-100" : "border-transparent opacity-60 hover:opacity-100"}`} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
+            <Image src={photo.src} alt="" fill sizes="12rem" style={photoPositionStyle(photo)} className={photoPositionClass} data-gallery-thumb={photoIndex} />
           </button>
           </div>
         ))}
@@ -262,21 +234,24 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
 
       <DialogContent
         data-testid={`talent-dialog-${category.value}`}
-        className="max-h-[92svh] w-[calc(100%_-_2rem)] max-w-5xl gap-0 overflow-y-auto border-foreground/15 bg-stage p-0 text-foreground sm:rounded-none lg:h-[92svh] lg:overflow-hidden [&>button]:z-20 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:bg-stage/85 [&>button]:text-foreground [&>button]:opacity-100"
+        className="max-h-[92svh] w-[calc(100%_-_2rem)] max-w-5xl gap-0 overflow-y-auto border-foreground/15 bg-stage p-0 text-foreground max-lg:pt-14 sm:rounded-none lg:max-h-[92svh] lg:overflow-hidden [&>button]:z-20 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:bg-stage/85 [&>button]:text-foreground [&>button]:opacity-100"
       >
-        <div className={detailImage.collage ? "grid lg:h-full lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" : "grid lg:min-h-[32rem] lg:grid-cols-2"}>
+        <div className="grid lg:grid-cols-[auto_minmax(0,1fr)]">
           {detailImage.collage ? (
             <TalentGallery images={detailImage.collage} category={category.value} />
           ) : (
-          <div className="relative h-72 overflow-hidden bg-card sm:h-96 lg:h-auto lg:min-h-[32rem]">
-            <Image
-              src={detailImage.src}
-              alt={title}
-              fill
-              sizes="(min-width: 1024px) 40vw, 100vw"
-              style={{ objectPosition: detailImage.position }}
-              className="object-cover"
-            />
+          <div
+            className="relative w-full overflow-hidden bg-card lg:w-[min(32rem,calc(92svh*var(--frame-ratio)))]"
+            style={{ aspectRatio: `${detailImage.width} / ${detailImage.height}`, ["--frame-ratio" as string]: String(detailImage.width / detailImage.height) }}
+          >
+              <Image
+                src={detailImage.src}
+                alt={title}
+                fill
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                style={photoPositionStyle(detailImage)}
+                className={photoPositionClass}
+              />
           </div>
           )}
           <div className="flex flex-col justify-center p-7 sm:p-10 lg:overflow-y-auto lg:p-12">

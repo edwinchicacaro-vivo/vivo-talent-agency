@@ -12,11 +12,17 @@ import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
 
 /** Brand lockup: the Vivo script mark with the agency name set as its tag. */
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({ className, tone = "brand" }: { className?: string; tone?: "brand" | "header" }) {
+  const header = tone === "header";
   return (
-    <span className={cn("flex items-end gap-1.5 text-primary sm:gap-2.5", className)}>
-      <VivoLogo className="h-11 w-auto sm:h-10" />
-      <span className="mb-0.5 whitespace-nowrap font-serif text-[0.52rem] uppercase tracking-[0.16em] text-current opacity-80 sm:mb-1 sm:text-[0.6rem] sm:tracking-[0.42em]">
+    <span className={cn("flex items-end gap-1.5 sm:gap-2.5", header ? "text-foreground" : "text-primary", className)}>
+      <VivoLogo className={header ? "h-12 w-auto sm:h-[3.15rem]" : "h-11 w-auto sm:h-10"} />
+      <span className={cn(
+        "mb-0.5 whitespace-nowrap font-serif uppercase text-current opacity-80 sm:mb-1",
+        header
+          ? "text-[0.56rem] tracking-[0.16em] sm:text-[0.68rem] sm:tracking-[0.42em]"
+          : "text-[0.52rem] tracking-[0.16em] sm:text-[0.6rem] sm:tracking-[0.42em]",
+      )}>
         Talent Agency
       </span>
     </span>
@@ -71,7 +77,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
       ) : null}
       <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 lg:px-10">
         <Link href="/" aria-label="Vivo Talent Agency" className="shrink-0" onClick={() => setOpen(false)}>
-          <Wordmark />
+          <Wordmark tone="header" />
         </Link>
 
         <nav className="hidden items-center gap-4 lg:flex xl:gap-6" aria-label={tr("Principal", "Main")}>
