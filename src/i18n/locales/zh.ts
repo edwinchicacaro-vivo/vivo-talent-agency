@@ -6,6 +6,7 @@ const dict: Record<string, string> = {
   "Contacto": "联系方式",
   "Artistas": "艺人申请",
   "Artista": "艺人",
+  "Acceder": "登录",
   "Sitio principal": "主站",
   "Principal": "主导航",
   "Móvil": "移动端导航",
