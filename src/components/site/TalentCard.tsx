@@ -12,6 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { Category } from "@/config/options";
+import type { Bi } from "@/i18n/lang";
 import { siteConfig } from "@/config/site";
 import { useLang } from "@/i18n/lang";
 import { TalentRequest } from "@/components/site/TalentRequest";
@@ -50,8 +51,12 @@ const galleryStageClass =
   "talent-gallery-stage flex min-h-0 min-w-0 flex-col bg-card";
 const galleryFrameClass = "relative aspect-[3/4] w-full overflow-clip touch-pan-y bg-card";
 
+type TalentCardCategory = Category & {
+  cardTitle?: Bi;
+};
+
 type TalentCardProps = {
-  category: Category;
+  category: TalentCardCategory;
   index: number;
   detailImage: TalentDetailImage;
 };
@@ -165,7 +170,8 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
 export function TalentCard({ category, index, detailImage }: TalentCardProps) {
   const { tr, l } = useLang();
   const title = l(category);
-  const openLabel = `${tr("Explorar", "Explore")} ${title}`;
+  const cardTitle = l(category.cardTitle ?? category);
+  const openLabel = `${tr("Explorar", "Explore")} ${cardTitle}`;
   const photoRef = useRef<HTMLButtonElement>(null);
   const [scrollActive, setScrollActive] = useState(false);
 
@@ -202,7 +208,7 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
           >
             <Image
               src={siteConfig.images.categories[category.value]}
-              alt={title}
+              alt={cardTitle}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
               quality={85}
@@ -229,7 +235,7 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
               data-testid={`talent-title-${category.value}`}
               className="flex w-full cursor-pointer items-start justify-between gap-3 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             >
-              <span className={`font-display text-2xl leading-tight transition-colors duration-300 group-hover:text-primary-vivid group-focus-within:text-primary-vivid motion-reduce:transition-none sm:text-3xl lg:text-[1.35rem] xl:text-2xl 2xl:text-3xl ${scrollActive ? "text-primary-vivid" : "text-foreground"}`}>{title}</span>
+              <span className={`font-display text-2xl leading-tight transition-colors duration-300 group-hover:text-primary-vivid group-focus-within:text-primary-vivid motion-reduce:transition-none sm:text-3xl lg:text-[1.35rem] xl:text-2xl 2xl:text-3xl ${scrollActive ? "text-primary-vivid" : "text-foreground"}`}>{cardTitle}</span>
               <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" aria-hidden="true" />
             </button>
           </DialogTrigger>

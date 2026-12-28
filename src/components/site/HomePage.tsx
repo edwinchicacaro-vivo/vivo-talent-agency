@@ -162,7 +162,13 @@ function Talent() {
     ...cat,
     ...(cat.value === "musicians" ? { es: "Músicos y Cantantes", en: "Musicians & Singers" } : {}),
     ...(cat.value === "acrobats" ? { es: "Acróbatas", en: "Acrobats" } : {}),
-    ...(cat.value === "technicians" ? { es: "Técnicos de Sonido y Luces", en: "Sound & Lighting Technicians" } : {}),
+    ...(cat.value === "technicians"
+      ? {
+          es: "Técnicos de Sonido y Luces",
+          en: "Sound & Lighting Technicians",
+          cardTitle: { es: "Técnicos", en: "Technicians" },
+        }
+      : {}),
   }));
   return (
     <section id="talento" className="home-talent section-divider section-editorial bg-stage pt-16 pb-24 lg:pt-14 lg:pb-16 xl:pt-16 xl:pb-20 2xl:pt-24 2xl:pb-36">
