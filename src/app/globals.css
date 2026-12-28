@@ -273,6 +273,36 @@
   }
 }
 
+/* Keep the talent lightbox photo column wide enough for the 3:4 stage and controls. */
+.talent-gallery-stage,
+.talent-gallery-frame-solo {
+  max-width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .talent-gallery-stage,
+  .talent-gallery-frame-solo {
+    width: min(26rem, max(18.5rem, calc((92svh - 17.5rem) * 0.75)));
+    min-width: 18.5rem;
+    max-width: 26rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 800px) {
+  .talent-gallery-controls {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+
+  .talent-gallery-thumbs {
+    padding-bottom: 0.55rem;
+  }
+
+  .talent-gallery-thumb {
+    height: 3.6rem;
+  }
+}
+
 /* Typical laptop viewports: keep the editorial look, with a tighter vertical rhythm. */
 @media (min-width: 768px) and (max-height: 900px) {
   html {
