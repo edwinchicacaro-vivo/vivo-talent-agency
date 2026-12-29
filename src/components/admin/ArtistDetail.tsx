@@ -65,6 +65,18 @@ export function ArtistDetail() {
   const [groupName, setGroupName] = useState("");
   const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    if (!deleteOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setDeleteOpen(false);
+        setDeleteConfirm("");
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [deleteOpen]);
+
   async function load() {
     if (isDemoMode()) {
       const found = DEMO_ARTISTS.find((item) => item.id === artistId) ?? null;
