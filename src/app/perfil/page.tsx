@@ -20,7 +20,7 @@ import { SpecialtyFields } from "@/components/artist/SpecialtyFields";
 import { ProfileView } from "@/components/artist/ProfileView";
 import { ArtistTeam } from "@/components/artist/ArtistTeam";
 import { GroupNotice, GroupSummary } from "@/components/artist/GroupPanel";
-import { demoGroupState, demoLeaveGroup, demoRequestGroup, demoRespondInvite } from "@/lib/demo-groups";
+import { demoGroupState, demoLeaveGroup, demoRequestGroup, demoRespondInvite, demoTransferLeader } from "@/lib/demo-groups";
 import type { ArtistGroupState, GroupType } from "@/lib/groups";
 import { ThemeToggle, WorkThemeProvider } from "@/lib/work-theme";
 import {
@@ -608,6 +608,18 @@ function PerfilContent() {
               <GroupSummary
                 membership={groupState.membership}
                 selfId={profile.id}
+                onTransfer={(memberId) => {
+                  void (async () => {
+                    if (isDemoMode()) {
+                      demoTransferLeader(memberId);
+                      setGroupState(demoGroupState(profile.id, profile.email ?? null));
+                      return;
+                    }
+                    const { data, error: transferError } = await supabase.rpc("transfer_group_leadership", { p_member_id: memberId });
+                    if (transferError) setError(transferError.message);
+                    else if (data) setGroupState(data as ArtistGroupState);
+                  })();
+                }}
                 onLeave={() => {
                   void (async () => {
                     if (!groupState.membership) return;

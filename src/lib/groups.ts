@@ -7,6 +7,7 @@ export type GroupMemberView = {
   name: string;
   email: string | null;
   status: GroupMemberStatus;
+  is_leader?: boolean;
 };
 
 export type GroupInvite = {

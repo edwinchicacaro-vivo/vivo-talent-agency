@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/artist/DatePicker";
 import { ProfileView } from "@/components/artist/ProfileView";
 import { GroupSummary } from "@/components/artist/GroupPanel";
-import { demoAdminGroup, demoLinkArtists, demoRenameGroup, demoUnlinkMember } from "@/lib/demo-groups";
+import { demoAdminGroup, demoLinkArtists, demoRenameGroup, demoTransferLeader, demoUnlinkMember } from "@/lib/demo-groups";
 import type { GroupMembership, GroupType } from "@/lib/groups";
 import { useAdminAccess } from "@/lib/admin-access";
 import {
@@ -304,7 +304,24 @@ export function ArtistDetail() {
         <h3 className="mb-4 font-display text-2xl">Pareja / Grupo</h3>
         {group ? (
           <div className="space-y-4">
-            <GroupSummary membership={group} selfId={artist.id} memberHref={(id) => `/admin/artistas/${id}`} />
+            <GroupSummary
+              membership={group}
+              selfId={artist.id}
+              memberHref={(id) => `/admin/artistas/${id}`}
+              canTransfer={canEdit}
+              onTransfer={canEdit ? (memberId) => {
+                void (async () => {
+                  if (isDemoMode()) {
+                    demoTransferLeader(memberId);
+                    setGroup(demoAdminGroup(artist.id));
+                    return;
+                  }
+                  const { error: transferError } = await supabase.rpc("transfer_group_leadership", { p_member_id: memberId });
+                  if (transferError) setError(transferError.message);
+                  else await load();
+                })();
+              } : undefined}
+            />
             {canEdit ? (
               <div className="flex flex-wrap items-end gap-3">
                 <label className="text-sm">
