@@ -9,10 +9,12 @@ import { useLang } from "@/i18n/lang";
 import { checkIsAdmin } from "@/lib/auth";
 import { currentContract } from "@/lib/contracts";
 import { DEMO_ARTIST_SESSION, DEMO_CONTRACTS, DEMO_DOCUMENTS, DEMO_INTERESTS, DEMO_OFFERS, isDemoMode } from "@/lib/demo";
-import { fileLabel, isoToDisplayDate, normalizeProfile, orderedPhotos, profilePayload } from "@/lib/artist-ficha";
+import { fileLabel, normalizeProfile, orderedPhotos, profilePayload } from "@/lib/artist-ficha";
 import { removeStoredFile, signedFileUrl, signedFileUrls, uploadWithProgress } from "@/lib/storage";
 import { OfferDetails } from "@/components/offers/OfferDetails";
-import { AttachmentDrop, AttachmentRow, ColorField, DateField, Section, SelectField, TextField } from "@/components/artist/FichaFields";
+import { AttachmentDrop, AttachmentRow, ColorField, Section, SelectField, TextField } from "@/components/artist/FichaFields";
+import { DatePicker } from "@/components/artist/DatePicker";
+import { UnsavedGuard } from "@/components/artist/UnsavedGuard";
 import { PhoneField } from "@/components/artist/PhoneField";
 import { SpecialtyFields } from "@/components/artist/SpecialtyFields";
 import { ProfileView } from "@/components/artist/ProfileView";
@@ -25,6 +27,7 @@ import {
   DOCUMENT_TYPE_OPTIONS,
   GENDER_OPTIONS,
   LANGUAGE_LEVELS,
+  OTHER_DOCUMENT_TYPES,
   SHIRT_SIZES,
   artistDisplayName,
   statusLabel,
@@ -77,6 +80,16 @@ function PerfilContent() {
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const [otherType, setOtherType] = useState("examen_medico");
+  const [otherName, setOtherName] = useState("");
+  const dirty = Boolean(
+    editing &&
+      profile &&
+      savedProfile &&
+      JSON.stringify({ ...profilePayload(profile), photos: null, cv_url: null, main_photo: null }) !==
+        JSON.stringify({ ...profilePayload(savedProfile), photos: null, cv_url: null, main_photo: null }),
+  );
   const router = useRouter();
   const { tr } = useLang();
 
@@ -324,7 +337,7 @@ function PerfilContent() {
     }
   }
 
-  async function handleDocumentFiles(files: File[], type: string) {
+  async function handleDocumentFiles(files: File[], type: string, description?: string, replace = true) {
     const file = files[0];
     if (!file || !profile) return;
     setUploading(true);
@@ -344,9 +357,10 @@ function PerfilContent() {
             file_name: file.name,
             file_url: file.name,
             file_size: file.size,
+            description: description || null,
             uploaded_at: new Date().toISOString(),
           },
-          ...documents.filter((item) => item.document_type !== type),
+          ...(replace ? documents.filter((item) => item.document_type !== type) : documents),
         ]);
       }
       setMessage("Documento subido");
@@ -378,13 +392,14 @@ function PerfilContent() {
         return;
       }
     } else {
-      const previous = documents.filter((item) => item.document_type === type);
+      const previous = replace ? documents.filter((item) => item.document_type === type) : [];
       const { error: insertError } = await supabase.from("artist_documents").insert({
         artist_id: profile.id,
         document_type: type,
         file_name: file.name,
         file_url: path,
         file_size: file.size,
+        description: description || null,
       });
       if (insertError) {
         setError("El archivo se subió, pero no se pudo registrar el documento: " + insertError.message);
@@ -546,13 +561,11 @@ function PerfilContent() {
                 <TextField label={tr("Apellidos", "Last names")} value={profile.last_name || ""} onChange={(value) => updateField("last_name", value)} className={fieldClass} />
                 <TextField label={tr("Nombre artístico", "Stage name")} value={profile.artistic_name || ""} onChange={(value) => updateField("artistic_name", value)} className={fieldClass} />
                 <TextField label={tr("Nacionalidad", "Nationality")} value={profile.nationality || ""} onChange={(value) => updateField("nationality", value)} className={fieldClass} />
-                <DateField
+                <DatePicker
                   label={tr("Fecha de nacimiento", "Date of birth")}
                   value={profile.birth_date?.slice(0, 10) || ""}
-                  display={isoToDisplayDate(profile.birth_date)}
                   onChange={(value) => updateField("birth_date", value)}
                   className={fieldClass}
-                  hint={tr("dd/mm/aaaa", "dd/mm/yyyy")}
                 />
                 <SelectField
                   label={tr("Género", "Gender")}
@@ -654,13 +667,11 @@ function PerfilContent() {
 
             <Section title={tr("Disponibilidad", "Availability")}>
               <div className="space-y-4">
-                <DateField
+                <DatePicker
                   label={tr("Fecha de disponibilidad", "Available from")}
                   value={profile.availability_date?.slice(0, 10) || ""}
-                  display={isoToDisplayDate(profile.availability_date)}
                   onChange={(value) => updateField("availability_date", value)}
                   className={fieldClass}
-                  hint={tr("dd/mm/aaaa", "dd/mm/yyyy")}
                 />
                 <label className="block text-sm text-foreground/80">
                   {tr("Observaciones sobre la disponibilidad", "Availability notes")}
@@ -782,9 +793,10 @@ function PerfilContent() {
 
             <Section title={tr("Documentos", "Documents")}>
               <div className="space-y-5">
+                <p className="text-sm text-foreground/80">{tr("Cédula / Documento de identidad", "ID document")}</p>
                 <DocumentSlot
-                  label={tr("Cédula / documento", "ID document")}
-                  hint={tr("Haz clic o arrastra la cédula o el documento.", "Click or drag the ID document here.")}
+                  label={tr("Frente", "Front")}
+                  hint={tr("Haz clic o arrastra el frente del documento.", "Click or drag the front of the document.")}
                   accept=".pdf,image/*"
                   file={documentFile(documents, "cedula")}
                   viewLabel={tr("Ver", "View")}
@@ -794,6 +806,21 @@ function PerfilContent() {
                   onView={() => void openDocument(documents.find((item) => item.document_type === "cedula")?.file_url ?? null)}
                   onRemove={() => {
                     const doc = documents.find((item) => item.document_type === "cedula");
+                    if (doc) void handleDeleteDocument(doc);
+                  }}
+                />
+                <DocumentSlot
+                  label={tr("Reverso", "Back")}
+                  hint={tr("Haz clic o arrastra el reverso del documento.", "Click or drag the back of the document.")}
+                  accept=".pdf,image/*"
+                  file={documentFile(documents, "cedula_reverso")}
+                  viewLabel={tr("Ver", "View")}
+                  removeLabel={tr("Quitar", "Remove")}
+                  disabled={uploading}
+                  onFiles={(files) => void handleDocumentFiles(files, "cedula_reverso")}
+                  onView={() => void openDocument(documents.find((item) => item.document_type === "cedula_reverso")?.file_url ?? null)}
+                  onRemove={() => {
+                    const doc = documents.find((item) => item.document_type === "cedula_reverso");
                     if (doc) void handleDeleteDocument(doc);
                   }}
                 />
@@ -812,6 +839,43 @@ function PerfilContent() {
                     if (doc) void handleDeleteDocument(doc);
                   }}
                 />
+                <div className="space-y-3 border-t border-border pt-4">
+                  <p className="text-sm text-foreground/80">{tr("Otros documentos", "Other documents")}</p>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <SelectField
+                      label={tr("Tipo", "Type")}
+                      value={otherType}
+                      onChange={setOtherType}
+                      className={fieldClass}
+                      placeholder={tr("Selecciona...", "Select...")}
+                      options={OTHER_DOCUMENT_TYPES.map((item) => ({ value: item.value, label: tr(item.es, item.en) }))}
+                    />
+                    <TextField label={tr("Nombre o descripción", "Name or description")} value={otherName} onChange={setOtherName} className={fieldClass} />
+                  </div>
+                  <AttachmentDrop
+                    label={tr("Agregar otro documento", "Add another document")}
+                    hint={tr("PDF o imagen.", "PDF or image.")}
+                    accept=".pdf,image/*"
+                    disabled={uploading}
+                    onFiles={(files) => {
+                      void handleDocumentFiles(files, otherType || "otro", otherName, false);
+                      setOtherName("");
+                    }}
+                  />
+                  <ul className="space-y-2">
+                    {documents.filter((doc) => !["cedula", "cedula_reverso", "pasaporte"].includes(doc.document_type)).map((doc) => (
+                      <AttachmentRow
+                        key={doc.id}
+                        name={`${doc.description || doc.file_name || doc.document_type}`}
+                        size={doc.file_size}
+                        viewLabel={tr("Ver", "View")}
+                        removeLabel={tr("Quitar", "Remove")}
+                        onView={() => void openDocument(doc.file_url)}
+                        onRemove={() => void handleDeleteDocument(doc)}
+                      />
+                    ))}
+                  </ul>
+                </div>
               </div>
             </Section>
 
@@ -824,6 +888,10 @@ function PerfilContent() {
                 variant="luxOutline"
                 size="xl"
                 onClick={() => {
+                  if (dirty) {
+                    setLeaveOpen(true);
+                    return;
+                  }
                   if (savedProfile) setProfile(savedProfile);
                   router.push("/perfil");
                 }}
@@ -883,6 +951,33 @@ function PerfilContent() {
         ) : null}
 
         {uploading ? <p className="mt-4 text-sm text-muted-foreground">{tr("Subiendo...", "Uploading...")}</p> : null}
+        <UnsavedGuard dirty={dirty && !leaveOpen} onLeave={() => {
+          if (savedProfile) setProfile(savedProfile);
+        }} />
+        {leaveOpen ? (
+          <div className="fixed inset-0 z-[60] grid place-items-center bg-black/70 p-4">
+            <div className="w-full max-w-md border border-border bg-stage p-6">
+              <p className="text-sm leading-relaxed">Tienes cambios sin guardar. ¿Seguro que quieres salir sin guardar?</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <button type="button" className="border border-border px-4 py-2 text-xs uppercase tracking-[0.14em]" onClick={() => setLeaveOpen(false)}>
+                  Seguir editando
+                </button>
+                <button
+                  type="button"
+                  className="bg-primary px-4 py-2 text-xs uppercase tracking-[0.14em] text-primary-foreground"
+                  onClick={() => {
+                    setLeaveOpen(false);
+                    if (savedProfile) setProfile(savedProfile);
+                    router.push("/perfil");
+                  }}
+                >
+                  Salir sin guardar
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
         {message ? <p className="mt-4 text-sm text-success">{message}</p> : null}
         {error ? <p className="mt-4 text-sm text-destructive">{error}</p> : null}
       </div>

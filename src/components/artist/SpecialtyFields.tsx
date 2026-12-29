@@ -34,7 +34,7 @@ export function SpecialtyFields({
   }
 
   if (category === "bailarines") {
-    return <ChipGroup label={tr("Estilos de baile", "Dance styles")} options={DANCE_STYLES} value={profile.dance_styles ?? []} onChange={(value) => onChange("dance_styles", value)} />;
+    return <ChipGroup label={tr("Estilos de baile", "Dance styles")} options={DANCE_STYLES} value={profile.dance_styles ?? []} onChange={(value) => onChange("dance_styles", value)} allowCustom addLabel={tr("+ Agregar", "+ Add")} />;
   }
   if (category === "cantantes") {
     return (
@@ -49,17 +49,17 @@ export function SpecialtyFields({
           const genres = (profile.singing_styles ?? []).filter((item) => !VOICE_TYPES.includes(item as typeof VOICE_TYPES[number]));
           onChange("singing_styles", [...voices, ...genres]);
         }} />
-        <ChipGroup label={tr("Géneros", "Genres")} options={SINGING_GENRES} value={(profile.singing_styles ?? []).filter((item) => SINGING_GENRES.includes(item as typeof SINGING_GENRES[number]))} onChange={(genres) => {
+        <ChipGroup label={tr("Géneros", "Genres")} options={SINGING_GENRES} allowCustom addLabel={tr("+ Agregar", "+ Add")} value={(profile.singing_styles ?? []).filter((item) => !VOICE_TYPES.includes(item as typeof VOICE_TYPES[number]))} onChange={(genres) => {
           const voices = (profile.singing_styles ?? []).filter((item) => VOICE_TYPES.includes(item as typeof VOICE_TYPES[number]));
           onChange("singing_styles", [...voices, ...genres]);
         }} />
         <Toggle label={tr("¿También tocas algún instrumento?", "Do you also play an instrument?")} checked={Boolean(profile.plays_instrument)} onChange={(value) => onChange("plays_instrument", value)} />
         {profile.plays_instrument ? (
-          <ChipGroup label={tr("Instrumentos", "Instruments")} options={MUSICIAN_INSTRUMENTS} value={profile.instruments ?? []} onChange={(value) => onChange("instruments", value)} />
+          <ChipGroup label={tr("Instrumentos", "Instruments")} options={MUSICIAN_INSTRUMENTS} value={profile.instruments ?? []} onChange={(value) => onChange("instruments", value)} allowCustom addLabel={tr("+ Agregar", "+ Add")} />
         ) : null}
         <Toggle label={tr("¿También bailas?", "Do you also dance?")} checked={Boolean(profile.also_dances)} onChange={(value) => onChange("also_dances", value)} />
         {profile.also_dances ? (
-          <ChipGroup label={tr("Estilos de baile", "Dance styles")} options={DANCE_STYLES} value={profile.dance_styles ?? []} onChange={(value) => onChange("dance_styles", value)} />
+          <ChipGroup label={tr("Estilos de baile", "Dance styles")} options={DANCE_STYLES} value={profile.dance_styles ?? []} onChange={(value) => onChange("dance_styles", value)} allowCustom addLabel={tr("+ Agregar", "+ Add")} />
         ) : null}
       </div>
     );
@@ -67,16 +67,16 @@ export function SpecialtyFields({
   if (category === "musicos") {
     return (
       <div className="space-y-5">
-        <ChipGroup label={tr("Instrumentos", "Instruments")} options={MUSICIAN_INSTRUMENTS} value={profile.instruments ?? []} onChange={(value) => onChange("instruments", value)} />
-        <ChipGroup label={tr("Géneros", "Genres")} options={MUSIC_GENRES} value={profile.music_genres ?? []} onChange={(value) => onChange("music_genres", value)} />
+        <ChipGroup label={tr("Instrumentos", "Instruments")} options={MUSICIAN_INSTRUMENTS} value={profile.instruments ?? []} onChange={(value) => onChange("instruments", value)} allowCustom addLabel={tr("+ Agregar", "+ Add")} />
+        <ChipGroup label={tr("Géneros", "Genres")} options={MUSIC_GENRES} value={profile.music_genres ?? []} onChange={(value) => onChange("music_genres", value)} allowCustom addLabel={tr("+ Agregar", "+ Add")} />
       </div>
     );
   }
   if (category === "acrobatas") {
-    return <ChipGroup label={tr("Disciplinas acrobáticas", "Acrobatic disciplines")} options={CIRCUS_SKILLS} value={profile.circus_skills ?? []} onChange={(value) => onChange("circus_skills", value)} />;
+    return <ChipGroup label={tr("Disciplinas acrobáticas", "Acrobatic disciplines")} options={CIRCUS_SKILLS} value={profile.circus_skills ?? []} onChange={(value) => onChange("circus_skills", value)} allowCustom addLabel={tr("+ Agregar", "+ Add")} />;
   }
   if (category === "tecnicos") {
-    return <ChipGroup label={tr("Áreas técnicas", "Technical areas")} options={TECHNICAL_AREAS} value={profile.technical_areas ?? []} onChange={(value) => onChange("technical_areas", value)} />;
+    return <ChipGroup label={tr("Áreas técnicas", "Technical areas")} options={TECHNICAL_AREAS} value={profile.technical_areas ?? []} onChange={(value) => onChange("technical_areas", value)} allowCustom addLabel={tr("+ Agregar", "+ Add")} />;
   }
   if (category === "otro") {
     return <TagField label={tr("Otras habilidades", "Other skills")} value={profile.other_skills ?? []} onChange={(value) => onChange("other_skills", value)} placeholder={tr("Ej. actuación", "E.g. acting")} addLabel={tr("Agregar", "Add")} className={className} />;

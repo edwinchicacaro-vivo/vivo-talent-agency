@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { DateField } from "@/components/artist/FichaFields";
+import { DatePicker } from "@/components/artist/DatePicker";
 import { PhoneField } from "@/components/artist/PhoneField";
-import { isoToDisplayDate } from "@/lib/artist-ficha";
 import { isDemoMode } from "@/lib/demo";
 import { supabase } from "@/lib/supabase/client";
 import {
@@ -167,7 +166,7 @@ export function NewArtistForm() {
         <PhoneField label="Teléfono" value={form.phone} onChange={(value) => set("phone", value)} className={fieldClass} searchLabel="Buscar país" />
         <PhoneField label="WhatsApp" value={form.whatsapp} onChange={(value) => set("whatsapp", value)} className={fieldClass} searchLabel="Buscar país" />
         <Field label="Nacionalidad" value={form.nationality} onChange={(value) => set("nationality", value)} className={fieldClass} />
-        <DateField label="Fecha de nacimiento" value={form.birth_date} display={isoToDisplayDate(form.birth_date)} onChange={(value) => set("birth_date", value)} className={fieldClass} hint="dd/mm/aaaa" />
+        <DatePicker label="Fecha de nacimiento" value={form.birth_date} onChange={(value) => set("birth_date", value)} className={fieldClass} />
         <label className="text-sm">
           Género
           <select className={`${fieldClass} mt-1`} value={form.gender} onChange={(e) => set("gender", e.target.value)}>
@@ -204,7 +203,7 @@ export function NewArtistForm() {
         <Field label="Talla de calzado (EU/US)" value={form.shoe_size} onChange={(value) => set("shoe_size", value)} className={fieldClass} />
         <Field label="Color de cabello" value={form.hair_color} onChange={(value) => set("hair_color", value)} className={fieldClass} />
         <Field label="Color de ojos" value={form.eye_color} onChange={(value) => set("eye_color", value)} className={fieldClass} />
-        <DateField label="Fecha de disponibilidad" value={form.availability_date} display={isoToDisplayDate(form.availability_date)} onChange={(value) => set("availability_date", value)} className={fieldClass} hint="dd/mm/aaaa" />
+        <DatePicker label="Fecha de disponibilidad" value={form.availability_date} onChange={(value) => set("availability_date", value)} className={fieldClass} />
         <Field label="Años de experiencia" value={form.years_experience} onChange={(value) => set("years_experience", value)} className={fieldClass} type="number" />
         <label className="text-sm">
           Categoría

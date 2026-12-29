@@ -7,6 +7,7 @@ import { useAdminAccess } from "@/lib/admin-access";
 import { daysUntil, isActive, isExpired, isExpiringSoon } from "@/lib/contracts";
 import { DEMO_ARTISTS, DEMO_CONTRACTS, isDemoMode } from "@/lib/demo";
 import { supabase } from "@/lib/supabase/client";
+import { DatePicker } from "@/components/artist/DatePicker";
 import { artistDisplayName, formatDateEs, type ArtistProfile, type Contract } from "@/lib/types";
 
 type ContractRow = Contract & { artist?: ArtistProfile | null };
@@ -171,8 +172,8 @@ export function ContractsAdmin() {
             </label>
             <label className="text-sm">Tipo de contrato<input className={`${fieldClass} mt-1`} value={form.contract_type} onChange={(e) => setForm({ ...form, contract_type: e.target.value })} /></label>
             <label className="text-sm">Lugar<input className={`${fieldClass} mt-1`} value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })} /></label>
-            <label className="text-sm">Fecha de inicio<input className={`${fieldClass} mt-1`} type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} /></label>
-            <label className="text-sm">Fecha de fin<input className={`${fieldClass} mt-1`} type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} /></label>
+            <DatePicker label="Fecha de inicio" value={form.start_date} onChange={(value) => setForm({ ...form, start_date: value })} className={fieldClass} />
+            <DatePicker label="Fecha de fin" value={form.end_date} onChange={(value) => setForm({ ...form, end_date: value })} className={fieldClass} />
             <label className="text-sm">Días de alerta<input className={`${fieldClass} mt-1`} type="number" min={0} value={form.alert_days} onChange={(e) => setForm({ ...form, alert_days: Number(e.target.value) })} /></label>
             <label className="text-sm">Notas<input className={`${fieldClass} mt-1`} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
           </div>

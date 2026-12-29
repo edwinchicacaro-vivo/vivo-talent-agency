@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/artist/DatePicker";
 import { ProfileView } from "@/components/artist/ProfileView";
 import { useAdminAccess } from "@/lib/admin-access";
 import {
@@ -209,6 +210,11 @@ export function ArtistDetail() {
           <p className="mt-2 text-sm text-muted-foreground">{artist.email}</p>
         </div>
         {canEdit ? (
+          <a href={`/admin/artistas/${artist.id}/editar`} className="border border-primary px-4 py-2 text-[0.68rem] uppercase tracking-[0.16em] text-primary">
+            Editar ficha
+          </a>
+        ) : null}
+        {canEdit ? (
         <label className="text-sm">
           Estado
           <select
@@ -255,7 +261,7 @@ export function ArtistDetail() {
           ) : null}
           {documents.map((doc) => (
             <li key={doc.id}>
-              {documentLabel(doc.document_type)} — {doc.file_name || "archivo"}
+              {documentLabel(doc.document_type)}{doc.description ? ` · ${doc.description}` : ""} — {doc.file_name || "archivo"}
               {doc.file_size ? ` · ${formatFileSize(doc.file_size)}` : ""}{" "}
               {docLinks[doc.id] ? (
                 <a href={docLinks[doc.id]} target="_blank" rel="noopener noreferrer" className="underline decoration-primary underline-offset-4">
@@ -304,8 +310,8 @@ export function ArtistDetail() {
             <div className="grid gap-3 md:grid-cols-2">
               <input className={fieldClass} placeholder="Tipo de contrato" value={contractForm.contract_type} onChange={(e) => setContractForm({ ...contractForm, contract_type: e.target.value })} />
               <input className={fieldClass} placeholder="Lugar" value={contractForm.place} onChange={(e) => setContractForm({ ...contractForm, place: e.target.value })} />
-              <input className={fieldClass} type="date" value={contractForm.start_date} onChange={(e) => setContractForm({ ...contractForm, start_date: e.target.value })} />
-              <input className={fieldClass} type="date" value={contractForm.end_date} onChange={(e) => setContractForm({ ...contractForm, end_date: e.target.value })} />
+              <DatePicker label="Fecha de inicio" value={contractForm.start_date} onChange={(value) => setContractForm({ ...contractForm, start_date: value })} className={fieldClass} />
+              <DatePicker label="Fecha de fin" value={contractForm.end_date} onChange={(value) => setContractForm({ ...contractForm, end_date: value })} className={fieldClass} />
               <input className={fieldClass} type="number" min={0} value={contractForm.alert_days} onChange={(e) => setContractForm({ ...contractForm, alert_days: Number(e.target.value) })} />
               <input className={fieldClass} placeholder="Notas" value={contractForm.notes} onChange={(e) => setContractForm({ ...contractForm, notes: e.target.value })} />
             </div>
@@ -345,8 +351,14 @@ export function ArtistDetail() {
 }
 
 function documentLabel(type: string) {
-  if (type === "cedula") return "Cédula";
+  if (type === "cedula") return "Cédula / Documento de identidad · Frente";
+  if (type === "cedula_reverso") return "Cédula / Documento de identidad · Reverso";
   if (type === "pasaporte") return "Pasaporte";
+  if (type === "examen_medico") return "Examen médico";
+  if (type === "visa") return "Visa";
+  if (type === "certificado") return "Certificado";
+  if (type === "diploma") return "Diploma";
+  if (type === "otro") return "Otro";
   return type;
 }
 

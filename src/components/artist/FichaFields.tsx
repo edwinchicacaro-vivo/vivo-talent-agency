@@ -151,14 +151,33 @@ export function ChipGroup({
   options,
   value,
   onChange,
+  allowCustom = false,
+  addLabel = "+ Agregar",
 }: {
   label: string;
   options: readonly (string | { value: string; label: string })[];
   value: string[];
   onChange: (value: string[]) => void;
+  allowCustom?: boolean;
+  addLabel?: string;
 }) {
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState("");
+  const optionValues = options.map((option) => (typeof option === "string" ? option : option.value));
+  const customValues = value.filter((item) => !optionValues.includes(item));
   function toggle(option: string) {
     onChange(value.includes(option) ? value.filter((item) => item !== option) : [...value, option]);
+  }
+  function addCustom() {
+    const next = draft.trim();
+    if (!next || value.includes(next)) {
+      setDraft("");
+      setAdding(false);
+      return;
+    }
+    onChange([...value, next]);
+    setDraft("");
+    setAdding(false);
   }
   return (
     <div>
@@ -182,7 +201,41 @@ export function ChipGroup({
             </button>
           );
         })}
+        {customValues.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className="border border-primary bg-primary px-3 py-1.5 text-xs uppercase tracking-[0.12em] text-primary-foreground"
+            onClick={() => onChange(value.filter((entry) => entry !== item))}
+          >
+            {item} ×
+          </button>
+        ))}
+        {allowCustom ? (
+          <button type="button" className="border border-border px-3 py-1.5 text-xs uppercase tracking-[0.12em]" onClick={() => setAdding(true)}>
+            {addLabel}
+          </button>
+        ) : null}
       </div>
+      {adding ? (
+        <div className="mt-2 flex gap-2">
+          <input
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                addCustom();
+              }
+            }}
+            className="w-full border border-input bg-background px-3 py-2 text-foreground"
+            placeholder={addLabel}
+          />
+          <button type="button" className="border border-border px-3 text-xs uppercase tracking-[0.14em]" onClick={addCustom}>
+            OK
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

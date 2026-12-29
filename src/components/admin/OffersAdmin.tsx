@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAdminAccess } from "@/lib/admin-access";
+import { DatePicker } from "@/components/artist/DatePicker";
 import { OfferDetails } from "@/components/offers/OfferDetails";
 import { DEMO_ARTISTS, DEMO_INTERESTS, DEMO_OFFERS, isDemoMode } from "@/lib/demo";
 import { supabase } from "@/lib/supabase/client";
@@ -219,22 +220,10 @@ export function OffersAdmin() {
             Lugar
             <input className={`${fieldClass} mt-1`} value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })} />
           </label>
-          <label className="text-sm">
-            Fecha inicio del contrato
-            <input className={`${fieldClass} mt-1`} type="date" value={form.contract_start_date} onChange={(e) => setForm({ ...form, contract_start_date: e.target.value })} />
-          </label>
-          <label className="text-sm">
-            Fecha final del contrato
-            <input className={`${fieldClass} mt-1`} type="date" value={form.contract_end_date} onChange={(e) => setForm({ ...form, contract_end_date: e.target.value })} />
-          </label>
-          <label className="text-sm">
-            Fecha de la convocatoria
-            <input className={`${fieldClass} mt-1`} type="date" value={form.event_date} onChange={(e) => setForm({ ...form, event_date: e.target.value })} />
-          </label>
-          <label className="text-sm">
-            Abierta hasta
-            <input className={`${fieldClass} mt-1`} type="date" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} />
-          </label>
+          <DatePicker label="Fecha inicio del contrato" value={form.contract_start_date} onChange={(value) => setForm({ ...form, contract_start_date: value })} className={fieldClass} />
+          <DatePicker label="Fecha final del contrato" value={form.contract_end_date} onChange={(value) => setForm({ ...form, contract_end_date: value })} className={fieldClass} />
+          <DatePicker label="Fecha de la convocatoria" value={form.event_date} onChange={(value) => setForm({ ...form, event_date: value })} className={fieldClass} />
+          <DatePicker label="Abierta hasta" value={form.deadline} onChange={(value) => setForm({ ...form, deadline: value })} className={fieldClass} />
           <label className="text-sm">
             Salario
             <input className={`${fieldClass} mt-1`} value={form.salary} onChange={(e) => setForm({ ...form, salary: e.target.value })} placeholder="USD 2.000/mes" />

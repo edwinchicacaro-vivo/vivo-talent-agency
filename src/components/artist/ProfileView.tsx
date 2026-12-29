@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
+import { PhotoGallery } from "@/components/artist/PhotoGallery";
 import { fileLabel, formatPhone, optionLabel, specialtyLabels } from "@/lib/artist-ficha";
 import {
   DOCUMENT_TYPE_OPTIONS,
@@ -41,13 +42,14 @@ export function ProfileView({
   detailsFooter?: React.ReactNode;
 }) {
   const [tab, setTab] = useState<ViewTab>("detalles");
-  const [lightbox, setLightbox] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!lightbox) return;
+    if (lightbox == null) return;
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setLightbox(null);
     }
+    void onKey;
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [lightbox]);
@@ -59,7 +61,12 @@ export function ProfileView({
     <div>
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-4xl sm:text-5xl">{artistDisplayName(profile)}</h1>
+          <h1 className="font-display text-4xl sm:text-5xl">{legalName(profile) || artistDisplayName(profile)}</h1>
+          {profile.artistic_name ? (
+            <p className="mt-2 font-display text-xl italic text-foreground/80">
+              {tr("Nombre artístico", "Stage name")}: {profile.artistic_name}
+            </p>
+          ) : null}
           <p className="mt-2 text-sm uppercase tracking-[0.18em] text-muted-foreground">Vivo Talent Agency</p>
         </div>
         {onEdit ? (
@@ -85,7 +92,7 @@ export function ProfileView({
 
       <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="space-y-4">
-          <button type="button" className="block w-full" onClick={() => mainPhoto && setLightbox(mainPhoto)} disabled={!mainPhoto}>
+          <button type="button" className="block w-full" onClick={() => mainPhoto && setLightbox(0)} disabled={!mainPhoto}>
             {mainPhoto ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={mainPhoto} alt="" className="aspect-[3/4] w-full object-cover" />
@@ -99,8 +106,8 @@ export function ProfileView({
               <p className="text-sm text-muted-foreground">{tr("No hay más fotos.", "No more photos.")}</p>
             ) : (
               <div className="space-y-3">
-                {gallery.map((url) => (
-                  <button key={url} type="button" className="block w-full" onClick={() => setLightbox(url)}>
+                {gallery.map((url, galleryIndex) => (
+                  <button key={url} type="button" className="block w-full" onClick={() => setLightbox(galleryIndex + 1)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={url} alt="" className="h-36 w-full object-cover" />
                   </button>
@@ -218,20 +225,7 @@ export function ProfileView({
 
       {tab === "detalles" ? detailsFooter : null}
 
-      {lightbox ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-6" role="dialog" aria-modal="true">
-          <button
-            type="button"
-            className="absolute right-5 top-5 z-20 border border-white/40 px-3 py-1 text-xs uppercase tracking-[0.16em] text-white"
-            onClick={() => setLightbox(null)}
-          >
-            {tr("Cerrar", "Close")}
-          </button>
-          <button type="button" className="absolute inset-0" aria-label={tr("Cerrar foto", "Close photo")} onClick={() => setLightbox(null)} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={lightbox} alt="" className="relative z-10 max-h-[90vh] max-w-full object-contain" />
-        </div>
-      ) : null}
+      {lightbox != null ? <PhotoGallery photos={photos} startIndex={lightbox} onClose={() => setLightbox(null)} /> : null}
     </div>
   );
 }

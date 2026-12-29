@@ -100,15 +100,10 @@ export const EYE_COLORS = ["Café", "Negro", "Azul", "Verde", "Miel", "Gris", "O
 export const DANCE_STYLES = [
   "Salsa",
   "Tango",
-  "Samba",
   "Ballet",
   "Contemporáneo",
   "Jazz",
-  "Hip hop",
-  "Latino de salón",
-  "Folclor",
-  "Bachata",
-  "Otro",
+  "Comercial",
 ] as const;
 
 export const SINGING_STYLES = [
@@ -238,8 +233,17 @@ export type ArtistDocument = {
   file_name: string | null;
   file_url: string | null;
   file_size?: number | null;
+  description?: string | null;
   uploaded_at: string | null;
 };
+
+export const OTHER_DOCUMENT_TYPES = [
+  { value: "examen_medico", es: "Examen médico", en: "Medical exam" },
+  { value: "visa", es: "Visa", en: "Visa" },
+  { value: "certificado", es: "Certificado", en: "Certificate" },
+  { value: "diploma", es: "Diploma", en: "Diploma" },
+  { value: "otro", es: "Otro", en: "Other" },
+] as const;
 
 export type AdminNote = {
   id: string;
