@@ -18,7 +18,7 @@ const PHOTOS = [
   },
   {
     src: "/media/postulate-show-plumas.webp",
-    position: "68% 28%",
+    position: "70% 0%",
     es: "Artista de show con tocado de plumas",
     en: "Show performer wearing a feather headdress",
   },
@@ -36,7 +36,7 @@ const PHOTOS = [
   },
   {
     src: "/media/postulate-personaje-sombrero.webp",
-    position: "50% 18%",
+    position: "50% 0%",
     es: "Artista caracterizado con sombrero y chaqueta de lentejuelas",
     en: "Character performer in a hat and sequined jacket",
   },
