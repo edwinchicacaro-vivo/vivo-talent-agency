@@ -113,6 +113,39 @@ export function ColorField({
   );
 }
 
+export function DateField({
+  label,
+  value,
+  display,
+  onChange,
+  className,
+  hint,
+}: {
+  label: string;
+  value: string;
+  display: string;
+  onChange: (iso: string) => void;
+  className: string;
+  hint?: string;
+}) {
+  return (
+    <label className="block text-sm text-foreground/80">
+      {label}
+      <span className="relative mt-1 block">
+        <input value={display} readOnly className={className} placeholder="dd/mm/aaaa" />
+        <input
+          type="date"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className="absolute inset-0 cursor-pointer opacity-0"
+          aria-label={label}
+        />
+      </span>
+      {hint ? <span className="mt-1 block text-xs text-muted-foreground">{hint}</span> : null}
+    </label>
+  );
+}
+
 export function ChipGroup({
   label,
   options,
@@ -120,7 +153,7 @@ export function ChipGroup({
   onChange,
 }: {
   label: string;
-  options: readonly string[];
+  options: readonly (string | { value: string; label: string })[];
   value: string[];
   onChange: (value: string[]) => void;
 }) {
@@ -132,18 +165,20 @@ export function ChipGroup({
       <p className="mb-2 text-sm text-foreground/80">{label}</p>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => {
-          const active = value.includes(option);
+          const optionValue = typeof option === "string" ? option : option.value;
+          const optionLabel = typeof option === "string" ? option : option.label;
+          const active = value.includes(optionValue);
           return (
             <button
-              key={option}
+              key={optionValue}
               type="button"
               aria-pressed={active}
-              onClick={() => toggle(option)}
+              onClick={() => toggle(optionValue)}
               className={`border px-3 py-1.5 text-xs uppercase tracking-[0.12em] ${
                 active ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"
               }`}
             >
-              {option}
+              {optionLabel}
             </button>
           );
         })}

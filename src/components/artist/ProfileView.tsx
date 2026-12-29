@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
-import { fileLabel, optionLabel, specialtyValues } from "@/lib/artist-ficha";
+import { fileLabel, optionLabel, specialtyLabels } from "@/lib/artist-ficha";
 import {
   DOCUMENT_TYPE_OPTIONS,
   GENDER_OPTIONS,
   LANGUAGE_LEVELS,
+  ETHNICITY_OPTIONS,
   artistDisplayName,
+  legalName,
   categoryLabel,
   formatDateEs,
   statusLabel,
@@ -51,7 +53,7 @@ export function ProfileView({
   }, [lightbox]);
   const mainPhoto = photos[0] || null;
   const gallery = photos.slice(1);
-  const specialties = specialtyValues(profile);
+  const specialties = specialtyLabels(profile);
 
   return (
     <div>
@@ -116,9 +118,12 @@ export function ProfileView({
                 <Row label={tr("Especialidades", "Specialties")} value={specialties.join(", ")} />
                 <Row label={tr("Estado", "Status")} value={statusLabel(profile.status)} />
                 <Row label={tr("Fecha de disponibilidad", "Available from")} value={formatDateEs(profile.availability_date)} />
+                <Row label={tr("Observaciones sobre la disponibilidad", "Availability notes")} value={profile.availability_notes} />
               </Block>
               <Block title={tr("Datos personales", "Personal details")}>
-                <Row label={tr("Nombre completo", "Full name")} value={profile.full_name} />
+                <Row label={tr("Nombres", "First names")} value={profile.first_name} />
+                <Row label={tr("Apellidos", "Last names")} value={profile.last_name} />
+                <Row label={tr("Nombre completo", "Full name")} value={legalName(profile)} />
                 <Row label={tr("Nombre artístico", "Stage name")} value={profile.artistic_name} />
                 <Row label={tr("Nacionalidad", "Nationality")} value={profile.nationality} />
                 <Row label={tr("Fecha de nacimiento", "Date of birth")} value={formatDateEs(profile.birth_date)} />
@@ -132,7 +137,7 @@ export function ProfileView({
                 <Row label={tr("Ciudad de residencia", "City of residence")} value={profile.address_city} />
                 <Row label={tr("País de residencia", "Country of residence")} value={profile.address_country} />
               </Block>
-              <Block title={tr("Medidas y apariencia", "Measurements and appearance")}>
+              <Block title={tr("Medidas y características físicas", "Measurements and physical traits")}>
                 <Row label={tr("Estatura", "Height")} value={profile.height_cm ? `${profile.height_cm} cm` : null} />
                 <Row label={tr("Peso", "Weight")} value={profile.weight_kg ? `${profile.weight_kg} kg` : null} />
                 <Row label={tr("Talla de camisa / top", "Shirt / top size")} value={profile.shirt_size} />
@@ -140,6 +145,7 @@ export function ProfileView({
                 <Row label={tr("Talla de calzado", "Shoe size")} value={profile.shoe_size} />
                 <Row label={tr("Color de cabello", "Hair color")} value={profile.hair_color} />
                 <Row label={tr("Color de ojos", "Eye color")} value={profile.eye_color} />
+                <Row label={tr("Etnia / tono de piel", "Ethnicity / skin tone")} value={optionLabel(ETHNICITY_OPTIONS, profile.ethnicity)} />
               </Block>
               <Block title={tr("Idiomas", "Languages")}>
                 {(profile.language_levels ?? []).length === 0 ? (
@@ -153,7 +159,7 @@ export function ProfileView({
               <Block title={tr("Sobre mí", "About me")}>
                 <p className="whitespace-pre-wrap text-sm leading-relaxed">{profile.bio || "—"}</p>
               </Block>
-              <Block title={tr("Redes / enlaces", "Social links")}>
+              <Block title={tr("Redes sociales", "Social media")}>
                 <Row label="Instagram" value={profile.instagram} />
                 <Row label="TikTok" value={profile.tiktok} />
                 <Row label="YouTube" value={profile.youtube} />
@@ -174,25 +180,10 @@ export function ProfileView({
             </>
           ) : (
             <>
-              <Block title={tr("Experiencia", "Experience")}>
-                <ItemList
-                  empty={tr("Sin experiencia registrada.", "No experience recorded.")}
-                  items={(profile.experience ?? []).map((item) => [item.company, item.role, item.place, item.year].filter(Boolean).join(" · "))}
-                />
+              <Block title={tr("Trayectoria", "Career")}>
+                <Row label={tr("Años de experiencia", "Years of experience")} value={profile.years_experience?.toString()} />
               </Block>
-              <Block title={tr("Formación", "Training")}>
-                <ItemList
-                  empty={tr("Sin formación registrada.", "No training recorded.")}
-                  items={(profile.education ?? []).map((item) => [item.institution, item.study, item.year].filter(Boolean).join(" · "))}
-                />
-              </Block>
-              <Block title={tr("Premios y reconocimientos", "Awards and recognition")}>
-                <ItemList
-                  empty={tr("Sin premios registrados.", "No awards recorded.")}
-                  items={(profile.awards ?? []).map((item) => [item.name, item.year].filter(Boolean).join(" · "))}
-                />
-              </Block>
-              <Block title="CV">
+              <Block title={tr("Hoja de vida", "CV")}>
                 {profile.cv_url ? (
                   <div className="flex flex-wrap items-center gap-4 text-sm">
                     <span>{fileLabel(profile.cv_url)}</span>
@@ -274,17 +265,6 @@ function Row({ label, value }: { label: string; value?: string | null }) {
       <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
       <p className="text-sm">{value || "—"}</p>
     </div>
-  );
-}
-
-function ItemList({ items, empty }: { items: string[]; empty: string }) {
-  if (items.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
-  return (
-    <ul className="space-y-2 text-sm">
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
   );
 }
 

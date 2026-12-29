@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { DateField } from "@/components/artist/FichaFields";
+import { PhoneField } from "@/components/artist/PhoneField";
+import { isoToDisplayDate } from "@/lib/artist-ficha";
 import { isDemoMode } from "@/lib/demo";
 import { supabase } from "@/lib/supabase/client";
 import {
@@ -16,7 +19,8 @@ import {
 } from "@/lib/types";
 
 const empty = {
-  full_name: "",
+  first_name: "",
+  last_name: "",
   artistic_name: "",
   email: "",
   phone: "",
@@ -78,7 +82,9 @@ export function NewArtistForm() {
       .from("artist_profiles")
       .insert({
         user_id: null,
-        full_name: form.full_name || null,
+        first_name: form.first_name || null,
+        last_name: form.last_name || null,
+        full_name: [form.first_name, form.last_name].filter(Boolean).join(" ") || null,
         artistic_name: form.artistic_name || null,
         email: form.email.trim() || null,
         phone: form.phone || null,
@@ -154,13 +160,14 @@ export function NewArtistForm() {
         <h2 className="mt-2 font-display text-4xl">Agregar artista</h2>
       </div>
       <section className="grid gap-4 border border-border bg-stage p-6 md:grid-cols-2">
-        <Field label="Nombre completo" value={form.full_name} onChange={(value) => set("full_name", value)} className={fieldClass} />
+        <Field label="Nombres" value={form.first_name} onChange={(value) => set("first_name", value)} className={fieldClass} />
+        <Field label="Apellidos" value={form.last_name} onChange={(value) => set("last_name", value)} className={fieldClass} />
         <Field label="Nombre artístico" value={form.artistic_name} onChange={(value) => set("artistic_name", value)} className={fieldClass} />
         <Field label="Correo (opcional)" value={form.email} onChange={(value) => set("email", value)} className={fieldClass} type="email" />
-        <Field label="Teléfono" value={form.phone} onChange={(value) => set("phone", value)} className={fieldClass} />
-        <Field label="WhatsApp" value={form.whatsapp} onChange={(value) => set("whatsapp", value)} className={fieldClass} />
+        <PhoneField label="Teléfono" value={form.phone} onChange={(value) => set("phone", value)} className={fieldClass} searchLabel="Buscar país" />
+        <PhoneField label="WhatsApp" value={form.whatsapp} onChange={(value) => set("whatsapp", value)} className={fieldClass} searchLabel="Buscar país" />
         <Field label="Nacionalidad" value={form.nationality} onChange={(value) => set("nationality", value)} className={fieldClass} />
-        <Field label="Fecha de nacimiento" value={form.birth_date} onChange={(value) => set("birth_date", value)} className={fieldClass} type="date" />
+        <DateField label="Fecha de nacimiento" value={form.birth_date} display={isoToDisplayDate(form.birth_date)} onChange={(value) => set("birth_date", value)} className={fieldClass} hint="dd/mm/aaaa" />
         <label className="text-sm">
           Género
           <select className={`${fieldClass} mt-1`} value={form.gender} onChange={(e) => set("gender", e.target.value)}>
@@ -197,7 +204,7 @@ export function NewArtistForm() {
         <Field label="Talla de calzado (EU/US)" value={form.shoe_size} onChange={(value) => set("shoe_size", value)} className={fieldClass} />
         <Field label="Color de cabello" value={form.hair_color} onChange={(value) => set("hair_color", value)} className={fieldClass} />
         <Field label="Color de ojos" value={form.eye_color} onChange={(value) => set("eye_color", value)} className={fieldClass} />
-        <Field label="Fecha de disponibilidad" value={form.availability_date} onChange={(value) => set("availability_date", value)} className={fieldClass} type="date" />
+        <DateField label="Fecha de disponibilidad" value={form.availability_date} display={isoToDisplayDate(form.availability_date)} onChange={(value) => set("availability_date", value)} className={fieldClass} hint="dd/mm/aaaa" />
         <Field label="Años de experiencia" value={form.years_experience} onChange={(value) => set("years_experience", value)} className={fieldClass} type="number" />
         <label className="text-sm">
           Categoría

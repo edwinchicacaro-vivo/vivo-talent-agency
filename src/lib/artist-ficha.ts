@@ -73,8 +73,11 @@ export function asAwards(value: unknown): AwardItem[] {
 export function normalizeProfile(profile: ArtistProfile): ArtistProfile {
   const languages = asLanguageLevels(profile.language_levels);
   const legacyLanguages = asStringList(profile.languages);
+  const split = splitFullName(profile.full_name);
   return {
     ...profile,
+    first_name: profile.first_name || split.first,
+    last_name: profile.last_name || split.last,
     phone: profile.phone || profile.phone_whatsapp || "",
     whatsapp: profile.whatsapp || profile.phone_whatsapp || "",
     dance_styles: asStringList(profile.dance_styles),
@@ -82,6 +85,11 @@ export function normalizeProfile(profile: ArtistProfile): ArtistProfile {
     instruments: asStringList(profile.instruments),
     circus_skills: asStringList(profile.circus_skills),
     other_skills: asStringList(profile.other_skills),
+    singer_types: asStringList(profile.singer_types),
+    music_genres: asStringList(profile.music_genres),
+    technical_areas: asStringList(profile.technical_areas),
+    plays_instrument: Boolean(profile.plays_instrument),
+    also_dances: Boolean(profile.also_dances),
     language_levels: languages.length > 0 ? languages : legacyLanguages.map((language) => ({ language, level: "" })),
     experience: asExperience(profile.experience),
     education: asEducation(profile.education),
@@ -97,7 +105,9 @@ export function profilePayload(profile: ArtistProfile) {
   const phone = profile.phone?.trim() || null;
   const whatsapp = profile.whatsapp?.trim() || null;
   return {
-    full_name: profile.full_name,
+    first_name: profile.first_name?.trim() || null,
+    last_name: profile.last_name?.trim() || null,
+    full_name: [profile.first_name, profile.last_name].filter(Boolean).join(" ").trim() || profile.full_name,
     artistic_name: profile.artistic_name,
     phone,
     whatsapp,
@@ -112,6 +122,8 @@ export function profilePayload(profile: ArtistProfile) {
     address_city: profile.address_city,
     address_country: profile.address_country,
     availability_date: isoDateOrNull(profile.availability_date),
+    availability_notes: profile.availability_notes?.trim() || null,
+    ethnicity: profile.ethnicity || null,
     hair_color: profile.hair_color?.trim() || null,
     eye_color: profile.eye_color?.trim() || null,
     bio: profile.bio?.trim() || null,
@@ -125,6 +137,12 @@ export function profilePayload(profile: ArtistProfile) {
     instruments: asStringList(profile.instruments),
     circus_skills: asStringList(profile.circus_skills),
     other_skills: asStringList(profile.other_skills),
+    singer_types: asStringList(profile.singer_types),
+    music_genres: asStringList(profile.music_genres),
+    technical_areas: asStringList(profile.technical_areas),
+    plays_instrument: Boolean(profile.plays_instrument),
+    also_dances: Boolean(profile.also_dances),
+    main_photo: profile.main_photo || profile.photos?.[0] || null,
     language_levels: languageLevels,
     languages: languageLevels.map((item) => item.language).filter(Boolean),
     experience: asExperience(profile.experience),
@@ -142,13 +160,52 @@ export function profilePayload(profile: ArtistProfile) {
 }
 
 export function specialtyValues(profile: ArtistProfile) {
+  const category = profile.main_category;
+  if (category === "bailarines") return asStringList(profile.dance_styles);
+  if (category === "cantantes") {
+    return [
+      ...asStringList(profile.singer_types),
+      ...asStringList(profile.singing_styles),
+      ...(profile.plays_instrument ? asStringList(profile.instruments) : []),
+      ...(profile.also_dances ? asStringList(profile.dance_styles) : []),
+    ];
+  }
+  if (category === "musicos") return [...asStringList(profile.instruments), ...asStringList(profile.music_genres)];
+  if (category === "acrobatas") return asStringList(profile.circus_skills);
+  if (category === "tecnicos") return asStringList(profile.technical_areas);
+  if (category === "otro") return asStringList(profile.other_skills);
   return [
     ...asStringList(profile.dance_styles),
     ...asStringList(profile.singing_styles),
     ...asStringList(profile.instruments),
     ...asStringList(profile.circus_skills),
     ...asStringList(profile.other_skills),
+    ...asStringList(profile.technical_areas),
   ];
+}
+
+export function specialtyLabels(profile: ArtistProfile) {
+  const singer = asStringList(profile.singer_types).map((value) => {
+    if (value === "concierto") return "Cantante para concierto";
+    if (value === "teatro_musical") return "Cantante de teatro musical (canto y baile)";
+    if (value === "con_instrumento") return "Cantante con instrumento";
+    return value;
+  });
+  return specialtyValues(profile).map((value) => {
+    const index = asStringList(profile.singer_types).indexOf(value);
+    return index >= 0 ? singer[index] : value;
+  });
+}
+
+function splitFullName(fullName: string | null | undefined) {
+  const parts = (fullName ?? "").trim().split(/\s+/).filter(Boolean);
+  return { first: parts[0] ?? "", last: parts.slice(1).join(" ") };
+}
+
+export function orderedPhotos(profile: ArtistProfile) {
+  const photos = profile.photos ?? [];
+  if (!profile.main_photo || !photos.includes(profile.main_photo)) return photos;
+  return [profile.main_photo, ...photos.filter((item) => item !== profile.main_photo)];
 }
 
 export function languageValues(profile: ArtistProfile) {

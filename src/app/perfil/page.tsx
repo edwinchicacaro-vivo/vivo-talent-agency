@@ -9,31 +9,28 @@ import { useLang } from "@/i18n/lang";
 import { checkIsAdmin } from "@/lib/auth";
 import { currentContract } from "@/lib/contracts";
 import { DEMO_ARTIST_SESSION, DEMO_CONTRACTS, DEMO_DOCUMENTS, DEMO_INTERESTS, DEMO_OFFERS, isDemoMode } from "@/lib/demo";
-import { displayDateToIso, fileLabel, isoToDisplayDate, normalizeProfile, profilePayload } from "@/lib/artist-ficha";
+import { fileLabel, isoToDisplayDate, normalizeProfile, orderedPhotos, profilePayload } from "@/lib/artist-ficha";
 import { removeStoredFile, signedFileUrl, signedFileUrls, uploadWithProgress } from "@/lib/storage";
 import { OfferDetails } from "@/components/offers/OfferDetails";
-import { AttachmentDrop, AttachmentRow, ChipGroup, ColorField, Section, SelectField, TagField, TextField } from "@/components/artist/FichaFields";
+import { AttachmentDrop, AttachmentRow, ColorField, DateField, Section, SelectField, TextField } from "@/components/artist/FichaFields";
+import { PhoneField } from "@/components/artist/PhoneField";
+import { SpecialtyFields } from "@/components/artist/SpecialtyFields";
 import { ProfileView } from "@/components/artist/ProfileView";
 import { ArtistTeam } from "@/components/artist/ArtistTeam";
 import {
   ARTIST_CATEGORIES,
-  CIRCUS_SKILLS,
-  DANCE_STYLES,
+  ETHNICITY_OPTIONS,
   EYE_COLORS,
   HAIR_COLORS,
   DOCUMENT_TYPE_OPTIONS,
   GENDER_OPTIONS,
   LANGUAGE_LEVELS,
   SHIRT_SIZES,
-  SINGING_STYLES,
   artistDisplayName,
   statusLabel,
   type ArtistDocument,
   type ArtistProfile,
-  type AwardItem,
   type Contract,
-  type EducationItem,
-  type ExperienceItem,
   type LanguageLevel,
   type Offer,
 } from "@/lib/types";
@@ -86,7 +83,7 @@ function PerfilContent() {
   const fieldClass = "w-full border border-input bg-background px-3 py-2 text-foreground";
 
   async function refreshMedia(nextProfile: ArtistProfile, nextDocs: ArtistDocument[]) {
-    const paths = nextProfile.photos ?? [];
+    const paths = orderedPhotos(nextProfile);
     const previews = isDemoMode()
       ? paths
       : (((await signedFileUrls("artist-photos", paths)).filter(Boolean) as string[]) ?? []);
@@ -199,24 +196,6 @@ function PerfilContent() {
     updateField("language_levels", next);
   }
 
-  function updateExperience(index: number, value: ExperienceItem) {
-    const next = [...(profile?.experience ?? [])];
-    next[index] = value;
-    updateField("experience", next);
-  }
-
-  function updateEducation(index: number, value: EducationItem) {
-    const next = [...(profile?.education ?? [])];
-    next[index] = value;
-    updateField("education", next);
-  }
-
-  function updateAward(index: number, value: AwardItem) {
-    const next = [...(profile?.awards ?? [])];
-    next[index] = value;
-    updateField("awards", next);
-  }
-
   async function persistProfile(next: ArtistProfile) {
     if (!user) return false;
     const { error: updateError } = await supabase
@@ -310,6 +289,23 @@ function PerfilContent() {
     if (failures.length > 0) setError("No se pudieron subir algunas fotos. " + failures.join(" · "));
     else if (uploaded.length > 0) setMessage("Fotos subidas y guardadas");
     setUploading(false);
+  }
+
+  async function handleMainPhoto(index: number) {
+    if (!profile) return;
+    const photos = [...(profile.photos || [])];
+    const [chosen] = photos.splice(index, 1);
+    if (!chosen) return;
+    const nextPhotos = [chosen, ...photos];
+    const nextProfile = { ...profile, photos: nextPhotos, main_photo: chosen };
+    setProfile(nextProfile);
+    setPhotoItems((current) => {
+      const next = [...current];
+      const [item] = next.splice(index, 1);
+      return item ? [item, ...next] : current;
+    });
+    if (isDemoMode()) return;
+    await persistProfile(nextProfile);
   }
 
   async function handleDeletePhoto(index: number) {
@@ -546,13 +542,15 @@ function PerfilContent() {
           <div className="space-y-8">
             <Section title={tr("Datos personales", "Personal details")}>
               <div className="grid gap-4 md:grid-cols-2">
-                <TextField label={tr("Nombre completo", "Full name")} value={profile.full_name || ""} onChange={(value) => updateField("full_name", value)} className={fieldClass} />
+                <TextField label={tr("Nombres", "First names")} value={profile.first_name || ""} onChange={(value) => updateField("first_name", value)} className={fieldClass} />
+                <TextField label={tr("Apellidos", "Last names")} value={profile.last_name || ""} onChange={(value) => updateField("last_name", value)} className={fieldClass} />
                 <TextField label={tr("Nombre artístico", "Stage name")} value={profile.artistic_name || ""} onChange={(value) => updateField("artistic_name", value)} className={fieldClass} />
                 <TextField label={tr("Nacionalidad", "Nationality")} value={profile.nationality || ""} onChange={(value) => updateField("nationality", value)} className={fieldClass} />
-                <TextField
+                <DateField
                   label={tr("Fecha de nacimiento", "Date of birth")}
-                  value={isoToDisplayDate(profile.birth_date)}
-                  onChange={(value) => updateField("birth_date", displayDateToIso(value))}
+                  value={profile.birth_date?.slice(0, 10) || ""}
+                  display={isoToDisplayDate(profile.birth_date)}
+                  onChange={(value) => updateField("birth_date", value)}
                   className={fieldClass}
                   hint={tr("dd/mm/aaaa", "dd/mm/yyyy")}
                 />
@@ -573,14 +571,14 @@ function PerfilContent() {
                   options={DOCUMENT_TYPE_OPTIONS.map((item) => ({ value: item.value, label: tr(item.es, item.en) }))}
                 />
                 <TextField label={tr("Número de documento", "Document number")} value={profile.document_number || ""} onChange={(value) => updateField("document_number", value)} className={fieldClass} />
-                <TextField label={tr("Teléfono", "Phone")} value={profile.phone || ""} onChange={(value) => updateField("phone", value)} className={fieldClass} />
-                <TextField label="WhatsApp" value={profile.whatsapp || ""} onChange={(value) => updateField("whatsapp", value)} className={fieldClass} />
+                <PhoneField label={tr("Teléfono", "Phone")} value={profile.phone || ""} onChange={(value) => updateField("phone", value)} className={fieldClass} searchLabel={tr("Buscar país", "Search country")} />
+                <PhoneField label="WhatsApp" value={profile.whatsapp || ""} onChange={(value) => updateField("whatsapp", value)} className={fieldClass} searchLabel={tr("Buscar país", "Search country")} />
                 <TextField label={tr("Ciudad de residencia", "City of residence")} value={profile.address_city || ""} onChange={(value) => updateField("address_city", value)} className={fieldClass} />
                 <TextField label={tr("País de residencia", "Country of residence")} value={profile.address_country || ""} onChange={(value) => updateField("address_country", value)} className={fieldClass} />
               </div>
             </Section>
 
-            <Section title={tr("Medidas", "Measurements")}>
+            <Section title={tr("Medidas y características físicas", "Measurements and physical traits")}>
               <div className="grid gap-4 md:grid-cols-2">
                 <TextField label={tr("Estatura (cm)", "Height (cm)")} value={profile.height_cm?.toString() || ""} onChange={(value) => updateField("height_cm", value ? Number(value) : null)} className={fieldClass} type="number" />
                 <TextField label={tr("Peso (kg)", "Weight (kg)")} value={profile.weight_kg?.toString() || ""} onChange={(value) => updateField("weight_kg", value ? Number(value) : null)} className={fieldClass} type="number" />
@@ -596,6 +594,14 @@ function PerfilContent() {
                 <TextField label={tr("Talla de calzado (EU/US)", "Shoe size (EU/US)")} value={profile.shoe_size || ""} onChange={(value) => updateField("shoe_size", value)} className={fieldClass} />
                 <ColorField label={tr("Color de cabello", "Hair color")} value={profile.hair_color || ""} options={HAIR_COLORS} otherLabel={tr("Otro", "Other")} onChange={(value) => updateField("hair_color", value)} className={fieldClass} />
                 <ColorField label={tr("Color de ojos", "Eye color")} value={profile.eye_color || ""} options={EYE_COLORS} otherLabel={tr("Otro", "Other")} onChange={(value) => updateField("eye_color", value)} className={fieldClass} />
+                <SelectField
+                  label={tr("Etnia / tono de piel", "Ethnicity / skin tone")}
+                  value={profile.ethnicity || ""}
+                  onChange={(value) => updateField("ethnicity", value)}
+                  className={fieldClass}
+                  placeholder={tr("Opcional", "Optional")}
+                  options={ETHNICITY_OPTIONS.map((item) => ({ value: item.value, label: tr(item.es, item.en) }))}
+                />
               </div>
             </Section>
 
@@ -609,21 +615,7 @@ function PerfilContent() {
                   placeholder={tr("Selecciona...", "Select...")}
                   options={ARTIST_CATEGORIES.map((item) => ({ value: item.value, label: item.label }))}
                 />
-                <TextField
-                  label={tr("Fecha de disponibilidad", "Available from")}
-                  value={isoToDisplayDate(profile.availability_date)}
-                  onChange={(value) => updateField("availability_date", displayDateToIso(value))}
-                  className={fieldClass}
-                  hint={tr("dd/mm/aaaa", "dd/mm/yyyy")}
-                />
-                <p className="text-sm text-muted-foreground">
-                  {tr("Estado", "Status")}: {statusLabel(profile.status)}
-                </p>
-                <ChipGroup label={tr("Estilos de baile", "Dance styles")} options={DANCE_STYLES} value={profile.dance_styles ?? []} onChange={(value) => updateField("dance_styles", value)} />
-                <ChipGroup label={tr("Canto: tipo de voz y géneros", "Singing: voice type and genres")} options={SINGING_STYLES} value={profile.singing_styles ?? []} onChange={(value) => updateField("singing_styles", value)} />
-                <TagField label={tr("Instrumentos", "Instruments")} value={profile.instruments ?? []} onChange={(value) => updateField("instruments", value)} placeholder={tr("Ej. guitarra", "E.g. guitar")} addLabel={tr("Agregar", "Add")} className={fieldClass} />
-                <ChipGroup label={tr("Acrobacia / circo", "Acrobatics / circus")} options={CIRCUS_SKILLS} value={profile.circus_skills ?? []} onChange={(value) => updateField("circus_skills", value)} />
-                <TagField label={tr("Otras habilidades", "Other skills")} value={profile.other_skills ?? []} onChange={(value) => updateField("other_skills", value)} placeholder={tr("Ej. actuación", "E.g. acting")} addLabel={tr("Agregar", "Add")} className={fieldClass} />
+                <SpecialtyFields profile={profile} onChange={updateField} className={fieldClass} tr={tr} />
               </div>
             </Section>
 
@@ -660,64 +652,57 @@ function PerfilContent() {
               </div>
             </Section>
 
+            <Section title={tr("Disponibilidad", "Availability")}>
+              <div className="space-y-4">
+                <DateField
+                  label={tr("Fecha de disponibilidad", "Available from")}
+                  value={profile.availability_date?.slice(0, 10) || ""}
+                  display={isoToDisplayDate(profile.availability_date)}
+                  onChange={(value) => updateField("availability_date", value)}
+                  className={fieldClass}
+                  hint={tr("dd/mm/aaaa", "dd/mm/yyyy")}
+                />
+                <label className="block text-sm text-foreground/80">
+                  {tr("Observaciones sobre la disponibilidad", "Availability notes")}
+                  <textarea
+                    value={profile.availability_notes || ""}
+                    onChange={(event) => updateField("availability_notes", event.target.value)}
+                    rows={3}
+                    placeholder={tr("Ej. solo contratos de 6 meses", "E.g. only 6-month contracts")}
+                    className={`${fieldClass} mt-1`}
+                  />
+                </label>
+                <p className="text-sm text-muted-foreground">
+                  {tr("Estado", "Status")}: {statusLabel(profile.status)}
+                </p>
+              </div>
+            </Section>
+
             <Section title={tr("Trayectoria", "Career")}>
-              <div className="space-y-6">
+              <div className="space-y-4">
                 <TextField label={tr("Años de experiencia", "Years of experience")} value={profile.years_experience?.toString() || ""} onChange={(value) => updateField("years_experience", value ? Number(value) : null)} className={fieldClass} type="number" />
-                <RepeatBlock
-                  title={tr("Experiencia", "Experience")}
-                  addLabel={tr("Agregar experiencia", "Add experience")}
-                  onAdd={() => updateField("experience", [...(profile.experience ?? []), { company: "", role: "", place: "", year: "" }])}
-                >
-                  {(profile.experience ?? []).map((item, index) => (
-                    <div key={`exp-${index}`} className="grid gap-3 border border-border p-3 md:grid-cols-2">
-                      <TextField label={tr("Empresa / proyecto", "Company / project")} value={item.company} onChange={(value) => updateExperience(index, { ...item, company: value })} className={fieldClass} />
-                      <TextField label={tr("Rol", "Role")} value={item.role} onChange={(value) => updateExperience(index, { ...item, role: value })} className={fieldClass} />
-                      <TextField label={tr("Lugar", "Place")} value={item.place} onChange={(value) => updateExperience(index, { ...item, place: value })} className={fieldClass} />
-                      <TextField label={tr("Año", "Year")} value={item.year} onChange={(value) => updateExperience(index, { ...item, year: value })} className={fieldClass} />
-                      <button type="button" className="text-left text-sm text-destructive" onClick={() => updateField("experience", (profile.experience ?? []).filter((_, itemIndex) => itemIndex !== index))}>
-                        {tr("Quitar", "Remove")}
-                      </button>
-                    </div>
-                  ))}
-                </RepeatBlock>
-                <RepeatBlock
-                  title={tr("Formación", "Training")}
-                  addLabel={tr("Agregar formación", "Add training")}
-                  onAdd={() => updateField("education", [...(profile.education ?? []), { institution: "", study: "", year: "" }])}
-                >
-                  {(profile.education ?? []).map((item, index) => (
-                    <div key={`edu-${index}`} className="grid gap-3 border border-border p-3 md:grid-cols-3">
-                      <TextField label={tr("Institución", "Institution")} value={item.institution} onChange={(value) => updateEducation(index, { ...item, institution: value })} className={fieldClass} />
-                      <TextField label={tr("Estudio", "Study")} value={item.study} onChange={(value) => updateEducation(index, { ...item, study: value })} className={fieldClass} />
-                      <TextField label={tr("Año", "Year")} value={item.year} onChange={(value) => updateEducation(index, { ...item, year: value })} className={fieldClass} />
-                      <button type="button" className="text-left text-sm text-destructive" onClick={() => updateField("education", (profile.education ?? []).filter((_, itemIndex) => itemIndex !== index))}>
-                        {tr("Quitar", "Remove")}
-                      </button>
-                    </div>
-                  ))}
-                </RepeatBlock>
-                <RepeatBlock
-                  title={tr("Premios y reconocimientos", "Awards and recognition")}
-                  addLabel={tr("Agregar premio", "Add award")}
-                  onAdd={() => updateField("awards", [...(profile.awards ?? []), { name: "", year: "" }])}
-                >
-                  {(profile.awards ?? []).map((item, index) => (
-                    <div key={`award-${index}`} className="grid gap-3 border border-border p-3 md:grid-cols-2">
-                      <TextField label={tr("Nombre", "Name")} value={item.name} onChange={(value) => updateAward(index, { ...item, name: value })} className={fieldClass} />
-                      <TextField label={tr("Año", "Year")} value={item.year} onChange={(value) => updateAward(index, { ...item, year: value })} className={fieldClass} />
-                      <button type="button" className="text-left text-sm text-destructive" onClick={() => updateField("awards", (profile.awards ?? []).filter((_, itemIndex) => itemIndex !== index))}>
-                        {tr("Quitar", "Remove")}
-                      </button>
-                    </div>
-                  ))}
-                </RepeatBlock>
-                <div className="grid gap-4 md:grid-cols-2">
+                <DocumentSlot
+                  label={tr("Hoja de vida (PDF)", "CV (PDF)")}
+                  hint={tr("Sube tu hoja de vida en PDF con tus espectáculos, lugares, roles, estudios, capacitaciones, premios y reconocimientos.", "Upload your CV in PDF with your shows, places, roles, studies, training, awards and recognition.")}
+                  accept=".pdf,application/pdf"
+                  file={profile.cv_url ? { name: cvMeta?.name || fileLabel(profile.cv_url), size: cvMeta?.size ?? null, progress: cvMeta?.progress ?? null } : null}
+                  viewLabel={tr("Ver", "View")}
+                  removeLabel={tr("Quitar", "Remove")}
+                  disabled={uploading}
+                  onFiles={(files) => void handleDocumentFiles(files, "cv")}
+                  onView={() => void openDocument(profile.cv_url)}
+                  onRemove={() => void handleDeleteCv()}
+                />
+              </div>
+            </Section>
+
+            <Section title={tr("Redes sociales", "Social media")}>
+              <div className="grid gap-4 md:grid-cols-2">
                   <TextField label="Instagram" value={profile.instagram || ""} onChange={(value) => updateField("instagram", value)} className={fieldClass} />
                   <TextField label="TikTok" value={profile.tiktok || ""} onChange={(value) => updateField("tiktok", value)} className={fieldClass} />
                   <TextField label="YouTube" value={profile.youtube || ""} onChange={(value) => updateField("youtube", value)} className={fieldClass} />
                   <TextField label="Facebook" value={profile.facebook || ""} onChange={(value) => updateField("facebook", value)} className={fieldClass} />
                   <TextField label={tr("Sitio web", "Website")} value={profile.website || ""} onChange={(value) => updateField("website", value)} className={fieldClass} />
-                </div>
               </div>
             </Section>
 
@@ -760,8 +745,8 @@ function PerfilContent() {
                   ) : null}
                 </div>
                 <AttachmentDrop
-                  label={tr("Fotos (hasta 10)", "Photos (up to 10)")}
-                  hint={tr("Haz clic o arrastra las fotos aquí.", "Click or drag photos here.")}
+                  label={tr("Agregar fotos", "Add photos")}
+                  hint={tr("Elige una o varias fotos, o arrástralas aquí. Máximo 10.", "Choose one or more photos, or drag them here. Maximum 10.")}
                   accept="image/*"
                   multiple
                   disabled={uploading || photoItems.length >= 10}
@@ -769,16 +754,27 @@ function PerfilContent() {
                 />
                 <ul className="space-y-2">
                   {photoItems.map((item, index) => (
-                    <AttachmentRow
-                      key={`${item.path}-${index}`}
-                      name={item.name}
-                      size={item.size}
-                      progress={item.progress}
-                      preview={item.preview}
-                      viewLabel={tr("Ver", "View")}
-                      removeLabel={tr("Quitar foto", "Remove photo")}
-                      onRemove={() => void handleDeletePhoto(index)}
-                    />
+                    <li key={`${item.path}-${index}`} className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label={tr("Foto principal", "Main photo")}
+                        className={`text-lg ${profile.main_photo === item.path || (!profile.main_photo && index === 0) ? "text-primary" : "text-muted-foreground"}`}
+                        onClick={() => void handleMainPhoto(index)}
+                      >
+                        ★
+                      </button>
+                      <ul className="min-w-0 flex-1">
+                        <AttachmentRow
+                          name={item.name}
+                          size={item.size}
+                          progress={item.progress}
+                          preview={item.preview}
+                          viewLabel={tr("Ver", "View")}
+                          removeLabel={tr("Quitar foto", "Remove photo")}
+                          onRemove={() => void handleDeletePhoto(index)}
+                        />
+                      </ul>
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -786,18 +782,6 @@ function PerfilContent() {
 
             <Section title={tr("Documentos", "Documents")}>
               <div className="space-y-5">
-                <DocumentSlot
-                  label={tr("CV (PDF)", "CV (PDF)")}
-                  hint={tr("Haz clic o arrastra el CV en PDF.", "Click or drag the CV PDF here.")}
-                  accept=".pdf,application/pdf"
-                  file={profile.cv_url ? { name: cvMeta?.name || fileLabel(profile.cv_url), size: cvMeta?.size ?? null, progress: cvMeta?.progress ?? null } : null}
-                  viewLabel={tr("Ver", "View")}
-                  removeLabel={tr("Quitar", "Remove")}
-                  disabled={uploading}
-                  onFiles={(files) => void handleDocumentFiles(files, "cv")}
-                  onView={() => void openDocument(profile.cv_url)}
-                  onRemove={() => void handleDeleteCv()}
-                />
                 <DocumentSlot
                   label={tr("Cédula / documento", "ID document")}
                   hint={tr("Haz clic o arrastra la cédula o el documento.", "Click or drag the ID document here.")}
@@ -902,28 +886,6 @@ function PerfilContent() {
         {message ? <p className="mt-4 text-sm text-success">{message}</p> : null}
         {error ? <p className="mt-4 text-sm text-destructive">{error}</p> : null}
       </div>
-    </div>
-  );
-}
-
-function RepeatBlock({
-  title,
-  addLabel,
-  onAdd,
-  children,
-}: {
-  title: string;
-  addLabel: string;
-  onAdd: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-3">
-      <h3 className="font-display text-xl">{title}</h3>
-      {children}
-      <button type="button" className="border border-border px-3 py-2 text-xs uppercase tracking-[0.14em]" onClick={onAdd}>
-        {addLabel}
-      </button>
     </div>
   );
 }

@@ -12,7 +12,7 @@ import {
   DEMO_NOTES,
   isDemoMode,
 } from "@/lib/demo";
-import { fileLabel, formatFileSize, normalizeProfile } from "@/lib/artist-ficha";
+import { fileLabel, formatFileSize, normalizeProfile, orderedPhotos } from "@/lib/artist-ficha";
 import { signedFileUrl, signedFileUrls } from "@/lib/storage";
 import { supabase } from "@/lib/supabase/client";
 import {
@@ -55,7 +55,7 @@ export function ArtistDetail() {
     if (isDemoMode()) {
       const found = DEMO_ARTISTS.find((item) => item.id === artistId) ?? null;
       setArtist(found ? normalizeProfile(found) : null);
-      setPhotos(found?.photos ?? []);
+      setPhotos(found ? orderedPhotos(normalizeProfile(found)) : []);
       setDocuments(DEMO_DOCUMENTS.filter((item) => item.artist_id === artistId));
       setNotes(DEMO_NOTES.filter((item) => item.artist_id === artistId));
       setContracts(DEMO_CONTRACTS.filter((item) => item.artist_id === artistId));
@@ -76,7 +76,7 @@ export function ArtistDetail() {
     }
     const nextArtist = normalizeProfile(profile as ArtistProfile);
     setArtist(nextArtist);
-    const signedPhotos = (await signedFileUrls("artist-photos", nextArtist.photos)).filter(Boolean) as string[];
+    const signedPhotos = (await signedFileUrls("artist-photos", orderedPhotos(nextArtist))).filter(Boolean) as string[];
     setPhotos(signedPhotos);
     const nextDocs = (docs ?? []) as ArtistDocument[];
     setDocuments(nextDocs);

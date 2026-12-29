@@ -86,7 +86,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
         if (!cancelled) {
           setTeam(null);
           setArtist({
-            name: DEMO_ARTIST_SESSION.artistic_name || DEMO_ARTIST_SESSION.full_name || "Artista",
+            name: DEMO_ARTIST_SESSION.artistic_name || [DEMO_ARTIST_SESSION.first_name, DEMO_ARTIST_SESSION.last_name].filter(Boolean).join(" ") || DEMO_ARTIST_SESSION.full_name || "Artista",
             email: DEMO_ARTIST_SESSION.email ?? null,
           });
         }
@@ -112,12 +112,12 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
       }
       const { data } = await supabase
         .from("artist_profiles")
-        .select("artistic_name, full_name, email")
+        .select("artistic_name, first_name, last_name, full_name, email")
         .eq("user_id", user.id)
         .maybeSingle();
       if (cancelled) return;
       setArtist({
-        name: data?.artistic_name || data?.full_name || user.email || "Artista",
+        name: data?.artistic_name || [data?.first_name, data?.last_name].filter(Boolean).join(" ") || data?.full_name || user.email || "Artista",
         email: data?.email || user.email || null,
       });
     }

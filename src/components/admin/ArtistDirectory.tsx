@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAdminAccess } from "@/lib/admin-access";
 import { DEMO_ARTISTS, DEMO_CONTRACTS, isDemoMode } from "@/lib/demo";
 import { isActive } from "@/lib/contracts";
-import { languageValues, specialtyValues } from "@/lib/artist-ficha";
+import { languageValues, specialtyLabels } from "@/lib/artist-ficha";
 import { signedFileUrl } from "@/lib/storage";
 import { supabase } from "@/lib/supabase/client";
 import {
@@ -15,6 +15,7 @@ import {
   ARTIST_STATUSES,
   ARTIST_STATUS_LABELS,
   artistDisplayName,
+  legalName,
   categoryLabel,
   formatDateEs,
   statusLabel,
@@ -84,7 +85,7 @@ export function ArtistDirectory() {
   const specialties = useMemo(() => {
     const values = new Set<string>();
     for (const artist of artists) {
-      for (const item of specialtyValues(artist)) values.add(item);
+      for (const item of specialtyLabels(artist)) values.add(item);
     }
     return Array.from(values).sort();
   }, [artists]);
@@ -100,7 +101,7 @@ export function ArtistDirectory() {
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return artists.filter((artist) => {
-      const haystack = `${artist.full_name ?? ""} ${artist.artistic_name ?? ""} ${artist.email ?? ""}`.toLowerCase();
+      const haystack = `${legalName(artist)} ${artist.artistic_name ?? ""} ${artist.email ?? ""}`.toLowerCase();
       if (needle && !haystack.includes(needle)) return false;
       if (category && artist.main_category !== category) return false;
       if (status && artist.status !== status) return false;
@@ -110,7 +111,7 @@ export function ArtistDirectory() {
         if (artist.status !== "en_contrato" && !active) return false;
       }
       if (place && artist.address_city !== place && artist.address_country !== place) return false;
-      if (specialty && !specialtyValues(artist).includes(specialty)) return false;
+      if (specialty && !specialtyLabels(artist).includes(specialty)) return false;
       if (language && !languageValues(artist).includes(language)) return false;
       return true;
     });
