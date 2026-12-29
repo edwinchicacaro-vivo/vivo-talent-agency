@@ -227,7 +227,7 @@ export function ProfileView({
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-6" role="dialog" aria-modal="true">
           <button
             type="button"
-            className="absolute right-5 top-5 border border-white/40 px-3 py-1 text-xs uppercase tracking-[0.16em] text-white"
+            className="absolute right-5 top-5 z-20 border border-white/40 px-3 py-1 text-xs uppercase tracking-[0.16em] text-white"
             onClick={() => setLightbox(null)}
           >
             {tr("Cerrar", "Close")}
