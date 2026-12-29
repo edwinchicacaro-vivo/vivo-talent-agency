@@ -15,6 +15,7 @@ const dict: Record<string, string> = {
   "Abrir menú": "Apri il menu",
   "Cerrar menú": "Chiudi il menu",
   "Postúlate como artista": "Candidati come artista",
+  "Crear perfil artístico": "Crea profilo artistico",
   "Contáctanos": "Contattaci",
   "Solicita un talento": "Richiedi un talento",
   "Idioma": "Lingua",

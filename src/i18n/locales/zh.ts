@@ -15,6 +15,7 @@ const dict: Record<string, string> = {
   "Abrir menú": "打开菜单",
   "Cerrar menú": "关闭菜单",
   "Postúlate como artista": "申请成为签约艺人",
+  "Crear perfil artístico": "创建艺人资料",
   "Contáctanos": "联系我们",
   "Solicita un talento": "邀约艺人",
   "Idioma": "语言",

@@ -15,6 +15,7 @@ const dict: Record<string, string> = {
   "Abrir menú": "메뉴 열기",
   "Cerrar menú": "메뉴 닫기",
   "Postúlate como artista": "아티스트로 지원하기",
+  "Crear perfil artístico": "아티스트 프로필 만들기",
   "Contáctanos": "문의하기",
   "Solicita un talento": "아티스트 섭외하기",
   "Idioma": "언어",

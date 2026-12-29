@@ -46,18 +46,25 @@ export function ArtistPortal() {
       <main>
         <section className="pb-12 pt-24 lg:pb-14 lg:pt-28">
           <div className="fade-up mx-auto max-w-3xl px-5 text-center lg:px-10">
-            <p className="eyebrow">{tr("Portal de artistas", "Artist portal")}</p>
-            <h1 className="mt-3 font-display text-4xl sm:text-5xl lg:text-6xl">
+            <p className="eyebrow text-[0.78rem] font-medium !text-primary">{tr("Portal de artistas", "Artist portal")}</p>
+            <h1 className="mt-3 font-display text-[2.15rem] leading-tight sm:text-4xl lg:text-[2.55rem]">
               {tr("Postúlate a nuestro", "Apply to join our")} <em className="italic">{tr("elenco internacional.", "international roster.")}</em>
             </h1>
           </div>
           <PostulateStrip />
-          <p className="mx-auto mt-5 max-w-xl px-5 text-center text-base leading-relaxed text-muted-foreground lg:px-10">
-            {tr(
-              "Crea tu cuenta y completa tu ficha de artista: datos, experiencia, fotos y videos. Nuestro equipo la revisa para contratos en cruceros, teatros, hoteles, festivales y parques temáticos.",
-              "Create your account and complete your artist profile: details, experience, photos and videos. Our team reviews it for contracts on cruise lines, theatres, hotels, festivals and theme parks.",
-            )}
-          </p>
+          <div className="mx-auto mt-5 flex max-w-7xl flex-col gap-5 px-5 lg:flex-row lg:items-center lg:gap-10 lg:px-10">
+            <p className="text-left text-base leading-relaxed text-muted-foreground lg:w-[65%]">
+              {tr(
+                "Crea tu cuenta y completa tu ficha de artista: datos, experiencia, fotos y videos. Nuestro equipo la revisa para contratos en cruceros, teatros, hoteles, festivales y parques temáticos.",
+                "Create your account and complete your artist profile: details, experience, photos and videos. Our team reviews it for contracts on cruise lines, theatres, hotels, festivals and theme parks.",
+              )}
+            </p>
+            <div className="lg:flex lg:w-[35%] lg:justify-end">
+              <Button asChild variant="brand" size="xl" className="w-full lg:w-auto">
+                <Link href="/register">{tr("Crear perfil artístico", "Create artist profile")}</Link>
+              </Button>
+            </div>
+          </div>
         </section>
 
         <section className="bg-stage px-5 py-20 lg:px-10 lg:py-28" aria-labelledby="guia">
