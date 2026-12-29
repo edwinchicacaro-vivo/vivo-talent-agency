@@ -9,7 +9,7 @@ import { useLang } from "@/i18n/lang";
 import { checkIsAdmin } from "@/lib/auth";
 import { currentContract } from "@/lib/contracts";
 import { DEMO_ARTIST_SESSION, DEMO_CONTRACTS, DEMO_DOCUMENTS, DEMO_INTERESTS, DEMO_OFFERS, isDemoMode } from "@/lib/demo";
-import { fileLabel, normalizeProfile, profilePayload } from "@/lib/artist-ficha";
+import { displayDateToIso, fileLabel, isoToDisplayDate, normalizeProfile, profilePayload } from "@/lib/artist-ficha";
 import { removeStoredFile, signedFileUrl, signedFileUrls, uploadWithProgress } from "@/lib/storage";
 import { OfferDetails } from "@/components/offers/OfferDetails";
 import { AttachmentDrop, AttachmentRow, ChipGroup, ColorField, Section, SelectField, TagField, TextField } from "@/components/artist/FichaFields";
@@ -549,10 +549,9 @@ function PerfilContent() {
                 <TextField label={tr("Nacionalidad", "Nationality")} value={profile.nationality || ""} onChange={(value) => updateField("nationality", value)} className={fieldClass} />
                 <TextField
                   label={tr("Fecha de nacimiento", "Date of birth")}
-                  value={profile.birth_date?.slice(0, 10) || ""}
-                  onChange={(value) => updateField("birth_date", value)}
+                  value={isoToDisplayDate(profile.birth_date)}
+                  onChange={(value) => updateField("birth_date", displayDateToIso(value))}
                   className={fieldClass}
-                  type="date"
                   hint={tr("dd/mm/aaaa", "dd/mm/yyyy")}
                 />
                 <SelectField
@@ -610,10 +609,9 @@ function PerfilContent() {
                 />
                 <TextField
                   label={tr("Fecha de disponibilidad", "Available from")}
-                  value={profile.availability_date?.slice(0, 10) || ""}
-                  onChange={(value) => updateField("availability_date", value)}
+                  value={isoToDisplayDate(profile.availability_date)}
+                  onChange={(value) => updateField("availability_date", displayDateToIso(value))}
                   className={fieldClass}
-                  type="date"
                   hint={tr("dd/mm/aaaa", "dd/mm/yyyy")}
                 />
                 <p className="text-sm text-muted-foreground">

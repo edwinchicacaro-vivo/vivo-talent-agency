@@ -18,7 +18,6 @@ import { supabase } from "@/lib/supabase/client";
 import {
   ARTIST_STATUSES,
   ARTIST_STATUS_LABELS,
-  artistDisplayName,
   categoryLabel,
   type AdminNote,
   type ArtistDocument,
@@ -207,7 +206,6 @@ export function ArtistDetail() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">{categoryLabel(artist.main_category)}</p>
-          <h2 className="mt-2 font-display text-4xl">{artistDisplayName(artist)}</h2>
           <p className="mt-2 text-sm text-muted-foreground">{artist.email}</p>
         </div>
         {canEdit ? (
@@ -257,7 +255,7 @@ export function ArtistDetail() {
           ) : null}
           {documents.map((doc) => (
             <li key={doc.id}>
-              {doc.document_type} — {doc.file_name || "archivo"}
+              {documentLabel(doc.document_type)} — {doc.file_name || "archivo"}
               {doc.file_size ? ` · ${formatFileSize(doc.file_size)}` : ""}{" "}
               {docLinks[doc.id] ? (
                 <a href={docLinks[doc.id]} target="_blank" rel="noopener noreferrer" className="underline decoration-primary underline-offset-4">
@@ -344,5 +342,11 @@ export function ArtistDetail() {
       </section>
     </div>
   );
+}
+
+function documentLabel(type: string) {
+  if (type === "cedula") return "Cédula";
+  if (type === "pasaporte") return "Pasaporte";
+  return type;
 }
 

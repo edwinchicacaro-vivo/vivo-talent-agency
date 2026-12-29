@@ -103,7 +103,7 @@ export function profilePayload(profile: ArtistProfile) {
     whatsapp,
     phone_whatsapp: whatsapp || phone,
     nationality: profile.nationality,
-    birth_date: profile.birth_date || null,
+    birth_date: isoDateOrNull(profile.birth_date),
     gender: profile.gender || null,
     document_type: profile.document_type || null,
     document_number: profile.document_number?.trim() || null,
@@ -111,7 +111,7 @@ export function profilePayload(profile: ArtistProfile) {
     years_experience: profile.years_experience,
     address_city: profile.address_city,
     address_country: profile.address_country,
-    availability_date: profile.availability_date || null,
+    availability_date: isoDateOrNull(profile.availability_date),
     hair_color: profile.hair_color?.trim() || null,
     eye_color: profile.eye_color?.trim() || null,
     bio: profile.bio?.trim() || null,
@@ -169,6 +169,28 @@ export function fileLabel(path: string | null | undefined) {
   const clean = path.split("?")[0] ?? path;
   const parts = clean.split("/");
   return parts[parts.length - 1] || clean;
+}
+
+function isoDateOrNull(value: string | null | undefined) {
+  if (!value) return null;
+  return /^\d{4}-\d{2}-\d{2}$/.test(value.slice(0, 10)) ? value.slice(0, 10) : null;
+}
+
+export function isoToDisplayDate(value: string | null | undefined) {
+  if (!value) return "";
+  const [year, month, day] = value.slice(0, 10).split("-");
+  if (!year || !month || !day) return value;
+  return `${day}/${month}/${year}`;
+}
+
+export function displayDateToIso(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  const match = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!match) return trimmed;
+  const day = match[1].padStart(2, "0");
+  const month = match[2].padStart(2, "0");
+  return `${match[3]}-${month}-${day}`;
 }
 
 export function optionLabel(

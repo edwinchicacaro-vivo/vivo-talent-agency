@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
 import { fileLabel, optionLabel, specialtyValues } from "@/lib/artist-ficha";
 import {
@@ -38,6 +38,15 @@ export function ProfileView({
 }) {
   const [tab, setTab] = useState<ViewTab>("detalles");
   const [lightbox, setLightbox] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setLightbox(null);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightbox]);
   const mainPhoto = photos[0] || null;
   const gallery = photos.slice(1);
   const specialties = specialtyValues(profile);
@@ -215,15 +224,18 @@ export function ProfileView({
       </div>
 
       {lightbox ? (
-        <button
-          type="button"
-          className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-6"
-          onClick={() => setLightbox(null)}
-          aria-label={tr("Cerrar foto", "Close photo")}
-        >
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-6" role="dialog" aria-modal="true">
+          <button
+            type="button"
+            className="absolute right-5 top-5 border border-white/40 px-3 py-1 text-xs uppercase tracking-[0.16em] text-white"
+            onClick={() => setLightbox(null)}
+          >
+            {tr("Cerrar", "Close")}
+          </button>
+          <button type="button" className="absolute inset-0" aria-label={tr("Cerrar foto", "Close photo")} onClick={() => setLightbox(null)} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={lightbox} alt="" className="max-h-[90vh] max-w-full object-contain" />
-        </button>
+          <img src={lightbox} alt="" className="relative z-10 max-h-[90vh] max-w-full object-contain" />
+        </div>
       ) : null}
     </div>
   );
@@ -290,6 +302,9 @@ function VideoCard({ url }: { url: string }) {
     return (
       <div className="border border-border">
         <iframe title={url} src={embed} className="aspect-video w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+        <a href={url} target="_blank" rel="noopener noreferrer" className="block truncate px-3 py-2 text-xs underline decoration-primary underline-offset-4">
+          {url}
+        </a>
       </div>
     );
   }
