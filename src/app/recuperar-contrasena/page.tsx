@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { Button } from "@/components/ui/button";
@@ -14,14 +14,20 @@ export default function RecoverPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const teamRecovery = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).get("next") === "/equipo",
+    () => false,
+  );
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setLoading(true);
     setMessage("");
     setError("");
+    const next = new URLSearchParams(window.location.search).get("next");
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: recoveryRedirectUrl(),
+      redirectTo: recoveryRedirectUrl(next),
     });
     if (resetError) {
       setError(
@@ -68,7 +74,7 @@ export default function RecoverPasswordPage() {
           {message ? <p className="mt-4 text-center text-sm text-success">{message}</p> : null}
           {error ? <p className="mt-4 text-center text-sm text-destructive">{error}</p> : null}
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            <Link href="/login" className="text-gold hover:underline">
+            <Link href={teamRecovery ? "/equipo" : "/login"} className="text-gold hover:underline">
               {tr("Volver a iniciar sesión", "Back to sign in")}
             </Link>
           </p>

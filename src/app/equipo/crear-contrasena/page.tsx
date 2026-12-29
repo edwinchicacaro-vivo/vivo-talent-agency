@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useLang } from "@/i18n/lang";
 import { checkIsAdmin } from "@/lib/auth";
 import { isDemoMode } from "@/lib/demo";
-import { establishRecoverySession } from "@/lib/recovery";
+import { establishInviteSession } from "@/lib/recovery";
 import { supabase } from "@/lib/supabase/client";
 
 export default function TeamSetPasswordPage() {
@@ -31,7 +31,7 @@ export default function TeamSetPasswordPage() {
         }
         return;
       }
-      const result = await establishRecoverySession();
+      const result = await establishInviteSession();
       if (cancelled) return;
       if (!result.ok) {
         setError(

@@ -66,6 +66,11 @@ export default function ResetPasswordPage() {
       setLoading(false);
       return;
     }
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next === "/equipo") {
+      router.replace("/equipo");
+      return;
+    }
     const admin = await checkIsAdmin();
     router.replace(admin ? "/admin" : "/perfil");
   }

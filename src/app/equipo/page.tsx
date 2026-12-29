@@ -62,7 +62,7 @@ export default function TeamLoginPage() {
             </Button>
           </form>
           <p className="mt-4 text-center text-sm">
-            <Link href="/recuperar-contrasena" className="text-gold hover:underline">
+            <Link href="/recuperar-contrasena?next=/equipo" className="text-gold hover:underline">
               {tr("¿Olvidaste tu contraseña?", "Forgot your password?")}
             </Link>
           </p>
