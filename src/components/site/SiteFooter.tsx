@@ -27,11 +27,11 @@ export function SiteFooter() {
             )}
           </p>
           <div className="mt-8 flex flex-wrap gap-x-7 gap-y-2 text-[0.68rem] uppercase tracking-[0.24em]">
-            <Link href="/postulate" className="text-foreground underline decoration-primary decoration-2 underline-offset-8">
-              {tr("Postúlate como artista", "Join the roster")}
-            </Link>
             <Link href="/equipo" className={`text-muted-foreground ${link}`}>
               {tr("Acceso equipo", "Team login")}
+            </Link>
+            <Link href="/postulate" className="text-foreground underline decoration-primary decoration-2 underline-offset-8">
+              {tr("Postúlate como artista", "Join the roster")}
             </Link>
           </div>
         </div>
