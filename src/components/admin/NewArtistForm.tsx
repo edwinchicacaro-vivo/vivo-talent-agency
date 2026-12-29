@@ -33,6 +33,9 @@ const empty = {
   shirt_size: "",
   pants_size: "",
   shoe_size: "",
+  hair_color: "",
+  eye_color: "",
+  availability_date: "",
   main_category: "",
   years_experience: "",
   bio: "",
@@ -93,6 +96,9 @@ export function NewArtistForm() {
         shirt_size: form.shirt_size || null,
         pants_size: form.pants_size || null,
         shoe_size: form.shoe_size || null,
+        hair_color: form.hair_color || null,
+        eye_color: form.eye_color || null,
+        availability_date: form.availability_date || null,
         main_category: form.main_category || null,
         years_experience: form.years_experience ? Number(form.years_experience) : null,
         bio: form.bio || null,
@@ -189,6 +195,9 @@ export function NewArtistForm() {
         </label>
         <Field label="Talla de pantalón" value={form.pants_size} onChange={(value) => set("pants_size", value)} className={fieldClass} />
         <Field label="Talla de calzado (EU/US)" value={form.shoe_size} onChange={(value) => set("shoe_size", value)} className={fieldClass} />
+        <Field label="Color de cabello" value={form.hair_color} onChange={(value) => set("hair_color", value)} className={fieldClass} />
+        <Field label="Color de ojos" value={form.eye_color} onChange={(value) => set("eye_color", value)} className={fieldClass} />
+        <Field label="Fecha de disponibilidad" value={form.availability_date} onChange={(value) => set("availability_date", value)} className={fieldClass} type="date" />
         <Field label="Años de experiencia" value={form.years_experience} onChange={(value) => set("years_experience", value)} className={fieldClass} type="number" />
         <label className="text-sm">
           Categoría

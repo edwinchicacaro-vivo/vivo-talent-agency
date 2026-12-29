@@ -66,6 +66,53 @@ export function SelectField({
   );
 }
 
+export function ColorField({
+  label,
+  value,
+  options,
+  otherLabel,
+  onChange,
+  className,
+}: {
+  label: string;
+  value: string;
+  options: readonly string[];
+  otherLabel: string;
+  onChange: (value: string) => void;
+  className: string;
+}) {
+  const known = options.filter((item) => item !== "Otro");
+  const isOther = value !== "" && !known.includes(value);
+  const selected = isOther ? "Otro" : value;
+  return (
+    <div className="space-y-2">
+      <label className="block text-sm text-foreground/80">
+        {label}
+        <select
+          value={selected}
+          onChange={(event) => onChange(event.target.value === "Otro" ? otherLabel : event.target.value)}
+          className={`${className} mt-1`}
+        >
+          <option value="">Selecciona...</option>
+          {options.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
+      </label>
+      {selected === "Otro" ? (
+        <input
+          value={value === otherLabel ? "" : value}
+          onChange={(event) => onChange(event.target.value || otherLabel)}
+          placeholder={otherLabel}
+          className={className}
+        />
+      ) : null}
+    </div>
+  );
+}
+
 export function ChipGroup({
   label,
   options,

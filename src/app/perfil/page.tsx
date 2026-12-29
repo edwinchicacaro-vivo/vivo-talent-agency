@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/i18n/lang";
@@ -12,11 +12,14 @@ import { DEMO_ARTIST_SESSION, DEMO_CONTRACTS, DEMO_DOCUMENTS, DEMO_INTERESTS, DE
 import { fileLabel, normalizeProfile, profilePayload } from "@/lib/artist-ficha";
 import { removeStoredFile, signedFileUrl, signedFileUrls, uploadWithProgress } from "@/lib/storage";
 import { OfferDetails } from "@/components/offers/OfferDetails";
-import { AttachmentDrop, AttachmentRow, ChipGroup, Section, SelectField, TagField, TextField } from "@/components/artist/FichaFields";
+import { AttachmentDrop, AttachmentRow, ChipGroup, ColorField, Section, SelectField, TagField, TextField } from "@/components/artist/FichaFields";
+import { ProfileView } from "@/components/artist/ProfileView";
 import {
   ARTIST_CATEGORIES,
   CIRCUS_SKILLS,
   DANCE_STYLES,
+  EYE_COLORS,
+  HAIR_COLORS,
   DOCUMENT_TYPE_OPTIONS,
   GENDER_OPTIONS,
   LANGUAGE_LEVELS,
@@ -35,7 +38,7 @@ import {
 } from "@/lib/types";
 
 const TABS = [
-  { id: "perfil", es: "Mi perfil", en: "My profile" },
+  { id: "perfil", es: "Detalles", en: "Details" },
   { id: "ofertas", es: "Ofertas y comunicados", en: "Offers" },
   { id: "estado", es: "Mi estado", en: "My status" },
 ] as const;
@@ -51,6 +54,17 @@ type PhotoItem = {
 type TabId = (typeof TABS)[number]["id"];
 
 export default function PerfilPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <PerfilContent />
+    </Suspense>
+  );
+}
+
+function PerfilContent() {
+  const searchParams = useSearchParams();
+  const editing = searchParams.get("editar") === "1";
+  const [savedProfile, setSavedProfile] = useState<ArtistProfile | null>(null);
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
   const [profile, setProfile] = useState<ArtistProfile | null>(null);
   const [documents, setDocuments] = useState<ArtistDocument[]>([]);
@@ -118,6 +132,7 @@ export default function PerfilPage() {
         setUser({ id: "demo-user-1", email: DEMO_ARTIST_SESSION.email ?? undefined });
         const demoProfile = normalizeProfile(DEMO_ARTIST_SESSION);
         setProfile(demoProfile);
+        setSavedProfile(demoProfile);
         setDocuments(DEMO_DOCUMENTS.filter((item) => item.artist_id === DEMO_ARTIST_SESSION.id));
         await refreshMedia(demoProfile, DEMO_DOCUMENTS);
         setOffers(DEMO_OFFERS.filter((offer) => !offer.category_filter || offer.category_filter === DEMO_ARTIST_SESSION.main_category));
@@ -153,6 +168,7 @@ export default function PerfilPage() {
       }
 
       setProfile(nextProfile);
+      setSavedProfile(nextProfile);
       const docs = await loadDocuments(nextProfile.id);
       await refreshMedia(nextProfile, docs);
 
@@ -222,12 +238,18 @@ export default function PerfilPage() {
     setMessage("");
     setError("");
     if (isDemoMode()) {
+      setSavedProfile(profile);
       setMessage("Perfil guardado correctamente");
       setSaving(false);
+      router.push("/perfil");
       return;
     }
     const ok = await persistProfile(profile);
-    if (ok) setMessage("Perfil guardado correctamente");
+    if (ok) {
+      setSavedProfile(profile);
+      setMessage("Perfil guardado correctamente");
+      router.push("/perfil");
+    }
     setSaving(false);
   }
 
@@ -475,43 +497,50 @@ export default function PerfilPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader page="artists" />
-      <div className="mx-auto max-w-4xl px-5 pb-16 pt-32 lg:px-10">
-        <div className="mb-8 flex items-center justify-between gap-4">
-          <div>
+      <div className={`mx-auto px-5 pb-16 pt-32 lg:px-10 ${editing ? "max-w-4xl" : "max-w-6xl"}`}>
+        {editing ? (
+          <div className="mb-8">
             <p className="eyebrow">{tr("Portal de artistas", "Artist portal")}</p>
-            <h1 className="mt-3 font-display text-4xl">{tr("Mi perfil de artista", "My artist profile")}</h1>
+            <h1 className="mt-3 font-display text-4xl">{tr("Editar perfil", "Edit profile")}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{user?.email}</p>
           </div>
-          <Button
-            variant="luxOutline"
-            onClick={() => {
-              if (isDemoMode()) {
-                router.push("/");
-                return;
-              }
-              void supabase.auth.signOut().then(() => router.push("/"));
-            }}
-          >
-            {tr("Cerrar sesión", "Sign out")}
-          </Button>
-        </div>
+        ) : null}
 
-        <div className="mb-8 flex flex-wrap gap-2">
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`border px-4 py-2 text-[0.68rem] uppercase tracking-[0.16em] ${
-                tab === item.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"
-              }`}
-            >
-              {tr(item.es, item.en)}
-            </button>
-          ))}
-        </div>
+        {!editing ? (
+          <div className="mb-8 flex flex-wrap gap-2">
+            {TABS.filter((item) => item.id !== "perfil").map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`border px-4 py-2 text-[0.68rem] uppercase tracking-[0.16em] ${
+                  tab === item.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"
+                }`}
+              >
+                {tr(item.es, item.en)}
+              </button>
+            ))}
+            {tab !== "perfil" ? (
+              <button type="button" onClick={() => setTab("perfil")} className="border border-border px-4 py-2 text-[0.68rem] uppercase tracking-[0.16em] text-muted-foreground">
+                {tr("Volver al perfil", "Back to profile")}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
 
-        {tab === "perfil" ? (
+        {tab === "perfil" && !editing ? (
+          <ProfileView
+            profile={profile}
+            photos={photoItems.map((item) => item.preview)}
+            documents={documents}
+            onOpenCv={() => void openDocument(profile.cv_url)}
+            onEdit={() => router.push("/perfil?editar=1")}
+            editLabel={tr("Editar perfil", "Edit profile")}
+            tr={tr}
+          />
+        ) : null}
+
+        {tab === "perfil" && editing ? (
           <div className="space-y-8">
             <Section title={tr("Datos personales", "Personal details")}>
               <div className="grid gap-4 md:grid-cols-2">
@@ -564,6 +593,8 @@ export default function PerfilPage() {
                 />
                 <TextField label={tr("Talla de pantalón", "Pants size")} value={profile.pants_size || ""} onChange={(value) => updateField("pants_size", value)} className={fieldClass} />
                 <TextField label={tr("Talla de calzado (EU/US)", "Shoe size (EU/US)")} value={profile.shoe_size || ""} onChange={(value) => updateField("shoe_size", value)} className={fieldClass} />
+                <ColorField label={tr("Color de cabello", "Hair color")} value={profile.hair_color || ""} options={HAIR_COLORS} otherLabel={tr("Otro", "Other")} onChange={(value) => updateField("hair_color", value)} className={fieldClass} />
+                <ColorField label={tr("Color de ojos", "Eye color")} value={profile.eye_color || ""} options={EYE_COLORS} otherLabel={tr("Otro", "Other")} onChange={(value) => updateField("eye_color", value)} className={fieldClass} />
               </div>
             </Section>
 
@@ -577,12 +608,32 @@ export default function PerfilPage() {
                   placeholder={tr("Selecciona...", "Select...")}
                   options={ARTIST_CATEGORIES.map((item) => ({ value: item.value, label: item.label }))}
                 />
+                <TextField
+                  label={tr("Fecha de disponibilidad", "Available from")}
+                  value={profile.availability_date?.slice(0, 10) || ""}
+                  onChange={(value) => updateField("availability_date", value)}
+                  className={fieldClass}
+                  type="date"
+                  hint={tr("dd/mm/aaaa", "dd/mm/yyyy")}
+                />
+                <p className="text-sm text-muted-foreground">
+                  {tr("Estado", "Status")}: {statusLabel(profile.status)}
+                </p>
                 <ChipGroup label={tr("Estilos de baile", "Dance styles")} options={DANCE_STYLES} value={profile.dance_styles ?? []} onChange={(value) => updateField("dance_styles", value)} />
                 <ChipGroup label={tr("Canto: tipo de voz y géneros", "Singing: voice type and genres")} options={SINGING_STYLES} value={profile.singing_styles ?? []} onChange={(value) => updateField("singing_styles", value)} />
                 <TagField label={tr("Instrumentos", "Instruments")} value={profile.instruments ?? []} onChange={(value) => updateField("instruments", value)} placeholder={tr("Ej. guitarra", "E.g. guitar")} addLabel={tr("Agregar", "Add")} className={fieldClass} />
                 <ChipGroup label={tr("Acrobacia / circo", "Acrobatics / circus")} options={CIRCUS_SKILLS} value={profile.circus_skills ?? []} onChange={(value) => updateField("circus_skills", value)} />
                 <TagField label={tr("Otras habilidades", "Other skills")} value={profile.other_skills ?? []} onChange={(value) => updateField("other_skills", value)} placeholder={tr("Ej. actuación", "E.g. acting")} addLabel={tr("Agregar", "Add")} className={fieldClass} />
               </div>
+            </Section>
+
+            <Section title={tr("Sobre mí", "About me")}>
+              <textarea
+                value={profile.bio || ""}
+                onChange={(event) => updateField("bio", event.target.value)}
+                rows={5}
+                className={fieldClass}
+              />
             </Section>
 
             <Section title={tr("Idiomas", "Languages")}>
@@ -780,9 +831,22 @@ export default function PerfilPage() {
               </div>
             </Section>
 
-            <Button onClick={() => void handleSave()} disabled={saving || uploading} variant="lux" size="xl">
-              {saving ? tr("Guardando...", "Saving...") : tr("Guardar perfil", "Save profile")}
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              <Button onClick={() => void handleSave()} disabled={saving || uploading} variant="lux" size="xl">
+                {saving ? tr("Guardando...", "Saving...") : tr("Guardar", "Save")}
+              </Button>
+              <Button
+                type="button"
+                variant="luxOutline"
+                size="xl"
+                onClick={() => {
+                  if (savedProfile) setProfile(savedProfile);
+                  router.push("/perfil");
+                }}
+              >
+                {tr("Cancelar", "Cancel")}
+              </Button>
+            </div>
           </div>
         ) : null}
 

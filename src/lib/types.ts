@@ -43,6 +43,10 @@ export const DOCUMENT_TYPE_OPTIONS = [
 
 export const SHIRT_SIZES = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 
+export const HAIR_COLORS = ["Negro", "Castaño", "Rubio", "Pelirrojo", "Gris", "Blanco", "Otro"] as const;
+
+export const EYE_COLORS = ["Café", "Negro", "Azul", "Verde", "Miel", "Gris", "Otro"] as const;
+
 export const DANCE_STYLES = [
   "Salsa",
   "Tango",
@@ -134,6 +138,9 @@ export type ArtistProfile = {
   years_experience: number | null;
   address_city: string | null;
   address_country: string | null;
+  availability_date?: string | null;
+  hair_color?: string | null;
+  eye_color?: string | null;
   height_cm?: number | null;
   weight_kg?: number | string | null;
   shirt_size?: string | null;

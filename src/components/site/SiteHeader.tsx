@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,8 +15,8 @@ import {
 import { LanguageSwitch } from "@/components/site/LanguageSwitch";
 import { VivoLogo } from "@/components/site/VivoLogo";
 import { useLang } from "@/i18n/lang";
-import { getTeamProfile, type TeamProfile } from "@/lib/auth";
-import { isDemoMode } from "@/lib/demo";
+import { checkIsAdmin, getTeamProfile, type TeamProfile } from "@/lib/auth";
+import { DEMO_ARTIST_SESSION, isDemoMode } from "@/lib/demo";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
@@ -27,10 +27,15 @@ function teamRoleLabel(role: TeamProfile["role"]) {
   return "Solo lectura";
 }
 
-function avatarLetter(profile: TeamProfile) {
-  const source = profile.name?.trim() || profile.email;
+function avatarLetter(name: string | null | undefined, email?: string | null) {
+  const source = name?.trim() || email || "?";
   return source.charAt(0).toUpperCase();
 }
+
+type ArtistAccount = {
+  name: string;
+  email: string | null;
+};
 
 /** Brand lockup: the Vivo script mark with the agency name set as its tag. */
 export function Wordmark({ className, tone = "brand" }: { className?: string; tone?: "brand" | "header" }) {
@@ -61,9 +66,11 @@ const NAV = [
 export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists"; coverIndex?: number }) {
   const { tr, l } = useLang();
   const router = useRouter();
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [team, setTeam] = useState<TeamProfile | null>(null);
+  const [artist, setArtist] = useState<ArtistAccount | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -75,8 +82,44 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
   useEffect(() => {
     let cancelled = false;
     async function loadTeam() {
+      if (isDemoMode() && pathname.startsWith("/perfil")) {
+        if (!cancelled) {
+          setTeam(null);
+          setArtist({
+            name: DEMO_ARTIST_SESSION.artistic_name || DEMO_ARTIST_SESSION.full_name || "Artista",
+            email: DEMO_ARTIST_SESSION.email ?? null,
+          });
+        }
+        return;
+      }
       const profile = await getTeamProfile();
-      if (!cancelled) setTeam(profile);
+      if (cancelled) return;
+      setTeam(profile);
+      if (profile) {
+        setArtist(null);
+        return;
+      }
+      if (isDemoMode()) {
+        setArtist(null);
+        return;
+      }
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user || (await checkIsAdmin())) {
+        if (!cancelled) setArtist(null);
+        return;
+      }
+      const { data } = await supabase
+        .from("artist_profiles")
+        .select("artistic_name, full_name, email")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      setArtist({
+        name: data?.artistic_name || data?.full_name || user.email || "Artista",
+        email: data?.email || user.email || null,
+      });
     }
     void loadTeam();
     if (isDemoMode()) {
@@ -91,12 +134,20 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
       cancelled = true;
       data.subscription.unsubscribe();
     };
-  }, []);
+  }, [pathname]);
 
   async function signOutTeam() {
     setOpen(false);
     if (!isDemoMode()) await supabase.auth.signOut();
     setTeam(null);
+    setArtist(null);
+    router.push("/");
+  }
+
+  async function signOutArtist() {
+    setOpen(false);
+    if (!isDemoMode()) await supabase.auth.signOut();
+    setArtist(null);
     router.push("/");
   }
 
@@ -150,7 +201,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
                   className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground"
                   aria-label={tr("Cuenta del equipo", "Team account")}
                 >
-                  {avatarLetter(team)}
+                  {avatarLetter(team.name, team.email)}
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64 rounded-none border-border bg-stage p-3 text-foreground">
@@ -163,6 +214,32 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
                   <Link href="/admin">{tr("Ir al panel", "Go to the panel")}</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem className="cursor-pointer rounded-none px-2 py-2 text-sm" onSelect={() => void signOutTeam()}>
+                  {tr("Cerrar sesión", "Sign out")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : artist ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground"
+                  aria-label={tr("Cuenta del artista", "Artist account")}
+                >
+                  {avatarLetter(artist.name, artist.email)}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64 rounded-none border-border bg-stage p-3 text-foreground">
+                <div className="px-2 pb-3">
+                  <p className="text-sm text-foreground">{artist.name}</p>
+                </div>
+                <DropdownMenuItem asChild className="cursor-pointer rounded-none px-2 py-2 text-sm">
+                  <Link href="/perfil">{tr("Ver perfil", "View profile")}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className="cursor-pointer rounded-none px-2 py-2 text-sm">
+                  <Link href="/perfil?editar=1">{tr("Editar perfil", "Edit profile")}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer rounded-none px-2 py-2 text-sm" onSelect={() => void signOutArtist()}>
                   {tr("Cerrar sesión", "Sign out")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -204,6 +281,19 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
                 {tr("Ir al panel", "Go to the panel")}
               </Link>
               <button type="button" onClick={() => void signOutTeam()} className="mt-4 block text-sm uppercase tracking-[0.16em] text-foreground">
+                {tr("Cerrar sesión", "Sign out")}
+              </button>
+            </div>
+          ) : artist ? (
+            <div className="mt-8 border-t border-border pt-6">
+              <p className="text-base text-foreground">{artist.name}</p>
+              <Link href="/perfil" onClick={() => setOpen(false)} className="mt-5 block text-sm uppercase tracking-[0.16em] text-foreground">
+                {tr("Ver perfil", "View profile")}
+              </Link>
+              <Link href="/perfil?editar=1" onClick={() => setOpen(false)} className="mt-4 block text-sm uppercase tracking-[0.16em] text-foreground">
+                {tr("Editar perfil", "Edit profile")}
+              </Link>
+              <button type="button" onClick={() => void signOutArtist()} className="mt-4 block text-sm uppercase tracking-[0.16em] text-foreground">
                 {tr("Cerrar sesión", "Sign out")}
               </button>
             </div>
