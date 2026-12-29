@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
-import { fileLabel, optionLabel, specialtyLabels } from "@/lib/artist-ficha";
+import { fileLabel, formatPhone, optionLabel, specialtyLabels } from "@/lib/artist-ficha";
 import {
   DOCUMENT_TYPE_OPTIONS,
   GENDER_OPTIONS,
@@ -130,8 +130,8 @@ export function ProfileView({
                 <Row label={tr("Género", "Gender")} value={optionLabel(GENDER_OPTIONS, profile.gender)} />
                 <Row label={tr("Tipo de documento", "Document type")} value={optionLabel(DOCUMENT_TYPE_OPTIONS, profile.document_type)} />
                 <Row label={tr("Número de documento", "Document number")} value={profile.document_number} />
-                <Row label={tr("Teléfono", "Phone")} value={profile.phone || profile.phone_whatsapp} />
-                <Row label="WhatsApp" value={profile.whatsapp || profile.phone_whatsapp} />
+                <Row label={tr("Teléfono", "Phone")} value={formatPhone(profile.phone || profile.phone_whatsapp)} />
+                <Row label="WhatsApp" value={formatPhone(profile.whatsapp || profile.phone_whatsapp)} />
               </Block>
               <Block title={tr("Residencia", "Residence")}>
                 <Row label={tr("Ciudad de residencia", "City of residence")} value={profile.address_city} />

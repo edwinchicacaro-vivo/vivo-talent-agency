@@ -1,3 +1,4 @@
+import { findCountryByDial } from "@/lib/countries";
 import type {
   ArtistProfile,
   AwardItem,
@@ -248,6 +249,14 @@ export function displayDateToIso(value: string) {
   const day = match[1].padStart(2, "0");
   const month = match[2].padStart(2, "0");
   return `${match[3]}-${month}-${day}`;
+}
+
+export function formatPhone(value: string | null | undefined) {
+  if (!value) return "";
+  const country = findCountryByDial(value);
+  if (!country) return value;
+  const national = value.slice(country.dial.length + 1);
+  return national ? `+${country.dial} ${national}` : value;
 }
 
 export function optionLabel(
