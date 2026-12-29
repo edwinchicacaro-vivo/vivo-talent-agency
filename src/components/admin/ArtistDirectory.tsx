@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAdminAccess } from "@/lib/admin-access";
 import { DEMO_ARTISTS, DEMO_CONTRACTS, isDemoMode } from "@/lib/demo";
 import { isActive } from "@/lib/contracts";
-import { languageValues, specialtyLabels } from "@/lib/artist-ficha";
+import { artistSearchText, foldSearch, languageValues, specialtyLabels } from "@/lib/artist-ficha";
 import { signedFileUrl } from "@/lib/storage";
 import { supabase } from "@/lib/supabase/client";
 import {
@@ -99,10 +99,9 @@ export function ArtistDirectory() {
   }, [artists]);
 
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
+    const needle = foldSearch(query.trim());
     return artists.filter((artist) => {
-      const haystack = `${legalName(artist)} ${artist.artistic_name ?? ""} ${artist.email ?? ""}`.toLowerCase();
-      if (needle && !haystack.includes(needle)) return false;
+      if (needle && !artistSearchText(artist).includes(needle)) return false;
       if (category && artist.main_category !== category) return false;
       if (status && artist.status !== status) return false;
       if (specialFilter === "revision" && artist.status !== "nuevo" && artist.status !== "en_revision") return false;
@@ -213,18 +212,21 @@ export function ArtistDirectory() {
             {filtered.map((artist) => (
               <tr key={artist.id} className="border-t border-border">
                 <td className="px-4 py-3">
-                  {thumbs[artist.id] ? (
-                    // Signed or demo URLs; keep a plain img for remote storage hosts.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={thumbs[artist.id]} alt="" className="h-14 w-14 object-cover" />
-                  ) : (
-                    <div className="h-14 w-14 bg-muted" />
-                  )}
+                  <Link href={`/admin/artistas/${artist.id}`} aria-label={legalName(artist) || artistDisplayName(artist)}>
+                    {thumbs[artist.id] ? (
+                      // Signed or demo URLs; keep a plain img for remote storage hosts.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={thumbs[artist.id]} alt="" className="h-14 w-14 object-cover" />
+                    ) : (
+                      <div className="h-14 w-14 bg-muted" />
+                    )}
+                  </Link>
                 </td>
                 <td className="px-4 py-3">
                   <Link href={`/admin/artistas/${artist.id}`} className="hover:text-primary">
-                    {artistDisplayName(artist)}
+                    {legalName(artist) || artistDisplayName(artist)}
                   </Link>
+                  {artist.artistic_name ? <p className="text-xs text-muted-foreground">{artist.artistic_name}</p> : null}
                   <p className="text-xs text-muted-foreground">{artist.email}</p>
                 </td>
                 <td className="px-4 py-3">{categoryLabel(artist.main_category)}</td>

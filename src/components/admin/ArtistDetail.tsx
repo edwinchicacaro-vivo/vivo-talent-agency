@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/artist/DatePicker";
 import { ProfileView } from "@/components/artist/ProfileView";
@@ -14,12 +14,13 @@ import {
   isDemoMode,
 } from "@/lib/demo";
 import { fileLabel, formatFileSize, normalizeProfile, orderedPhotos } from "@/lib/artist-ficha";
-import { signedFileUrl, signedFileUrls } from "@/lib/storage";
+import { removeStoredFile, signedFileUrl, signedFileUrls } from "@/lib/storage";
 import { supabase } from "@/lib/supabase/client";
 import {
   ARTIST_STATUSES,
   ARTIST_STATUS_LABELS,
   categoryLabel,
+  legalName,
   type AdminNote,
   type ArtistDocument,
   type ArtistProfile,
@@ -37,9 +38,10 @@ const emptyContract = {
 };
 
 export function ArtistDetail() {
-  const { canEdit } = useAdminAccess();
+  const { canEdit, isSuperadmin } = useAdminAccess();
   const params = useParams<{ id: string }>();
   const artistId = params.id;
+  const router = useRouter();
   const [artist, setArtist] = useState<ArtistProfile | null>(null);
   const [photos, setPhotos] = useState<string[]>([]);
   const [documents, setDocuments] = useState<ArtistDocument[]>([]);
@@ -50,6 +52,9 @@ export function ArtistDetail() {
   const [contractForm, setContractForm] = useState(emptyContract);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
 
   async function load() {
@@ -194,6 +199,29 @@ export function ArtistDetail() {
     const { error: updateError } = await supabase.from("contracts").update({ alert_days: alertDays }).eq("id", contract.id);
     if (updateError) setError(updateError.message);
     else setContracts(contracts.map((item) => (item.id === contract.id ? { ...item, alert_days: alertDays } : item)));
+  }
+
+  async function deleteArtist() {
+    if (!artist || !isSuperadmin) return;
+    setDeleting(true);
+    setError("");
+    if (isDemoMode()) {
+      router.push("/admin/artistas");
+      return;
+    }
+    const photoPaths = artist.photos ?? [];
+    const documentPaths = documents.map((doc) => doc.file_url).filter((value): value is string => Boolean(value));
+    try {
+      for (const path of photoPaths) await removeStoredFile("artist-photos", path);
+      if (artist.cv_url) await removeStoredFile("artist-documents", artist.cv_url);
+      for (const path of documentPaths) await removeStoredFile("artist-documents", path);
+      const { error: deleteError } = await supabase.rpc("delete_artist_permanently", { p_artist_id: artist.id });
+      if (deleteError) throw new Error(deleteError.message);
+      router.push("/admin/artistas");
+    } catch (deleteFailure) {
+      setError(deleteFailure instanceof Error ? deleteFailure.message : "No se pudo eliminar el artista.");
+      setDeleting(false);
+    }
   }
 
   const fieldClass = "w-full border border-input bg-background px-3 py-2 text-sm text-foreground";
@@ -346,6 +374,43 @@ export function ArtistDetail() {
           ))}
         </ul>
       </section>
+
+      {isSuperadmin ? (
+        <section className="border border-destructive/50 bg-stage p-6">
+          <h3 className="font-display text-2xl text-destructive">Eliminar artista definitivamente</h3>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Esta acción borra el perfil, las fotos, los documentos, las notas, los contratos y los intereses en ofertas. No se puede deshacer.
+          </p>
+          <Button className="mt-4" variant="luxOutline" onClick={() => setDeleteOpen(true)}>
+            Eliminar artista definitivamente
+          </Button>
+        </section>
+      ) : null}
+
+      {deleteOpen && artist ? (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
+          <div className="w-full max-w-lg border border-border bg-stage p-6">
+            <h3 className="font-display text-2xl">Confirmar eliminación</h3>
+            <p className="mt-3 text-sm leading-relaxed">
+              Se eliminarán el perfil, las fotos, los documentos, las notas, los contratos y los intereses en ofertas de {legalName(artist) || artist.artistic_name || "este artista"}. Esta acción no se puede deshacer.
+            </p>
+            <label className="mt-4 block text-sm">
+              Escribe el nombre del artista o ELIMINAR
+              <input className={`${fieldClass} mt-1`} value={deleteConfirm} onChange={(event) => setDeleteConfirm(event.target.value)} />
+            </label>
+            <div className="mt-5 flex gap-3">
+              <Button variant="luxOutline" onClick={() => { setDeleteOpen(false); setDeleteConfirm(""); }}>Cancelar</Button>
+              <Button
+                variant="lux"
+                disabled={deleting || (deleteConfirm.trim() !== "ELIMINAR" && deleteConfirm.trim() !== (legalName(artist) || ""))}
+                onClick={() => void deleteArtist()}
+              >
+                {deleting ? "Eliminando..." : "Eliminar definitivamente"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

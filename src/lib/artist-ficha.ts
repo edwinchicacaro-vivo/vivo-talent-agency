@@ -259,6 +259,27 @@ export function formatPhone(value: string | null | undefined) {
   return national ? `+${country.dial} ${national}` : value;
 }
 
+export function foldSearch(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+export function artistSearchText(profile: ArtistProfile) {
+  return foldSearch(
+    [
+      profile.first_name,
+      profile.last_name,
+      profile.full_name,
+      profile.artistic_name,
+      profile.email,
+      profile.phone,
+      profile.whatsapp,
+      profile.phone_whatsapp,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+}
+
 export function optionLabel(
   options: readonly { value: string; es: string; en: string }[],
   value: string | null | undefined,

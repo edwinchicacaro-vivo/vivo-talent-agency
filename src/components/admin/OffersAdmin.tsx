@@ -39,6 +39,7 @@ export function OffersAdmin() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
 
   async function load() {
     if (isDemoMode()) {
@@ -80,6 +81,7 @@ export function OffersAdmin() {
   }, []);
 
   function startEdit(offer: Offer) {
+    setFormOpen(true);
     setEditingId(offer.id);
     setForm({
       category_filter: offer.category_filter ?? "",
@@ -119,6 +121,7 @@ export function OffersAdmin() {
       setMessage(editingId ? "Convocatoria actualizada." : "Convocatoria creada.");
       setForm(emptyForm);
       setEditingId(null);
+      setFormOpen(false);
       setSaving(false);
       return;
     }
@@ -170,6 +173,7 @@ export function OffersAdmin() {
     }
     setForm(emptyForm);
     setEditingId(null);
+    setFormOpen(false);
     setImageFile(null);
     setSaving(false);
     await load();
@@ -199,7 +203,13 @@ export function OffersAdmin() {
         </p>
       ) : null}
 
-      {canEdit ? (
+      {canEdit && !formOpen ? (
+        <Button variant="lux" onClick={() => { setEditingId(null); setForm(emptyForm); setFormOpen(true); }}>
+          Nueva oferta o comunicado
+        </Button>
+      ) : null}
+
+      {canEdit && formOpen ? (
       <section className="border border-border bg-stage p-6">
         <h2 className="font-display text-3xl">{editingId ? "Editar convocatoria" : "Nueva oferta o comunicado"}</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -241,9 +251,7 @@ export function OffersAdmin() {
           <Button variant="lux" disabled={saving} onClick={() => void saveOffer(!editingId)}>
             {saving ? "Guardando..." : editingId ? "Guardar cambios" : "Publicar y enviar"}
           </Button>
-          {editingId ? (
-            <Button variant="luxOutline" onClick={() => { setEditingId(null); setForm(emptyForm); }}>Cancelar</Button>
-          ) : null}
+          <Button variant="luxOutline" onClick={() => { setEditingId(null); setForm(emptyForm); setFormOpen(false); }}>Cancelar</Button>
         </div>
         {message ? <p className="mt-3 text-sm text-success">{message}</p> : null}
         {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
