@@ -32,7 +32,7 @@ export function PhotoGallery({
   const current = photos[index] ?? photos[0];
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black/90 p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex flex-col bg-black p-4" role="dialog" aria-modal="true">
       <div className="flex items-center justify-between text-sm text-white">
         <span>{index + 1} / {photos.length}</span>
         <button type="button" className="border border-white/40 px-3 py-1 text-xs uppercase tracking-[0.16em]" onClick={onClose}>
