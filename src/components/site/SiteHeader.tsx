@@ -17,6 +17,7 @@ import { VivoLogo } from "@/components/site/VivoLogo";
 import { useLang } from "@/i18n/lang";
 import { checkIsAdmin, getTeamProfile, type TeamProfile } from "@/lib/auth";
 import { DEMO_ARTIST_SESSION, isDemoMode } from "@/lib/demo";
+import { ThemeMenuItem, ThemeToggle } from "@/lib/work-theme";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
@@ -193,6 +194,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
 
         <div className="flex min-w-0 items-center gap-1 sm:gap-3">
           <LanguageSwitch className="lg:min-h-8" />
+          {pathname.startsWith("/admin") || pathname.startsWith("/perfil") ? <ThemeToggle /> : null}
           {team ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -213,6 +215,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
                 <DropdownMenuItem asChild className="cursor-pointer rounded-none px-2 py-2 text-sm">
                   <Link href="/admin">{tr("Ir al panel", "Go to the panel")}</Link>
                 </DropdownMenuItem>
+                {pathname.startsWith("/admin") || pathname.startsWith("/perfil") ? <ThemeMenuItem /> : null}
                 <DropdownMenuItem className="cursor-pointer rounded-none px-2 py-2 text-sm" onSelect={() => void signOutTeam()}>
                   {tr("Cerrar sesión", "Sign out")}
                 </DropdownMenuItem>
@@ -239,6 +242,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
                 <DropdownMenuItem asChild className="cursor-pointer rounded-none px-2 py-2 text-sm">
                   <Link href="/perfil?editar=1">{tr("Editar perfil", "Edit profile")}</Link>
                 </DropdownMenuItem>
+                {pathname.startsWith("/admin") || pathname.startsWith("/perfil") ? <ThemeMenuItem /> : null}
                 <DropdownMenuItem className="cursor-pointer rounded-none px-2 py-2 text-sm" onSelect={() => void signOutArtist()}>
                   {tr("Cerrar sesión", "Sign out")}
                 </DropdownMenuItem>

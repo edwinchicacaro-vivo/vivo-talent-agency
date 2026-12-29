@@ -19,6 +19,7 @@ import { PhoneField } from "@/components/artist/PhoneField";
 import { SpecialtyFields } from "@/components/artist/SpecialtyFields";
 import { ProfileView } from "@/components/artist/ProfileView";
 import { ArtistTeam } from "@/components/artist/ArtistTeam";
+import { ThemeToggle, WorkThemeProvider } from "@/lib/work-theme";
 import {
   ARTIST_CATEGORIES,
   ETHNICITY_OPTIONS,
@@ -56,9 +57,11 @@ type TabId = (typeof TABS)[number]["id"];
 
 export default function PerfilPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background" />}>
-      <PerfilContent />
-    </Suspense>
+    <WorkThemeProvider>
+      <Suspense fallback={<div className="min-h-screen bg-background" />}>
+        <PerfilContent />
+      </Suspense>
+    </WorkThemeProvider>
   );
 }
 
@@ -511,15 +514,19 @@ function PerfilContent() {
       <SiteHeader page="artists" />
       <div className={`mx-auto px-5 pb-16 pt-32 lg:px-10 ${editing ? "max-w-4xl" : "max-w-6xl"}`}>
         {editing ? (
-          <div className="mb-8">
-            <p className="eyebrow">{tr("Portal de artistas", "Artist portal")}</p>
-            <h1 className="mt-3 font-display text-4xl">{tr("Editar perfil", "Edit profile")}</h1>
-            <p className="mt-2 text-sm text-muted-foreground">{user?.email}</p>
+          <div className="mb-8 flex items-start justify-between gap-4">
+            <div>
+              <p className="eyebrow">{tr("Portal de artistas", "Artist portal")}</p>
+              <h1 className="mt-3 font-display text-4xl">{tr("Editar perfil", "Edit profile")}</h1>
+              <p className="mt-2 text-sm text-muted-foreground">{user?.email}</p>
+            </div>
+            <ThemeToggle />
           </div>
         ) : null}
 
         {!editing ? (
-          <div className="mb-8 flex flex-wrap gap-2">
+          <div className="mb-8 flex flex-wrap items-center gap-2">
+            <ThemeToggle />
             {TABS.filter((item) => item.id !== "perfil").map((item) => (
               <button
                 key={item.id}
@@ -955,7 +962,7 @@ function PerfilContent() {
           if (savedProfile) setProfile(savedProfile);
         }} />
         {leaveOpen ? (
-          <div className="fixed inset-0 z-[60] grid place-items-center bg-black/70 p-4">
+          <div className="fixed inset-0 z-[60] grid place-items-center bg-foreground/40 p-4">
             <div className="w-full max-w-md border border-border bg-stage p-6">
               <p className="text-sm leading-relaxed">Tienes cambios sin guardar. ¿Seguro que quieres salir sin guardar?</p>
               <div className="mt-5 flex flex-wrap gap-3">

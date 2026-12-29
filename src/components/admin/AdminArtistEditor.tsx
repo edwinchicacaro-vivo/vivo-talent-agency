@@ -132,7 +132,7 @@ export function AdminArtistEditor() {
       </div>
       <UnsavedGuard dirty={dirty && !leaveOpen} onLeave={() => setProfile(saved)} />
       {leaveOpen ? (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-black/70 p-4">
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-foreground/40 p-4">
           <div className="w-full max-w-md border border-border bg-stage p-6">
             <p className="text-sm">Tienes cambios sin guardar. ¿Seguro que quieres salir sin guardar?</p>
             <div className="mt-5 flex gap-3">

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { AdminAccessProvider, type AdminRole } from "@/lib/admin-access";
 import { getAdminRole, getSessionUser } from "@/lib/auth";
 import { isDemoMode } from "@/lib/demo";
+import { ThemeToggle } from "@/lib/work-theme";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -77,6 +78,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 <h1 className="mt-3 font-display text-4xl sm:text-5xl">Administración</h1>
                 <p className="mt-2 text-sm text-muted-foreground">{email}</p>
               </div>
+              <div className="flex items-center gap-3">
+              <ThemeToggle />
               <Button
                 variant="luxOutline"
                 onClick={() => {
@@ -89,6 +92,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               >
                 Cerrar sesión
               </Button>
+              </div>
             </div>
             <nav className="mb-8 flex flex-wrap gap-2" aria-label="Secciones del panel">
               {NAV.filter((item) => !item.superadminOnly || role === "superadmin").map((item) => {

@@ -32,10 +32,10 @@ export function PhotoGallery({
   const current = photos[index] ?? photos[0];
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black p-4" role="dialog" aria-modal="true">
-      <div className="flex items-center justify-between text-sm text-white">
+    <div className="fixed inset-0 z-50 flex flex-col bg-background p-4 text-foreground" role="dialog" aria-modal="true">
+      <div className="flex items-center justify-between text-sm text-foreground">
         <span>{index + 1} / {photos.length}</span>
-        <button type="button" className="border border-white/40 px-3 py-1 text-xs uppercase tracking-[0.16em]" onClick={onClose}>
+        <button type="button" className="border border-border px-3 py-1 text-xs uppercase tracking-[0.16em]" onClick={onClose}>
           Cerrar
         </button>
       </div>
@@ -52,12 +52,12 @@ export function PhotoGallery({
           if (start - end > 40) go(1);
         }}
       >
-        <button type="button" className="absolute left-2 z-10 border border-white/40 px-3 py-2 text-white" onClick={() => go(-1)} aria-label="Anterior">
+        <button type="button" className="absolute left-2 z-10 border border-border bg-stage px-3 py-2 text-foreground" onClick={() => go(-1)} aria-label="Anterior">
           ‹
         </button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={current} alt="" className="max-h-full max-w-full object-contain" />
-        <button type="button" className="absolute right-2 z-10 border border-white/40 px-3 py-2 text-white" onClick={() => go(1)} aria-label="Siguiente">
+        <button type="button" className="absolute right-2 z-10 border border-border bg-stage px-3 py-2 text-foreground" onClick={() => go(1)} aria-label="Siguiente">
           ›
         </button>
       </div>

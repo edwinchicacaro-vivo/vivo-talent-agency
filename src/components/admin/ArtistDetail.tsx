@@ -388,7 +388,7 @@ export function ArtistDetail() {
       ) : null}
 
       {deleteOpen && artist ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/40 p-4">
           <div className="w-full max-w-lg border border-border bg-stage p-6">
             <h3 className="font-display text-2xl">Confirmar eliminación</h3>
             <p className="mt-3 text-sm leading-relaxed">

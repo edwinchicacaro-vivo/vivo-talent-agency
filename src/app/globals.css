@@ -84,6 +84,43 @@
   --ring: oklch(0.945 0.012 80 / 60%);
 }
 
+/* Light palette applies only inside the admin panel and the artist portal. */
+html[data-work-theme="light"] {
+  color-scheme: light;
+  --background: #f4f1ec;
+  --stage: #ffffff;
+  --foreground: #1a1714;
+  --card: #ffffff;
+  --card-foreground: #1a1714;
+  --popover: #ffffff;
+  --popover-foreground: #1a1714;
+  --primary: #9e1b32;
+  --primary-foreground: #ffffff;
+  --primary-vivid: #9e1b32;
+  --secondary: #ebe6df;
+  --secondary-foreground: #1a1714;
+  --muted: #ebe6df;
+  --muted-foreground: #4a453f;
+  --accent: #efeae3;
+  --accent-foreground: #1a1714;
+  --destructive: #9f1239;
+  --destructive-foreground: #ffffff;
+  --gold: #6b5428;
+  --editorial-accent: #9e1b32;
+  --wine: #f7f1ea;
+  --wine-foreground: #1a1714;
+  --wine-muted: #4a453f;
+  --success: #0f6b4c;
+  --border: #8d847a;
+  --input: #6f675f;
+  --ring: #9e1b32;
+  --shadow-card: 0 18px 40px -28px rgb(26 23 20 / 0.35);
+}
+
+html[data-work-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
