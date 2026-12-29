@@ -121,6 +121,18 @@ html[data-work-theme="light"] input[type="date"]::-webkit-calendar-picker-indica
   filter: none;
 }
 
+.theme-icon-moon {
+  display: none;
+}
+
+html[data-work-theme="light"] .theme-icon-sun {
+  display: none;
+}
+
+html[data-work-theme="light"] .theme-icon-moon {
+  display: block;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

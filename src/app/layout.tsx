@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" data-scroll-behavior="smooth" className={`${cormorant.variable} ${jost.variable} h-full antialiased`}>
+    <html lang="es" data-scroll-behavior="smooth" suppressHydrationWarning className={`${cormorant.variable} ${jost.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <Script id="work-theme" strategy="beforeInteractive">{workThemeScript}</Script>
         <LangProvider>{children}</LangProvider>

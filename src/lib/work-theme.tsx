@@ -89,19 +89,19 @@ export function useWorkTheme() {
 export function ThemeToggle({ className }: { className?: string }) {
   const work = useWorkTheme();
   if (!work) return null;
-  const light = work.theme === "light";
   return (
     <button
       type="button"
       onClick={work.toggleTheme}
-      aria-label={light ? "Usar tema oscuro" : "Usar tema claro"}
-      title={light ? "Tema oscuro" : "Tema claro"}
+      aria-label="Cambiar tema"
+      title="Cambiar tema"
       className={cn(
         "inline-flex size-9 shrink-0 items-center justify-center border border-border text-foreground transition-colors hover:border-primary hover:text-primary",
         className,
       )}
     >
-      {light ? <Moon className="size-4" strokeWidth={1.5} /> : <Sun className="size-4" strokeWidth={1.5} />}
+      <Sun className="theme-icon-sun size-4" strokeWidth={1.5} />
+      <Moon className="theme-icon-moon size-4" strokeWidth={1.5} />
     </button>
   );
 }
@@ -109,15 +109,15 @@ export function ThemeToggle({ className }: { className?: string }) {
 export function ThemeMenuItem() {
   const work = useWorkTheme();
   if (!work) return null;
-  const light = work.theme === "light";
   return (
     <button
       type="button"
       onClick={work.toggleTheme}
       className="flex w-full cursor-pointer items-center gap-2 px-2 py-2 text-left text-sm text-foreground hover:bg-accent"
     >
-      {light ? <Moon className="size-4" strokeWidth={1.5} /> : <Sun className="size-4" strokeWidth={1.5} />}
-      {light ? "Tema oscuro" : "Tema claro"}
+      <Sun className="theme-icon-sun size-4" strokeWidth={1.5} />
+      <Moon className="theme-icon-moon size-4" strokeWidth={1.5} />
+      Cambiar tema
     </button>
   );
 }
