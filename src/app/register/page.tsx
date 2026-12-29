@@ -4,7 +4,6 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase/client'
 import { SiteHeader } from '@/components/site/SiteHeader'
-import { PostulateBanner } from '@/components/site/PostulateBanner'
 import { Button } from '@/components/ui/button'
 import { useLang } from '@/i18n/lang'
 
@@ -36,9 +35,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader page="artists" />
-      <div className="mx-auto grid min-h-screen max-w-7xl gap-6 px-4 pb-16 pt-28 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-10 lg:px-10 lg:pt-32">
-        <PostulateBanner className="h-56 w-full lg:sticky lg:top-28 lg:h-[calc(100vh-8.5rem)]" />
-        <div className="flex justify-center lg:justify-start lg:pt-6">
+      <div className="flex min-h-screen items-center justify-center px-4 pt-24">
         <div className="w-full max-w-md border border-border bg-stage p-8">
           <p className="eyebrow">{tr("Portal de artistas", "Artist portal")}</p>
           <h1 className="mt-4 font-display text-4xl text-foreground">{tr("Postúlate como artista", "Join the roster")}</h1>
@@ -77,7 +74,6 @@ export default function RegisterPage() {
             {tr("¿Ya tienes cuenta?", "Already have an account?")}{' '}
             <Link href="/login" className="text-gold hover:underline">{tr("Inicia sesión", "Sign in")}</Link>
           </p>
-        </div>
         </div>
       </div>
     </div>
