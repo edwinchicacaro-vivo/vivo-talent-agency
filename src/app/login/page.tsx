@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { Button } from '@/components/ui/button'
 import { useLang } from '@/i18n/lang'
+import { checkIsAdmin } from '@/lib/auth'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -29,7 +30,14 @@ export default function LoginPage() {
     if (error) {
       setMessage(error.message === 'Failed to fetch' ? 'No pudimos conectar. Inténtalo de nuevo.' : error.message)
     } else {
-      router.push('/perfil')
+      const next = new URLSearchParams(window.location.search).get('next')
+      const admin = await checkIsAdmin()
+      if (admin) {
+        router.push('/admin')
+        setLoading(false)
+        return
+      }
+      router.push(next && next.startsWith('/') && next !== '/admin' ? next : '/perfil')
     }
     setLoading(false)
   }
@@ -68,6 +76,12 @@ export default function LoginPage() {
               {loading ? tr("Entrando...", "Signing in...") : tr("Entrar", "Sign in")}
             </Button>
           </form>
+
+          <p className="mt-4 text-center text-sm">
+            <Link href="/recuperar-contrasena" className="text-gold hover:underline">
+              {tr("¿Olvidaste tu contraseña?", "Forgot your password?")}
+            </Link>
+          </p>
 
           {message && <p className="mt-4 text-center text-sm text-destructive">{message}</p>}
 

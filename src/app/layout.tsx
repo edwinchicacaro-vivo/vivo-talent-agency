@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
+import Script from "next/script";
 import { LangProvider } from "@/i18n/lang";
 import "./globals.css";
+
+const workThemeScript = `(function(){try{var p=location.pathname;if(p.indexOf("/admin")===0||p.indexOf("/perfil")===0){var t=localStorage.getItem("vivo-work-theme")==="light"?"light":"dark";document.documentElement.dataset.workTheme=t;document.documentElement.style.colorScheme=t;}}catch(e){}})();`;
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin", "latin-ext", "cyrillic"],
@@ -27,8 +30,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" data-scroll-behavior="smooth" className={`${cormorant.variable} ${jost.variable} h-full antialiased`}>
+    <html lang="es" data-scroll-behavior="smooth" suppressHydrationWarning className={`${cormorant.variable} ${jost.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <Script id="work-theme" strategy="beforeInteractive">{workThemeScript}</Script>
         <LangProvider>{children}</LangProvider>
       </body>
     </html>

@@ -6,9 +6,12 @@ Sitio de Vivo Talent Agency en Next.js (App Router). El diseño proviene del pro
 
 - `/` — inicio: portada, trayectoria, talento, producciones y contacto
 - `/postulate` — portal de artistas
-- `/acceso` — entrada para artistas nuevos, artistas con perfil y equipo
+- `/acceso` — entrada solo para artistas
 - `/register`, `/login`, `/perfil` — registro, acceso y ficha de artista (Supabase)
-- `/admin` — panel del equipo (en construcción)
+- `/equipo` — acceso del equipo
+- `/equipo/crear-contrasena` — el colaborador elige su contraseña desde el correo de invitación
+- `/recuperar-contrasena`, `/restablecer-contrasena` — recuperación de contraseña
+- `/admin` — panel del equipo: artistas, contratos, ofertas y comunicados
 
 ## Desarrollo
 
@@ -17,10 +20,44 @@ npm install
 npm run dev
 ```
 
-Variables de entorno (ya configuradas en Vercel):
+Variables de entorno:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `RESEND_API_KEY` — clave de Resend para enviar ofertas y comunicados. Si falta, el panel publica la oferta y muestra un aviso; no se envían correos.
+- `RESEND_FROM` — remitente verificado en Resend, por ejemplo `Vivo Talent Agency <noreply@vivoentretenimiento.co>`
+
+Copia `.env.example` a `.env.local` para desarrollo. En Vercel configura las mismas variables en Production y Preview.
+
+## Supabase
+
+Las migraciones están en `supabase/migrations/`. Aplícalas en el proyecto después de revisarlas:
+
+1. `20261228213000_admin_schema.sql`
+2. `20261228213100_rls_and_storage.sql`
+3. `20261228233000_admin_panel_feedback.sql`
+4. `20261228234500_team_access.sql`
+5. `20261229001000_team_self_signup.sql`
+6. `20261229003000_team_roles_and_invites.sql`
+
+Después de aplicarlas:
+
+- Confirma que existe el usuario de Auth `director@vivoentretenimiento.co` (ya está creado en el proyecto actual). La migración lo marca como administrador por correo.
+- Un superadmin crea a los demás colaboradores desde la pestaña Equipo. Los roles son `superadmin`, `editor` y `lectura`.
+- El bucket `artist-photos` y `artist-documents` siguen privados; la app usa URLs firmadas.
+- Se crea el bucket público `offer-images` para las imágenes de ofertas.
+
+### Recuperación de contraseña
+
+En Authentication → URL Configuration añade:
+
+- Site URL: `https://vivo-talent-agency.vercel.app`
+- Redirect URLs:
+  - `https://vivo-talent-agency.vercel.app/**`
+  - `https://*-vivo-talent-agency.vercel.app/**`
+  - `http://localhost:3000/**`
+
+El correo integrado de Supabase tiene un límite bajo (unos 2 envíos por hora). Para producción conviene configurar SMTP propio.
 
 ## Scripts
 
