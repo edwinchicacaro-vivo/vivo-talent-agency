@@ -11,13 +11,18 @@ import {
   DEMO_NOTES,
   isDemoMode,
 } from "@/lib/demo";
+import { fileLabel, formatFileSize, normalizeProfile, optionLabel } from "@/lib/artist-ficha";
 import { signedFileUrl, signedFileUrls } from "@/lib/storage";
 import { supabase } from "@/lib/supabase/client";
 import {
   ARTIST_STATUSES,
   ARTIST_STATUS_LABELS,
+  DOCUMENT_TYPE_OPTIONS,
+  GENDER_OPTIONS,
+  LANGUAGE_LEVELS,
   artistDisplayName,
   categoryLabel,
+  formatDateEs,
   type AdminNote,
   type ArtistDocument,
   type ArtistProfile,
@@ -53,7 +58,7 @@ export function ArtistDetail() {
   async function load() {
     if (isDemoMode()) {
       const found = DEMO_ARTISTS.find((item) => item.id === artistId) ?? null;
-      setArtist(found);
+      setArtist(found ? normalizeProfile(found) : null);
       setPhotos(found?.photos ?? []);
       setDocuments(DEMO_DOCUMENTS.filter((item) => item.artist_id === artistId));
       setNotes(DEMO_NOTES.filter((item) => item.artist_id === artistId));
@@ -73,7 +78,7 @@ export function ArtistDetail() {
       setLoading(false);
       return;
     }
-    const nextArtist = profile as ArtistProfile;
+    const nextArtist = normalizeProfile(profile as ArtistProfile);
     setArtist(nextArtist);
     const signedPhotos = (await signedFileUrls("artist-photos", nextArtist.photos)).filter(Boolean) as string[];
     setPhotos(signedPhotos);
@@ -232,21 +237,77 @@ export function ArtistDetail() {
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
       <section className="border border-border bg-stage p-6">
-        <h3 className="mb-4 font-display text-2xl">Perfil</h3>
+        <h3 className="mb-4 font-display text-2xl">Datos personales</h3>
         <dl className="grid gap-4 sm:grid-cols-2">
           <Item label="Nombre completo" value={artist.full_name} />
           <Item label="Nombre artístico" value={artist.artistic_name} />
-          <Item label="Teléfono / WhatsApp" value={artist.phone_whatsapp} />
           <Item label="Nacionalidad" value={artist.nationality} />
-          <Item label="Ciudad" value={artist.address_city} />
-          <Item label="País" value={artist.address_country} />
-          <Item label="Años de experiencia" value={artist.years_experience?.toString()} />
-          <Item label="Categoría" value={categoryLabel(artist.main_category)} />
+          <Item label="Fecha de nacimiento" value={formatDateEs(artist.birth_date)} />
+          <Item label="Género" value={optionLabel(GENDER_OPTIONS, artist.gender)} />
+          <Item label="Tipo de documento" value={optionLabel(DOCUMENT_TYPE_OPTIONS, artist.document_type)} />
+          <Item label="Número de documento" value={artist.document_number} />
+          <Item label="Teléfono" value={artist.phone || artist.phone_whatsapp} />
+          <Item label="WhatsApp" value={artist.whatsapp || artist.phone_whatsapp} />
+          <Item label="Ciudad de residencia" value={artist.address_city} />
+          <Item label="País de residencia" value={artist.address_country} />
         </dl>
       </section>
 
       <section className="border border-border bg-stage p-6">
-        <h3 className="mb-4 font-display text-2xl">Fotos</h3>
+        <h3 className="mb-4 font-display text-2xl">Medidas</h3>
+        <dl className="grid gap-4 sm:grid-cols-2">
+          <Item label="Estatura" value={artist.height_cm ? `${artist.height_cm} cm` : null} />
+          <Item label="Peso" value={artist.weight_kg ? `${artist.weight_kg} kg` : null} />
+          <Item label="Talla de camisa / top" value={artist.shirt_size} />
+          <Item label="Talla de pantalón" value={artist.pants_size} />
+          <Item label="Talla de calzado" value={artist.shoe_size} />
+        </dl>
+      </section>
+
+      <section className="border border-border bg-stage p-6">
+        <h3 className="mb-4 font-display text-2xl">Especialidades</h3>
+        <dl className="grid gap-4 sm:grid-cols-2">
+          <Item label="Categoría principal" value={categoryLabel(artist.main_category)} />
+          <Item label="Estilos de baile" value={(artist.dance_styles ?? []).join(", ")} />
+          <Item label="Canto" value={(artist.singing_styles ?? []).join(", ")} />
+          <Item label="Instrumentos" value={(artist.instruments ?? []).join(", ")} />
+          <Item label="Acrobacia / circo" value={(artist.circus_skills ?? []).join(", ")} />
+          <Item label="Otras habilidades" value={(artist.other_skills ?? []).join(", ")} />
+        </dl>
+      </section>
+
+      <section className="border border-border bg-stage p-6">
+        <h3 className="mb-4 font-display text-2xl">Idiomas</h3>
+        {(artist.language_levels ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">Sin idiomas.</p>
+        ) : (
+          <ul className="space-y-2 text-sm">
+            {(artist.language_levels ?? []).map((item) => (
+              <li key={`${item.language}-${item.level}`}>
+                {item.language || "—"} · {optionLabel(LANGUAGE_LEVELS, item.level)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="border border-border bg-stage p-6">
+        <h3 className="mb-4 font-display text-2xl">Trayectoria</h3>
+        <dl className="mb-4 grid gap-4 sm:grid-cols-2">
+          <Item label="Años de experiencia" value={artist.years_experience?.toString()} />
+          <Item label="Instagram" value={artist.instagram} />
+          <Item label="TikTok" value={artist.tiktok} />
+          <Item label="YouTube" value={artist.youtube} />
+          <Item label="Facebook" value={artist.facebook} />
+          <Item label="Sitio web" value={artist.website} />
+        </dl>
+        <ListBlock title="Experiencia" empty="Sin experiencia registrada." items={(artist.experience ?? []).map((item) => [item.company, item.role, item.place, item.year].filter(Boolean).join(" · "))} />
+        <ListBlock title="Formación" empty="Sin formación registrada." items={(artist.education ?? []).map((item) => [item.institution, item.study, item.year].filter(Boolean).join(" · "))} />
+        <ListBlock title="Premios y reconocimientos" empty="Sin premios registrados." items={(artist.awards ?? []).map((item) => [item.name, item.year].filter(Boolean).join(" · "))} />
+      </section>
+
+      <section className="border border-border bg-stage p-6">
+        <h3 className="mb-4 font-display text-2xl">Fotos y videos</h3>
         {photos.length === 0 ? (
           <p className="text-sm text-muted-foreground">Sin fotos.</p>
         ) : (
@@ -257,14 +318,10 @@ export function ArtistDetail() {
             ))}
           </div>
         )}
-      </section>
-
-      <section className="border border-border bg-stage p-6">
-        <h3 className="mb-4 font-display text-2xl">Videos</h3>
         {(artist.videos ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground">Sin videos.</p>
+          <p className="mt-4 text-sm text-muted-foreground">Sin videos.</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="mt-4 space-y-2">
             {(artist.videos ?? []).map((url) => (
               <li key={url}>
                 <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm underline decoration-primary underline-offset-4">
@@ -281,10 +338,10 @@ export function ArtistDetail() {
         <ul className="space-y-2 text-sm">
           {artist.cv_url ? (
             <li>
-              CV:{" "}
+              CV — {fileLabel(artist.cv_url)}{" "}
               {docLinks.cv ? (
                 <a href={docLinks.cv} target="_blank" rel="noopener noreferrer" className="underline decoration-primary underline-offset-4">
-                  Descargar
+                  Ver
                 </a>
               ) : (
                 "CV cargado"
@@ -293,10 +350,11 @@ export function ArtistDetail() {
           ) : null}
           {documents.map((doc) => (
             <li key={doc.id}>
-              {doc.document_type} — {doc.file_name || "archivo"}{" "}
+              {doc.document_type} — {doc.file_name || "archivo"}
+              {doc.file_size ? ` · ${formatFileSize(doc.file_size)}` : ""}{" "}
               {docLinks[doc.id] ? (
                 <a href={docLinks[doc.id]} target="_blank" rel="noopener noreferrer" className="underline decoration-primary underline-offset-4">
-                  Descargar
+                  Ver
                 </a>
               ) : isDemoMode() ? (
                 <span className="text-muted-foreground">(archivo de demostración)</span>
@@ -386,6 +444,23 @@ function Item({ label, value }: { label: string; value?: string | null }) {
     <div>
       <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{label}</dt>
       <dd className="mt-1">{value || "—"}</dd>
+    </div>
+  );
+}
+
+function ListBlock({ title, empty, items }: { title: string; empty: string; items: string[] }) {
+  return (
+    <div className="mt-4">
+      <h4 className="text-sm uppercase tracking-[0.14em] text-muted-foreground">{title}</h4>
+      {items.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">{empty}</p>
+      ) : (
+        <ul className="mt-2 space-y-1 text-sm">
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -1,0 +1,178 @@
+import type {
+  ArtistProfile,
+  AwardItem,
+  EducationItem,
+  ExperienceItem,
+  LanguageLevel,
+} from "@/lib/types";
+
+export function asStringList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((item) => String(item ?? "").trim()).filter(Boolean);
+}
+
+export function asLanguageLevels(value: unknown): LanguageLevel[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const row = item as Record<string, unknown>;
+      return {
+        language: String(row.language ?? "").trim(),
+        level: String(row.level ?? "").trim(),
+      };
+    })
+    .filter((item): item is LanguageLevel => Boolean(item && (item.language || item.level)));
+}
+
+export function asExperience(value: unknown): ExperienceItem[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const row = item as Record<string, unknown>;
+      return {
+        company: String(row.company ?? "").trim(),
+        role: String(row.role ?? "").trim(),
+        place: String(row.place ?? "").trim(),
+        year: String(row.year ?? "").trim(),
+      };
+    })
+    .filter((item): item is ExperienceItem => Boolean(item && (item.company || item.role || item.place || item.year)));
+}
+
+export function asEducation(value: unknown): EducationItem[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const row = item as Record<string, unknown>;
+      return {
+        institution: String(row.institution ?? "").trim(),
+        study: String(row.study ?? "").trim(),
+        year: String(row.year ?? "").trim(),
+      };
+    })
+    .filter((item): item is EducationItem => Boolean(item && (item.institution || item.study || item.year)));
+}
+
+export function asAwards(value: unknown): AwardItem[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const row = item as Record<string, unknown>;
+      return {
+        name: String(row.name ?? "").trim(),
+        year: String(row.year ?? "").trim(),
+      };
+    })
+    .filter((item): item is AwardItem => Boolean(item && (item.name || item.year)));
+}
+
+export function normalizeProfile(profile: ArtistProfile): ArtistProfile {
+  const languages = asLanguageLevels(profile.language_levels);
+  const legacyLanguages = asStringList(profile.languages);
+  return {
+    ...profile,
+    phone: profile.phone || profile.phone_whatsapp || "",
+    whatsapp: profile.whatsapp || profile.phone_whatsapp || "",
+    dance_styles: asStringList(profile.dance_styles),
+    singing_styles: asStringList(profile.singing_styles),
+    instruments: asStringList(profile.instruments),
+    circus_skills: asStringList(profile.circus_skills),
+    other_skills: asStringList(profile.other_skills),
+    language_levels: languages.length > 0 ? languages : legacyLanguages.map((language) => ({ language, level: "" })),
+    experience: asExperience(profile.experience),
+    education: asEducation(profile.education),
+    awards: asAwards(profile.awards),
+    videos: asStringList(profile.videos),
+    photos: profile.photos ?? [],
+    weight_kg: profile.weight_kg == null || profile.weight_kg === "" ? null : Number(profile.weight_kg),
+  };
+}
+
+export function profilePayload(profile: ArtistProfile) {
+  const languageLevels = asLanguageLevels(profile.language_levels);
+  const phone = profile.phone?.trim() || null;
+  const whatsapp = profile.whatsapp?.trim() || null;
+  return {
+    full_name: profile.full_name,
+    artistic_name: profile.artistic_name,
+    phone,
+    whatsapp,
+    phone_whatsapp: whatsapp || phone,
+    nationality: profile.nationality,
+    birth_date: profile.birth_date || null,
+    gender: profile.gender || null,
+    document_type: profile.document_type || null,
+    document_number: profile.document_number?.trim() || null,
+    main_category: profile.main_category,
+    years_experience: profile.years_experience,
+    address_city: profile.address_city,
+    address_country: profile.address_country,
+    height_cm: profile.height_cm || null,
+    weight_kg: profile.weight_kg == null || profile.weight_kg === "" ? null : Number(profile.weight_kg),
+    shirt_size: profile.shirt_size || null,
+    pants_size: profile.pants_size?.trim() || null,
+    shoe_size: profile.shoe_size?.trim() || null,
+    dance_styles: asStringList(profile.dance_styles),
+    singing_styles: asStringList(profile.singing_styles),
+    instruments: asStringList(profile.instruments),
+    circus_skills: asStringList(profile.circus_skills),
+    other_skills: asStringList(profile.other_skills),
+    language_levels: languageLevels,
+    languages: languageLevels.map((item) => item.language).filter(Boolean),
+    experience: asExperience(profile.experience),
+    education: asEducation(profile.education),
+    awards: asAwards(profile.awards),
+    instagram: profile.instagram?.trim() || null,
+    tiktok: profile.tiktok?.trim() || null,
+    youtube: profile.youtube?.trim() || null,
+    facebook: profile.facebook?.trim() || null,
+    website: profile.website?.trim() || null,
+    photos: profile.photos,
+    videos: asStringList(profile.videos),
+    cv_url: profile.cv_url,
+  };
+}
+
+export function specialtyValues(profile: ArtistProfile) {
+  return [
+    ...asStringList(profile.dance_styles),
+    ...asStringList(profile.singing_styles),
+    ...asStringList(profile.instruments),
+    ...asStringList(profile.circus_skills),
+    ...asStringList(profile.other_skills),
+  ];
+}
+
+export function languageValues(profile: ArtistProfile) {
+  const levels = asLanguageLevels(profile.language_levels);
+  if (levels.length > 0) return levels.map((item) => item.language).filter(Boolean);
+  return asStringList(profile.languages);
+}
+
+export function formatFileSize(bytes: number | null | undefined) {
+  if (bytes == null || Number.isNaN(bytes)) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export function fileLabel(path: string | null | undefined) {
+  if (!path) return "";
+  const clean = path.split("?")[0] ?? path;
+  const parts = clean.split("/");
+  return parts[parts.length - 1] || clean;
+}
+
+export function optionLabel(
+  options: readonly { value: string; es: string; en: string }[],
+  value: string | null | undefined,
+  lang: "es" | "en" = "es",
+) {
+  const found = options.find((item) => item.value === value);
+  if (!found) return value || "—";
+  return lang === "en" ? found.en : found.es;
+}

@@ -27,6 +27,94 @@ export const ARTIST_CATEGORIES = [
   { value: "otro", label: "Otro" },
 ] as const;
 
+export const GENDER_OPTIONS = [
+  { value: "femenino", es: "Femenino", en: "Female" },
+  { value: "masculino", es: "Masculino", en: "Male" },
+  { value: "no_binario", es: "No binario", en: "Non-binary" },
+  { value: "prefiero_no_decir", es: "Prefiero no decir", en: "Prefer not to say" },
+] as const;
+
+export const DOCUMENT_TYPE_OPTIONS = [
+  { value: "cedula_ciudadania", es: "Cédula de ciudadanía", en: "National ID" },
+  { value: "cedula_extranjeria", es: "Cédula de extranjería", en: "Foreigner ID" },
+  { value: "pasaporte", es: "Pasaporte", en: "Passport" },
+  { value: "otro", es: "Otro", en: "Other" },
+] as const;
+
+export const SHIRT_SIZES = ["XS", "S", "M", "L", "XL", "XXL"] as const;
+
+export const DANCE_STYLES = [
+  "Salsa",
+  "Tango",
+  "Samba",
+  "Ballet",
+  "Contemporáneo",
+  "Jazz",
+  "Hip hop",
+  "Latino de salón",
+  "Folclor",
+  "Bachata",
+  "Otro",
+] as const;
+
+export const SINGING_STYLES = [
+  "Soprano",
+  "Mezzosoprano",
+  "Contralto",
+  "Tenor",
+  "Barítono",
+  "Bajo",
+  "Pop",
+  "Rock",
+  "Balada",
+  "Jazz",
+  "Ópera",
+  "Musical",
+  "Folclor",
+  "Otro",
+] as const;
+
+export const CIRCUS_SKILLS = [
+  "Aéreos",
+  "Telas",
+  "Aro",
+  "Malabares",
+  "Contorsión",
+  "Zancos",
+  "Fuego",
+  "Otro",
+] as const;
+
+export const LANGUAGE_LEVELS = [
+  { value: "basico", es: "Básico", en: "Basic" },
+  { value: "intermedio", es: "Intermedio", en: "Intermediate" },
+  { value: "avanzado", es: "Avanzado", en: "Advanced" },
+  { value: "nativo", es: "Nativo", en: "Native" },
+] as const;
+
+export type LanguageLevel = {
+  language: string;
+  level: string;
+};
+
+export type ExperienceItem = {
+  company: string;
+  role: string;
+  place: string;
+  year: string;
+};
+
+export type EducationItem = {
+  institution: string;
+  study: string;
+  year: string;
+};
+
+export type AwardItem = {
+  name: string;
+  year: string;
+};
+
 export type ArtistProfile = {
   id: string;
   user_id: string | null;
@@ -35,11 +123,37 @@ export type ArtistProfile = {
   full_name: string | null;
   artistic_name: string | null;
   phone_whatsapp: string | null;
+  phone?: string | null;
+  whatsapp?: string | null;
   nationality: string | null;
+  birth_date?: string | null;
+  gender?: string | null;
+  document_type?: string | null;
+  document_number?: string | null;
   main_category: string | null;
   years_experience: number | null;
   address_city: string | null;
   address_country: string | null;
+  height_cm?: number | null;
+  weight_kg?: number | string | null;
+  shirt_size?: string | null;
+  pants_size?: string | null;
+  shoe_size?: string | null;
+  dance_styles?: string[] | null;
+  singing_styles?: string[] | null;
+  instruments?: string[] | null;
+  circus_skills?: string[] | null;
+  other_skills?: string[] | null;
+  languages?: string[] | null;
+  language_levels?: LanguageLevel[] | null;
+  experience?: ExperienceItem[] | null;
+  education?: EducationItem[] | null;
+  awards?: AwardItem[] | null;
+  instagram?: string | null;
+  tiktok?: string | null;
+  youtube?: string | null;
+  facebook?: string | null;
+  website?: string | null;
   photos: string[] | null;
   videos: string[] | null;
   cv_url: string | null;
@@ -54,6 +168,7 @@ export type ArtistDocument = {
   document_type: string;
   file_name: string | null;
   file_url: string | null;
+  file_size?: number | null;
   uploaded_at: string | null;
 };
 

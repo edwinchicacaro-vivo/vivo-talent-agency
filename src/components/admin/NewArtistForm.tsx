@@ -5,16 +5,34 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { isDemoMode } from "@/lib/demo";
 import { supabase } from "@/lib/supabase/client";
-import { ARTIST_CATEGORIES, ARTIST_STATUSES, ARTIST_STATUS_LABELS, type ArtistStatus } from "@/lib/types";
+import {
+  ARTIST_CATEGORIES,
+  ARTIST_STATUSES,
+  ARTIST_STATUS_LABELS,
+  DOCUMENT_TYPE_OPTIONS,
+  GENDER_OPTIONS,
+  SHIRT_SIZES,
+  type ArtistStatus,
+} from "@/lib/types";
 
 const empty = {
   full_name: "",
   artistic_name: "",
   email: "",
-  phone_whatsapp: "",
+  phone: "",
+  whatsapp: "",
   nationality: "",
+  birth_date: "",
+  gender: "",
+  document_type: "",
+  document_number: "",
   address_city: "",
   address_country: "",
+  height_cm: "",
+  weight_kg: "",
+  shirt_size: "",
+  pants_size: "",
+  shoe_size: "",
   main_category: "",
   years_experience: "",
   bio: "",
@@ -60,10 +78,21 @@ export function NewArtistForm() {
         full_name: form.full_name || null,
         artistic_name: form.artistic_name || null,
         email: form.email.trim() || null,
-        phone_whatsapp: form.phone_whatsapp || null,
+        phone: form.phone || null,
+        whatsapp: form.whatsapp || null,
+        phone_whatsapp: form.whatsapp || form.phone || null,
         nationality: form.nationality || null,
+        birth_date: form.birth_date || null,
+        gender: form.gender || null,
+        document_type: form.document_type || null,
+        document_number: form.document_number || null,
         address_city: form.address_city || null,
         address_country: form.address_country || null,
+        height_cm: form.height_cm ? Number(form.height_cm) : null,
+        weight_kg: form.weight_kg ? Number(form.weight_kg) : null,
+        shirt_size: form.shirt_size || null,
+        pants_size: form.pants_size || null,
+        shoe_size: form.shoe_size || null,
         main_category: form.main_category || null,
         years_experience: form.years_experience ? Number(form.years_experience) : null,
         bio: form.bio || null,
@@ -122,10 +151,44 @@ export function NewArtistForm() {
         <Field label="Nombre completo" value={form.full_name} onChange={(value) => set("full_name", value)} className={fieldClass} />
         <Field label="Nombre artístico" value={form.artistic_name} onChange={(value) => set("artistic_name", value)} className={fieldClass} />
         <Field label="Correo (opcional)" value={form.email} onChange={(value) => set("email", value)} className={fieldClass} type="email" />
-        <Field label="Teléfono / WhatsApp" value={form.phone_whatsapp} onChange={(value) => set("phone_whatsapp", value)} className={fieldClass} />
+        <Field label="Teléfono" value={form.phone} onChange={(value) => set("phone", value)} className={fieldClass} />
+        <Field label="WhatsApp" value={form.whatsapp} onChange={(value) => set("whatsapp", value)} className={fieldClass} />
         <Field label="Nacionalidad" value={form.nationality} onChange={(value) => set("nationality", value)} className={fieldClass} />
-        <Field label="Ciudad" value={form.address_city} onChange={(value) => set("address_city", value)} className={fieldClass} />
-        <Field label="País" value={form.address_country} onChange={(value) => set("address_country", value)} className={fieldClass} />
+        <Field label="Fecha de nacimiento" value={form.birth_date} onChange={(value) => set("birth_date", value)} className={fieldClass} type="date" />
+        <label className="text-sm">
+          Género
+          <select className={`${fieldClass} mt-1`} value={form.gender} onChange={(e) => set("gender", e.target.value)}>
+            <option value="">Selecciona...</option>
+            {GENDER_OPTIONS.map((item) => (
+              <option key={item.value} value={item.value}>{item.es}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm">
+          Tipo de documento
+          <select className={`${fieldClass} mt-1`} value={form.document_type} onChange={(e) => set("document_type", e.target.value)}>
+            <option value="">Selecciona...</option>
+            {DOCUMENT_TYPE_OPTIONS.map((item) => (
+              <option key={item.value} value={item.value}>{item.es}</option>
+            ))}
+          </select>
+        </label>
+        <Field label="Número de documento" value={form.document_number} onChange={(value) => set("document_number", value)} className={fieldClass} />
+        <Field label="Ciudad de residencia" value={form.address_city} onChange={(value) => set("address_city", value)} className={fieldClass} />
+        <Field label="País de residencia" value={form.address_country} onChange={(value) => set("address_country", value)} className={fieldClass} />
+        <Field label="Estatura (cm)" value={form.height_cm} onChange={(value) => set("height_cm", value)} className={fieldClass} type="number" />
+        <Field label="Peso (kg)" value={form.weight_kg} onChange={(value) => set("weight_kg", value)} className={fieldClass} type="number" />
+        <label className="text-sm">
+          Talla de camisa / top
+          <select className={`${fieldClass} mt-1`} value={form.shirt_size} onChange={(e) => set("shirt_size", e.target.value)}>
+            <option value="">Selecciona...</option>
+            {SHIRT_SIZES.map((size) => (
+              <option key={size} value={size}>{size}</option>
+            ))}
+          </select>
+        </label>
+        <Field label="Talla de pantalón" value={form.pants_size} onChange={(value) => set("pants_size", value)} className={fieldClass} />
+        <Field label="Talla de calzado (EU/US)" value={form.shoe_size} onChange={(value) => set("shoe_size", value)} className={fieldClass} />
         <Field label="Años de experiencia" value={form.years_experience} onChange={(value) => set("years_experience", value)} className={fieldClass} type="number" />
         <label className="text-sm">
           Categoría

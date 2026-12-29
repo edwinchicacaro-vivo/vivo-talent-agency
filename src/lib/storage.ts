@@ -39,6 +39,46 @@ export async function signedFileUrls(bucket: string, values: string[] | null | u
   return Promise.all(list.map((value) => signedFileUrl(bucket, value)));
 }
 
+export async function uploadWithProgress(
+  bucket: string,
+  path: string,
+  file: File,
+  onProgress: (percent: number) => void,
+) {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!base || !key || !token) {
+    return { error: "Sesión no válida" };
+  }
+  const encoded = path
+    .split("/")
+    .map((part) => encodeURIComponent(part))
+    .join("/");
+  return new Promise<{ error: string | null }>((resolve) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${base}/storage/v1/object/${bucket}/${encoded}`);
+    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.setRequestHeader("apikey", key);
+    xhr.setRequestHeader("x-upsert", "false");
+    xhr.upload.onprogress = (event) => {
+      if (!event.lengthComputable) return;
+      onProgress(Math.max(1, Math.round((event.loaded / event.total) * 100)));
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        onProgress(100);
+        resolve({ error: null });
+        return;
+      }
+      resolve({ error: xhr.responseText || `Error ${xhr.status}` });
+    };
+    xhr.onerror = () => resolve({ error: "No se pudo subir el archivo." });
+    xhr.send(file);
+  });
+}
+
 export async function removeStoredFile(bucket: string, value: string) {
   const path = storagePathFromValue(bucket, value);
   if (!path || path.startsWith("http")) return;

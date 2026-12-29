@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAdminAccess } from "@/lib/admin-access";
 import { DEMO_ARTISTS, DEMO_CONTRACTS, isDemoMode } from "@/lib/demo";
 import { isActive } from "@/lib/contracts";
+import { languageValues, specialtyValues } from "@/lib/artist-ficha";
 import { signedFileUrl } from "@/lib/storage";
 import { supabase } from "@/lib/supabase/client";
 import {
@@ -29,6 +30,8 @@ export function ArtistDirectory() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [place, setPlace] = useState("");
+  const [specialty, setSpecialty] = useState("");
+  const [language, setLanguage] = useState("");
   const searchParams = useSearchParams();
   const [status, setStatus] = useState(searchParams.get("status") || "");
   const specialFilter = searchParams.get("filtro") || "";
@@ -78,6 +81,22 @@ export function ArtistDirectory() {
     return Array.from(values).sort();
   }, [artists]);
 
+  const specialties = useMemo(() => {
+    const values = new Set<string>();
+    for (const artist of artists) {
+      for (const item of specialtyValues(artist)) values.add(item);
+    }
+    return Array.from(values).sort();
+  }, [artists]);
+
+  const languages = useMemo(() => {
+    const values = new Set<string>();
+    for (const artist of artists) {
+      for (const item of languageValues(artist)) values.add(item);
+    }
+    return Array.from(values).sort();
+  }, [artists]);
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return artists.filter((artist) => {
@@ -91,9 +110,11 @@ export function ArtistDirectory() {
         if (artist.status !== "en_contrato" && !active) return false;
       }
       if (place && artist.address_city !== place && artist.address_country !== place) return false;
+      if (specialty && !specialtyValues(artist).includes(specialty)) return false;
+      if (language && !languageValues(artist).includes(language)) return false;
       return true;
     });
-  }, [artists, contracts, query, category, status, place, specialFilter]);
+  }, [artists, contracts, query, category, status, place, specialty, language, specialFilter]);
 
   function contractEnd(artistId: string) {
     const dates = contracts
@@ -126,7 +147,7 @@ export function ArtistDirectory() {
           </Button>
         ) : null}
       </div>
-      <div className="mb-6 grid gap-3 md:grid-cols-4">
+      <div className="mb-6 grid gap-3 md:grid-cols-3">
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -154,6 +175,22 @@ export function ArtistDirectory() {
           {ARTIST_STATUSES.map((item) => (
             <option key={item} value={item}>
               {ARTIST_STATUS_LABELS[item]}
+            </option>
+          ))}
+        </select>
+        <select value={specialty} onChange={(event) => setSpecialty(event.target.value)} className={fieldClass}>
+          <option value="">Especialidad o estilo</option>
+          {specialties.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
+        <select value={language} onChange={(event) => setLanguage(event.target.value)} className={fieldClass}>
+          <option value="">Idioma</option>
+          {languages.map((item) => (
+            <option key={item} value={item}>
+              {item}
             </option>
           ))}
         </select>
