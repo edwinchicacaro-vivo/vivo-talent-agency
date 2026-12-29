@@ -44,15 +44,15 @@ export function ArtistPortal() {
     <div className="min-h-screen bg-background">
       <SiteHeader page="artists" />
       <main>
-        <section className="pb-16 pt-36 lg:pt-44">
+        <section className="pb-12 pt-24 lg:pb-14 lg:pt-28">
           <div className="fade-up mx-auto max-w-3xl px-5 text-center lg:px-10">
             <p className="eyebrow">{tr("Portal de artistas", "Artist portal")}</p>
-            <h1 className="mt-5 font-display text-5xl sm:text-6xl lg:text-7xl">
+            <h1 className="mt-3 font-display text-4xl sm:text-5xl lg:text-6xl">
               {tr("Postúlate a nuestro", "Apply to join our")} <em className="italic">{tr("elenco internacional.", "international roster.")}</em>
             </h1>
           </div>
           <PostulateStrip />
-          <p className="mx-auto mt-8 max-w-xl px-5 text-center text-base leading-relaxed text-muted-foreground lg:px-10">
+          <p className="mx-auto mt-5 max-w-xl px-5 text-center text-base leading-relaxed text-muted-foreground lg:px-10">
             {tr(
               "Crea tu cuenta y completa tu ficha de artista: datos, experiencia, fotos y videos. Nuestro equipo la revisa para contratos en cruceros, teatros, hoteles, festivales y parques temáticos.",
               "Create your account and complete your artist profile: details, experience, photos and videos. Our team reviews it for contracts on cruise lines, theatres, hotels, festivals and theme parks.",

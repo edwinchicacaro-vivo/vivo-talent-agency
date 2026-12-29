@@ -46,7 +46,7 @@ export function PostulateStrip() {
   const { l } = useLang();
 
   return (
-    <div className="mt-10 flex snap-x snap-mandatory gap-1 overflow-x-auto lg:grid lg:grid-cols-6 lg:overflow-visible">
+    <div className="mt-5 flex snap-x snap-mandatory gap-1 overflow-x-auto lg:mt-6 lg:grid lg:grid-cols-6 lg:overflow-visible">
       {PHOTOS.map((photo, index) => (
         <figure
           key={photo.src}
