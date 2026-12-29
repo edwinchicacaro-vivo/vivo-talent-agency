@@ -14,6 +14,7 @@ import { removeStoredFile, signedFileUrl, signedFileUrls, uploadWithProgress } f
 import { OfferDetails } from "@/components/offers/OfferDetails";
 import { AttachmentDrop, AttachmentRow, ChipGroup, ColorField, Section, SelectField, TagField, TextField } from "@/components/artist/FichaFields";
 import { ProfileView } from "@/components/artist/ProfileView";
+import { ArtistTeam } from "@/components/artist/ArtistTeam";
 import {
   ARTIST_CATEGORIES,
   CIRCUS_SKILLS,
@@ -537,6 +538,7 @@ function PerfilContent() {
             onEdit={() => router.push("/perfil?editar=1")}
             editLabel={tr("Editar perfil", "Edit profile")}
             tr={tr}
+            detailsFooter={<ArtistTeam />}
           />
         ) : null}
 

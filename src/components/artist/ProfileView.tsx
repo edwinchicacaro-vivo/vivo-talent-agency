@@ -26,6 +26,7 @@ export function ProfileView({
   onEdit,
   editLabel = "Editar perfil",
   tr = (es) => es,
+  detailsFooter,
 }: {
   profile: ArtistProfile;
   photos: string[];
@@ -35,6 +36,7 @@ export function ProfileView({
   onEdit?: () => void;
   editLabel?: string;
   tr?: (es: string, en: string) => string;
+  detailsFooter?: React.ReactNode;
 }) {
   const [tab, setTab] = useState<ViewTab>("detalles");
   const [lightbox, setLightbox] = useState<string | null>(null);
@@ -222,6 +224,8 @@ export function ProfileView({
           )}
         </div>
       </div>
+
+      {tab === "detalles" ? detailsFooter : null}
 
       {lightbox ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-6" role="dialog" aria-modal="true">
