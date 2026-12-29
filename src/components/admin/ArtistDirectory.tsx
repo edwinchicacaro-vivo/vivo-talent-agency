@@ -8,6 +8,8 @@ import { useAdminAccess } from "@/lib/admin-access";
 import { DEMO_ARTISTS, DEMO_CONTRACTS, isDemoMode } from "@/lib/demo";
 import { isActive } from "@/lib/contracts";
 import { artistSearchText, foldSearch, languageValues, specialtyLabels } from "@/lib/artist-ficha";
+import { demoAcceptedGroupTypes } from "@/lib/demo-groups";
+import { groupBadge, type GroupType } from "@/lib/groups";
 import { signedFileUrl } from "@/lib/storage";
 import { supabase } from "@/lib/supabase/client";
 import {
@@ -33,6 +35,8 @@ export function ArtistDirectory() {
   const [place, setPlace] = useState("");
   const [specialty, setSpecialty] = useState("");
   const [language, setLanguage] = useState("");
+  const [groupFilter, setGroupFilter] = useState("");
+  const [groupTypes, setGroupTypes] = useState<Record<string, GroupType>>({});
   const searchParams = useSearchParams();
   const [status, setStatus] = useState(searchParams.get("status") || "");
   const specialFilter = searchParams.get("filtro") || "";
@@ -45,6 +49,7 @@ export function ArtistDirectory() {
         setArtists(DEMO_ARTISTS);
         setContracts(DEMO_CONTRACTS);
         setThumbs(Object.fromEntries(DEMO_ARTISTS.map((artist) => [artist.id, artist.photos?.[0] || ""])));
+        setGroupTypes(Object.fromEntries(demoAcceptedGroupTypes()));
         setLoading(false);
         return;
       }
@@ -68,6 +73,17 @@ export function ArtistDirectory() {
         }),
       );
       setThumbs(Object.fromEntries(entries));
+      const [{ data: groupRows }, { data: memberRows }] = await Promise.all([
+        supabase.from("artist_groups").select("id, type"),
+        supabase.from("group_members").select("group_id, artist_id, status").eq("status", "accepted"),
+      ]);
+      const typeByGroup = new Map(((groupRows ?? []) as { id: string; type: GroupType }[]).map((group) => [group.id, group.type]));
+      const nextTypes: Record<string, GroupType> = {};
+      for (const member of (memberRows ?? []) as { group_id: string; artist_id: string | null }[]) {
+        const type = typeByGroup.get(member.group_id);
+        if (member.artist_id && type) nextTypes[member.artist_id] = type;
+      }
+      setGroupTypes(nextTypes);
       setLoading(false);
     }
     void load();
@@ -112,9 +128,12 @@ export function ArtistDirectory() {
       if (place && artist.address_city !== place && artist.address_country !== place) return false;
       if (specialty && !specialtyLabels(artist).includes(specialty)) return false;
       if (language && !languageValues(artist).includes(language)) return false;
+      if (groupFilter === "vinculados" && !groupTypes[artist.id]) return false;
+      if (groupFilter === "pareja" && groupTypes[artist.id] !== "pareja") return false;
+      if (groupFilter === "grupo" && groupTypes[artist.id] !== "grupo") return false;
       return true;
     });
-  }, [artists, contracts, query, category, status, place, specialty, language, specialFilter]);
+  }, [artists, contracts, query, category, status, place, specialty, language, specialFilter, groupFilter, groupTypes]);
 
   function contractEnd(artistId: string) {
     const dates = contracts
@@ -194,6 +213,12 @@ export function ArtistDirectory() {
             </option>
           ))}
         </select>
+        <select value={groupFilter} onChange={(event) => setGroupFilter(event.target.value)} className={fieldClass}>
+          <option value="">Parejas y grupos</option>
+          <option value="vinculados">Parejas y grupos</option>
+          <option value="pareja">Solo parejas</option>
+          <option value="grupo">Solo grupos</option>
+        </select>
       </div>
 
       <div className="overflow-x-auto border border-border">
@@ -227,6 +252,11 @@ export function ArtistDirectory() {
                     {legalName(artist) || artistDisplayName(artist)}
                   </Link>
                   {artist.artistic_name ? <p className="text-xs text-muted-foreground">{artist.artistic_name}</p> : null}
+                  {groupTypes[artist.id] ? (
+                    <span className="mt-1 inline-block border border-primary px-2 py-0.5 text-[0.62rem] uppercase tracking-[0.14em] text-primary">
+                      {groupBadge(groupTypes[artist.id])}
+                    </span>
+                  ) : null}
                   <p className="text-xs text-muted-foreground">{artist.email}</p>
                 </td>
                 <td className="px-4 py-3">{categoryLabel(artist.main_category)}</td>

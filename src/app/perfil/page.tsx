@@ -19,6 +19,9 @@ import { PhoneField } from "@/components/artist/PhoneField";
 import { SpecialtyFields } from "@/components/artist/SpecialtyFields";
 import { ProfileView } from "@/components/artist/ProfileView";
 import { ArtistTeam } from "@/components/artist/ArtistTeam";
+import { GroupNotice, GroupSummary } from "@/components/artist/GroupPanel";
+import { demoGroupState, demoLeaveGroup, demoRequestGroup, demoRespondInvite } from "@/lib/demo-groups";
+import type { ArtistGroupState, GroupType } from "@/lib/groups";
 import { ThemeToggle, WorkThemeProvider } from "@/lib/work-theme";
 import {
   ARTIST_CATEGORIES,
@@ -78,6 +81,10 @@ function PerfilContent() {
   const [interested, setInterested] = useState<Record<string, boolean>>({});
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [tab, setTab] = useState<TabId>("perfil");
+  const [groupState, setGroupState] = useState<ArtistGroupState>({ invites: [], membership: null });
+  const [groupKind, setGroupKind] = useState<"no" | GroupType>("no");
+  const [groupEmails, setGroupEmails] = useState("");
+  const [groupName, setGroupName] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -152,6 +159,7 @@ function PerfilContent() {
         setOffers(DEMO_OFFERS.filter((offer) => !offer.category_filter || offer.category_filter === DEMO_ARTIST_SESSION.main_category));
         setInterested(Object.fromEntries(DEMO_INTERESTS.map((item) => [item.offer_id, true])));
         setContracts(DEMO_CONTRACTS.filter((item) => item.artist_id === DEMO_ARTIST_SESSION.id));
+        setGroupState(demoGroupState(DEMO_ARTIST_SESSION.id, DEMO_ARTIST_SESSION.email ?? null));
         setLoading(false);
         return;
       }
@@ -197,6 +205,8 @@ function PerfilContent() {
       setOffers(visibleOffers);
       setInterested(Object.fromEntries(((interestRows ?? []) as { offer_id: string }[]).map((item) => [item.offer_id, true])));
       setContracts((contractRows ?? []) as Contract[]);
+      const { data: groupData } = await supabase.rpc("my_artist_groups");
+      if (groupData) setGroupState(groupData as ArtistGroupState);
       setLoading(false);
     }
     void load();
@@ -234,13 +244,32 @@ function PerfilContent() {
     setMessage("");
     setError("");
     if (isDemoMode()) {
-      setSavedProfile(profile);
-      setMessage("Perfil guardado correctamente");
+      try {
+        if (groupKind !== "no" && !groupState.membership) {
+          setGroupState(demoRequestGroup(profile.id, profile.email ?? null, groupKind, groupEmails.split(/[,\s]+/).filter(Boolean), groupName));
+        }
+        setSavedProfile(profile);
+        setMessage("Perfil guardado correctamente");
+        router.push("/perfil");
+      } catch (groupError) {
+        setError(groupError instanceof Error ? groupError.message : "No se pudo guardar el vínculo.");
+      }
       setSaving(false);
-      router.push("/perfil");
       return;
     }
     const ok = await persistProfile(profile);
+    if (ok && groupKind !== "no" && !groupState.membership) {
+      const { error: groupError } = await supabase.rpc("request_artist_group", {
+        p_type: groupKind,
+        p_emails: groupEmails.split(/[,\s]+/).filter(Boolean),
+        p_name: groupName,
+      });
+      if (groupError) {
+        setError(groupError.message);
+        setSaving(false);
+        return;
+      }
+    }
     if (ok) {
       setSavedProfile(profile);
       setMessage("Perfil guardado correctamente");
@@ -548,6 +577,24 @@ function PerfilContent() {
         ) : null}
 
         {tab === "perfil" && !editing ? (
+          <GroupNotice
+            state={groupState}
+            onRespond={(memberId, accept) => {
+              void (async () => {
+                if (!profile) return;
+                if (isDemoMode()) {
+                  setGroupState(demoRespondInvite(profile.id, profile.email ?? null, memberId, accept));
+                  return;
+                }
+                const { data, error: inviteError } = await supabase.rpc("respond_group_invite", { p_member_id: memberId, p_accept: accept });
+                if (inviteError) setError(inviteError.message);
+                else if (data) setGroupState(data as ArtistGroupState);
+              })();
+            }}
+          />
+        ) : null}
+
+        {tab === "perfil" && !editing ? (
           <ProfileView
             profile={profile}
             photos={photoItems.map((item) => item.preview)}
@@ -557,6 +604,24 @@ function PerfilContent() {
             editLabel={tr("Editar perfil", "Edit profile")}
             tr={tr}
             detailsFooter={<ArtistTeam />}
+            groupBlock={
+              <GroupSummary
+                membership={groupState.membership}
+                selfId={profile.id}
+                onLeave={() => {
+                  void (async () => {
+                    if (!groupState.membership) return;
+                    if (isDemoMode()) {
+                      setGroupState(demoLeaveGroup(profile.id, profile.email ?? null, groupState.membership.group_id));
+                      return;
+                    }
+                    const { data, error: leaveError } = await supabase.rpc("leave_artist_group", { p_group_id: groupState.membership.group_id });
+                    if (leaveError) setError(leaveError.message);
+                    else if (data) setGroupState(data as ArtistGroupState);
+                  })();
+                }}
+              />
+            }
           />
         ) : null}
 
@@ -884,6 +949,42 @@ function PerfilContent() {
                   </ul>
                 </div>
               </div>
+            </Section>
+
+            <Section title={tr("¿Te postulas como pareja o grupo?", "Are you applying as a pair or a group?")}>
+              <div className="grid gap-4 md:grid-cols-2">
+                <SelectField
+                  label={tr("Tipo de postulación", "Application type")}
+                  value={groupKind}
+                  onChange={(value) => setGroupKind(value as "no" | GroupType)}
+                  className={fieldClass}
+                  placeholder={tr("Selecciona...", "Select...")}
+                  options={[
+                    { value: "no", label: tr("No", "No") },
+                    { value: "pareja", label: tr("Pareja", "Pair") },
+                    { value: "grupo", label: tr("Grupo", "Group") },
+                  ]}
+                />
+                {groupKind !== "no" ? (
+                  <TextField
+                    label={groupKind === "grupo" ? tr("Correos de los integrantes", "Member emails") : tr("Correo de la otra persona", "Partner email")}
+                    value={groupEmails}
+                    onChange={setGroupEmails}
+                    className={fieldClass}
+                  />
+                ) : null}
+                {groupKind === "grupo" ? (
+                  <TextField
+                    label={tr("Nombre del grupo (opcional)", "Group name (optional)")}
+                    value={groupName}
+                    onChange={setGroupName}
+                    className={fieldClass}
+                  />
+                ) : null}
+              </div>
+              <p className="mt-3 text-sm text-muted-foreground">
+                {tr("El vínculo es opcional y no bloquea el registro. La otra persona verá la invitación al entrar a su perfil.", "Linking is optional and does not block registration. The other person will see the invitation when they open their profile.")}
+              </p>
             </Section>
 
             <div className="flex flex-wrap gap-3">

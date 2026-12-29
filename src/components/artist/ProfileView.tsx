@@ -30,6 +30,7 @@ export function ProfileView({
   editLabel = "Editar perfil",
   tr = (es) => es,
   detailsFooter,
+  groupBlock,
 }: {
   profile: ArtistProfile;
   photos: string[];
@@ -40,6 +41,7 @@ export function ProfileView({
   editLabel?: string;
   tr?: (es: string, en: string) => string;
   detailsFooter?: React.ReactNode;
+  groupBlock?: React.ReactNode;
 }) {
   const [tab, setTab] = useState<ViewTab>("detalles");
   const [lightbox, setLightbox] = useState<number | null>(null);
@@ -89,6 +91,8 @@ export function ProfileView({
           {tr("Hoja de vida", "Résumé")}
         </TabButton>
       </div>
+
+      {groupBlock ? <div className="mb-8">{groupBlock}</div> : null}
 
       <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="space-y-4">

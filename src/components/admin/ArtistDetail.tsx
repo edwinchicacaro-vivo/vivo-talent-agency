@@ -5,6 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/artist/DatePicker";
 import { ProfileView } from "@/components/artist/ProfileView";
+import { GroupSummary } from "@/components/artist/GroupPanel";
+import { demoAdminGroup, demoLinkArtists, demoRenameGroup, demoUnlinkMember } from "@/lib/demo-groups";
+import type { GroupMembership, GroupType } from "@/lib/groups";
 import { useAdminAccess } from "@/lib/admin-access";
 import {
   DEMO_ARTISTS,
@@ -55,6 +58,11 @@ export function ArtistDetail() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [group, setGroup] = useState<GroupMembership | null>(null);
+  const [roster, setRoster] = useState<ArtistProfile[]>([]);
+  const [linkType, setLinkType] = useState<GroupType>("pareja");
+  const [linkIds, setLinkIds] = useState<string[]>([]);
+  const [groupName, setGroupName] = useState("");
   const [loading, setLoading] = useState(true);
 
   async function load() {
@@ -65,6 +73,8 @@ export function ArtistDetail() {
       setDocuments(DEMO_DOCUMENTS.filter((item) => item.artist_id === artistId));
       setNotes(DEMO_NOTES.filter((item) => item.artist_id === artistId));
       setContracts(DEMO_CONTRACTS.filter((item) => item.artist_id === artistId));
+      setRoster(DEMO_ARTISTS);
+      setGroup(demoAdminGroup(artistId));
       setLoading(false);
       return;
     }
@@ -96,6 +106,12 @@ export function ArtistDetail() {
       if (cv) links.cv = cv;
     }
     setDocLinks(links);
+    const [{ data: groupData }, { data: rosterRows }] = await Promise.all([
+      supabase.rpc("admin_artist_group", { p_artist_id: artistId }),
+      supabase.from("artist_profiles").select("id, first_name, last_name, full_name, artistic_name, email").order("full_name"),
+    ]);
+    setGroup((groupData as GroupMembership | null) ?? null);
+    setRoster((rosterRows ?? []) as ArtistProfile[]);
     setNotes((noteRows ?? []) as AdminNote[]);
     setContracts((contractRows ?? []) as Contract[]);
     setLoading(false);
@@ -271,6 +287,111 @@ export function ArtistDetail() {
         documents={documents}
         cvHref={docLinks.cv}
       />
+
+      <section className="border border-border bg-stage p-6">
+        <h3 className="mb-4 font-display text-2xl">Pareja / Grupo</h3>
+        {group ? (
+          <div className="space-y-4">
+            <GroupSummary membership={group} selfId={artist.id} memberHref={(id) => `/admin/artistas/${id}`} />
+            {canEdit ? (
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="text-sm">
+                  Nombre
+                  <input className={`${fieldClass} mt-1`} value={groupName} onChange={(event) => setGroupName(event.target.value)} placeholder={group.name ?? ""} />
+                </label>
+                <Button
+                  variant="luxOutline"
+                  onClick={() => {
+                    void (async () => {
+                      if (isDemoMode()) {
+                        demoRenameGroup(group.group_id, groupName);
+                        setGroup(demoAdminGroup(artist.id));
+                        return;
+                      }
+                      const { error: renameError } = await supabase.rpc("admin_rename_group", { p_group_id: group.group_id, p_name: groupName });
+                      if (renameError) setError(renameError.message);
+                      else await load();
+                    })();
+                  }}
+                >
+                  Guardar nombre
+                </Button>
+                {group.members.filter((member) => member.artist_id !== artist.id).map((member) => (
+                  <Button
+                    key={member.member_id}
+                    variant="luxOutline"
+                    onClick={() => {
+                      void (async () => {
+                        if (isDemoMode()) {
+                          demoUnlinkMember(member.member_id);
+                          setGroup(demoAdminGroup(artist.id));
+                          return;
+                        }
+                        const { error: unlinkError } = await supabase.rpc("admin_unlink_member", { p_member_id: member.member_id });
+                        if (unlinkError) setError(unlinkError.message);
+                        else await load();
+                      })();
+                    }}
+                  >
+                    Desvincular {member.name}
+                  </Button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Este artista no tiene pareja ni grupo.</p>
+        )}
+        {canEdit && !group ? (
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            <label className="text-sm">
+              Tipo
+              <select className={`${fieldClass} mt-1`} value={linkType} onChange={(event) => setLinkType(event.target.value as GroupType)}>
+                <option value="pareja">Pareja</option>
+                <option value="grupo">Grupo</option>
+              </select>
+            </label>
+            <label className="text-sm">
+              Nombre del grupo
+              <input className={`${fieldClass} mt-1`} value={groupName} onChange={(event) => setGroupName(event.target.value)} />
+            </label>
+            <label className="text-sm md:col-span-2">
+              Vincular con
+              <select
+                multiple
+                className={`${fieldClass} mt-1 min-h-28`}
+                value={linkIds}
+                onChange={(event) => setLinkIds(Array.from(event.target.selectedOptions).map((option) => option.value))}
+              >
+                {roster.filter((item) => item.id !== artist.id).map((item) => (
+                  <option key={item.id} value={item.id}>{legalName(item) || item.email}</option>
+                ))}
+              </select>
+            </label>
+            <Button
+              variant="lux"
+              onClick={() => {
+                void (async () => {
+                  const ids = [artist.id, ...linkIds];
+                  try {
+                    if (isDemoMode()) {
+                      setGroup(demoLinkArtists(ids, linkType, groupName));
+                      return;
+                    }
+                    const { error: linkError } = await supabase.rpc("admin_link_artists", { p_artist_ids: ids, p_type: linkType, p_name: groupName });
+                    if (linkError) setError(linkError.message);
+                    else await load();
+                  } catch (linkFailure) {
+                    setError(linkFailure instanceof Error ? linkFailure.message : "No se pudo vincular.");
+                  }
+                })();
+              }}
+            >
+              Vincular sin aceptación
+            </Button>
+          </div>
+        ) : null}
+      </section>
 
       <section className="border border-border bg-stage p-6">
         <h3 className="mb-4 font-display text-2xl">Documentos</h3>
