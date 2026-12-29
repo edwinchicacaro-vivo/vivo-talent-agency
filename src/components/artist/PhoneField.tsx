@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { COUNTRY_DIALS, countryFlag, findCountryByDial } from "@/lib/countries";
 
 function splitPhone(value: string) {
@@ -25,6 +25,23 @@ export function PhoneField({
   const parsed = splitPhone(value || "");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    function onPointer(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onPointer);
+    };
+  }, [open]);
   const [iso, setIso] = useState(parsed.country.iso);
   const country = COUNTRY_DIALS.find((item) => item.iso === iso) ?? parsed.country;
   const matches = useMemo(() => {
@@ -40,7 +57,7 @@ export function PhoneField({
   }
 
   return (
-    <div>
+    <div ref={rootRef}>
       <p className="mb-1 text-sm text-foreground/80">{label}</p>
       <div className="flex min-w-0 gap-2">
         <button
