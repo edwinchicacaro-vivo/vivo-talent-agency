@@ -60,7 +60,7 @@ export function ArtistPortal() {
               )}
             </p>
             <div className="lg:flex lg:w-[35%] lg:justify-end">
-              <Button asChild variant="brand" size="xl" className="w-full lg:w-auto">
+              <Button asChild variant="brand" size="xl" className="w-full focus-visible:bg-primary focus-visible:text-primary-foreground lg:w-auto">
                 <Link href="/register">{tr("Crear perfil artístico", "Create artist profile")}</Link>
               </Button>
             </div>
