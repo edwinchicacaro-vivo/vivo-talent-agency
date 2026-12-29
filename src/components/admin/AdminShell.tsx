@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { Button } from "@/components/ui/button";
-import { checkIsAdmin, getSessionUser } from "@/lib/auth";
+import { AdminAccessProvider, type AdminRole } from "@/lib/admin-access";
+import { getAdminRole, getSessionUser } from "@/lib/auth";
 import { isDemoMode } from "@/lib/demo";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -15,7 +16,7 @@ const NAV = [
   { href: "/admin/artistas", label: "Artistas" },
   { href: "/admin/contratos", label: "Contratos" },
   { href: "/admin/ofertas", label: "Ofertas y comunicados" },
-  { href: "/admin/equipo", label: "Equipo" },
+  { href: "/admin/equipo", label: "Equipo", superadminOnly: true },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -23,6 +24,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [ready, setReady] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
+  const [role, setRole] = useState<AdminRole>("lectura");
 
   useEffect(() => {
     let cancelled = false;
@@ -30,22 +32,28 @@ export function AdminShell({ children }: { children: ReactNode }) {
       if (isDemoMode()) {
         if (!cancelled) {
           setEmail("director@vivoentretenimiento.co");
+          setRole("superadmin");
           setReady(true);
         }
         return;
       }
       const user = await getSessionUser();
       if (!user) {
-        router.replace("/login?next=/admin");
+        router.replace("/equipo");
         return;
       }
-      const admin = await checkIsAdmin();
-      if (!admin) {
+      const nextRole = await getAdminRole();
+      if (!nextRole) {
         router.replace("/perfil");
+        return;
+      }
+      if (pathname.startsWith("/admin/equipo") && nextRole !== "superadmin") {
+        router.replace("/admin");
         return;
       }
       if (!cancelled) {
         setEmail(user.email ?? null);
+        setRole(nextRole);
         setReady(true);
       }
     }
@@ -53,7 +61,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [router]);
+  }, [router, pathname]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -62,7 +70,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         {!ready ? (
           <p className="text-sm text-muted-foreground">Comprobando acceso del equipo...</p>
         ) : (
-          <>
+          <AdminAccessProvider role={role}>
             <div className="mb-8 flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="eyebrow">Panel del equipo</p>
@@ -83,7 +91,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </Button>
             </div>
             <nav className="mb-8 flex flex-wrap gap-2" aria-label="Secciones del panel">
-              {NAV.map((item) => {
+              {NAV.filter((item) => !item.superadminOnly || role === "superadmin").map((item) => {
                 const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
                 return (
                   <Link
@@ -101,9 +109,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 );
               })}
             </nav>
-          </>
+            <div>{children}</div>
+          </AdminAccessProvider>
         )}
-        <div hidden={!ready}>{children}</div>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useAdminAccess } from "@/lib/admin-access";
 import { OfferDetails } from "@/components/offers/OfferDetails";
 import { DEMO_ARTISTS, DEMO_INTERESTS, DEMO_OFFERS, isDemoMode } from "@/lib/demo";
 import { supabase } from "@/lib/supabase/client";
@@ -26,6 +27,7 @@ const emptyForm = {
 };
 
 export function OffersAdmin() {
+  const { canEdit } = useAdminAccess();
   const [offers, setOffers] = useState<Offer[]>([]);
   const [artists, setArtists] = useState<ArtistProfile[]>([]);
   const [interests, setInterests] = useState<OfferInterest[]>([]);
@@ -196,6 +198,7 @@ export function OffersAdmin() {
         </p>
       ) : null}
 
+      {canEdit ? (
       <section className="border border-border bg-stage p-6">
         <h2 className="font-display text-3xl">{editingId ? "Editar convocatoria" : "Nueva oferta o comunicado"}</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -256,6 +259,7 @@ export function OffersAdmin() {
         {message ? <p className="mt-3 text-sm text-success">{message}</p> : null}
         {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
       </section>
+      ) : error ? <p className="text-sm text-destructive">{error}</p> : null}
 
       <section className="space-y-6">
         {offers.map((offer) => {
@@ -263,10 +267,12 @@ export function OffersAdmin() {
           return (
             <article key={offer.id} id={`offer-${offer.id}`} className="border border-border bg-stage p-6">
               <OfferDetails offer={offer} />
+              {canEdit ? (
               <div className="mt-4 flex gap-3">
                 <Button variant="luxOutline" onClick={() => startEdit(offer)}>Editar</Button>
                 <Button variant="luxOutline" onClick={() => void deleteOffer(offer)}>Eliminar</Button>
               </div>
+              ) : null}
               <div className="mt-5 border-t border-border pt-4">
                 <p className="text-sm">Interesados: {interested.length}</p>
                 <ul className="mt-2 space-y-1 text-sm text-muted-foreground">

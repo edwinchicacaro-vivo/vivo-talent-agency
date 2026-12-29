@@ -21,9 +21,10 @@ export async function establishRecoverySession() {
 
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type");
-  if (tokenHash && (!type || type === "recovery" || type === "invite")) {
+  if (tokenHash && (!type || type === "recovery" || type === "invite" || type === "email" || type === "magiclink" || type === "signup")) {
+    const otpType = type === "invite" || type === "email" || type === "magiclink" || type === "signup" ? type : "recovery";
     const { error } = await supabase.auth.verifyOtp({
-      type: type === "invite" ? "invite" : "recovery",
+      type: otpType,
       token_hash: tokenHash,
     });
     if (error) return { ok: false, error: error.message };

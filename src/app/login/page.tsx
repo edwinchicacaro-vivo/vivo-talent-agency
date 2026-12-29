@@ -32,7 +32,12 @@ export default function LoginPage() {
     } else {
       const next = new URLSearchParams(window.location.search).get('next')
       const admin = await checkIsAdmin()
-      router.push(admin ? '/admin' : next && next.startsWith('/') ? next : '/perfil')
+      if (admin) {
+        router.push('/admin')
+        setLoading(false)
+        return
+      }
+      router.push(next && next.startsWith('/') && next !== '/admin' ? next : '/perfil')
     }
     setLoading(false)
   }
@@ -83,11 +88,6 @@ export default function LoginPage() {
           <p className="mt-6 text-center text-sm text-muted-foreground">
             {tr("¿No tienes cuenta?", "Don't have an account?")}{' '}
             <Link href="/register" className="text-gold hover:underline">{tr("Regístrate", "Register")}</Link>
-          </p>
-          <p className="mt-3 text-center text-sm">
-            <Link href="/crear-cuenta-equipo" className="text-gold hover:underline">
-              {tr("Crear mi cuenta de equipo", "Create my team account")}
-            </Link>
           </p>
         </div>
       </div>

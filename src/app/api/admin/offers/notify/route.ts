@@ -28,9 +28,9 @@ export async function POST(request: Request) {
     global: { headers: { Authorization: `Bearer ${token}` } },
   });
 
-  const { data: isAdmin, error: adminError } = await supabase.rpc("is_admin");
-  if (adminError || !isAdmin) {
-    return NextResponse.json({ error: "Solo el equipo puede enviar ofertas." }, { status: 403 });
+  const { data: canEdit, error: adminError } = await supabase.rpc("can_edit");
+  if (adminError || !canEdit) {
+    return NextResponse.json({ error: "Solo un editor o superadmin puede enviar ofertas." }, { status: 403 });
   }
 
   const body = (await request.json()) as { offerId?: string };

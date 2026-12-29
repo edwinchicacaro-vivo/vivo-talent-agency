@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { useAdminAccess } from "@/lib/admin-access";
 import {
   DEMO_ARTISTS,
   DEMO_CONTRACTS,
@@ -34,6 +35,7 @@ const emptyContract = {
 };
 
 export function ArtistDetail() {
+  const { canEdit } = useAdminAccess();
   const params = useParams<{ id: string }>();
   const artistId = params.id;
   const [artist, setArtist] = useState<ArtistProfile | null>(null);
@@ -206,6 +208,7 @@ export function ArtistDetail() {
           <h2 className="mt-2 font-display text-4xl">{artistDisplayName(artist)}</h2>
           <p className="mt-2 text-sm text-muted-foreground">{artist.email}</p>
         </div>
+        {canEdit ? (
         <label className="text-sm">
           Estado
           <select
@@ -220,6 +223,9 @@ export function ArtistDetail() {
             ))}
           </select>
         </label>
+        ) : (
+          <p className="text-sm text-muted-foreground">Estado: {ARTIST_STATUS_LABELS[(artist.status as ArtistStatus) || "nuevo"]}</p>
+        )}
       </div>
 
       {message ? <p className="text-sm text-success">{message}</p> : null}
@@ -304,16 +310,20 @@ export function ArtistDetail() {
       <section className="border border-border bg-stage p-6">
         <h3 className="mb-4 font-display text-2xl">Notas internas</h3>
         <p className="mb-4 text-xs text-muted-foreground">Estas notas no son visibles para el artista.</p>
-        <textarea
-          value={noteText}
-          onChange={(event) => setNoteText(event.target.value)}
-          rows={3}
-          className={fieldClass}
-          placeholder="Escribe una nota para el equipo"
-        />
-        <Button className="mt-3" variant="lux" onClick={() => void addNote()}>
-          Guardar nota
-        </Button>
+        {canEdit ? (
+          <>
+            <textarea
+              value={noteText}
+              onChange={(event) => setNoteText(event.target.value)}
+              rows={3}
+              className={fieldClass}
+              placeholder="Escribe una nota para el equipo"
+            />
+            <Button className="mt-3" variant="lux" onClick={() => void addNote()}>
+              Guardar nota
+            </Button>
+          </>
+        ) : null}
         <ul className="mt-6 space-y-4">
           {notes.map((note) => (
             <li key={note.id} className="border-t border-border pt-3 text-sm">
@@ -326,17 +336,21 @@ export function ArtistDetail() {
 
       <section className="border border-border bg-stage p-6">
         <h3 className="mb-4 font-display text-2xl">Contratos</h3>
-        <div className="grid gap-3 md:grid-cols-2">
-          <input className={fieldClass} placeholder="Tipo de contrato" value={contractForm.contract_type} onChange={(e) => setContractForm({ ...contractForm, contract_type: e.target.value })} />
-          <input className={fieldClass} placeholder="Lugar" value={contractForm.place} onChange={(e) => setContractForm({ ...contractForm, place: e.target.value })} />
-          <input className={fieldClass} type="date" value={contractForm.start_date} onChange={(e) => setContractForm({ ...contractForm, start_date: e.target.value })} />
-          <input className={fieldClass} type="date" value={contractForm.end_date} onChange={(e) => setContractForm({ ...contractForm, end_date: e.target.value })} />
-          <input className={fieldClass} type="number" min={0} value={contractForm.alert_days} onChange={(e) => setContractForm({ ...contractForm, alert_days: Number(e.target.value) })} />
-          <input className={fieldClass} placeholder="Notas" value={contractForm.notes} onChange={(e) => setContractForm({ ...contractForm, notes: e.target.value })} />
-        </div>
-        <Button className="mt-4" variant="lux" onClick={() => void saveContract()}>
-          Añadir contrato
-        </Button>
+        {canEdit ? (
+          <>
+            <div className="grid gap-3 md:grid-cols-2">
+              <input className={fieldClass} placeholder="Tipo de contrato" value={contractForm.contract_type} onChange={(e) => setContractForm({ ...contractForm, contract_type: e.target.value })} />
+              <input className={fieldClass} placeholder="Lugar" value={contractForm.place} onChange={(e) => setContractForm({ ...contractForm, place: e.target.value })} />
+              <input className={fieldClass} type="date" value={contractForm.start_date} onChange={(e) => setContractForm({ ...contractForm, start_date: e.target.value })} />
+              <input className={fieldClass} type="date" value={contractForm.end_date} onChange={(e) => setContractForm({ ...contractForm, end_date: e.target.value })} />
+              <input className={fieldClass} type="number" min={0} value={contractForm.alert_days} onChange={(e) => setContractForm({ ...contractForm, alert_days: Number(e.target.value) })} />
+              <input className={fieldClass} placeholder="Notas" value={contractForm.notes} onChange={(e) => setContractForm({ ...contractForm, notes: e.target.value })} />
+            </div>
+            <Button className="mt-4" variant="lux" onClick={() => void saveContract()}>
+              Añadir contrato
+            </Button>
+          </>
+        ) : null}
         <ul className="mt-6 space-y-4">
           {contracts.map((contract) => (
             <li key={contract.id} className="border-t border-border pt-4 text-sm">
@@ -345,6 +359,7 @@ export function ArtistDetail() {
                 {contract.place || "Sin lugar"} · {contract.start_date || "—"} → {contract.end_date || "—"}
               </p>
               {contract.notes ? <p className="mt-1">{contract.notes}</p> : null}
+              {canEdit ? (
               <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                 Días de alerta
                 <input
@@ -355,6 +370,9 @@ export function ArtistDetail() {
                   onChange={(event) => void updateAlertDays(contract, Number(event.target.value) || 0)}
                 />
               </label>
+              ) : (
+                <p className="mt-2 text-xs text-muted-foreground">Días de alerta: {contract.alert_days}</p>
+              )}
             </li>
           ))}
         </ul>

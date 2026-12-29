@@ -30,7 +30,7 @@ export function SiteFooter() {
             <Link href="/postulate" className="text-foreground underline decoration-primary decoration-2 underline-offset-8">
               {tr("Postúlate como artista", "Join the roster")}
             </Link>
-            <Link href="/admin" className={`text-muted-foreground ${link}`}>
+            <Link href="/equipo" className={`text-muted-foreground ${link}`}>
               {tr("Acceso equipo", "Team login")}
             </Link>
           </div>

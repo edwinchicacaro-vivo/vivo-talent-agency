@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useAdminAccess } from "@/lib/admin-access";
 import { daysUntil, isActive, isExpired, isExpiringSoon } from "@/lib/contracts";
 import { DEMO_ARTISTS, DEMO_CONTRACTS, isDemoMode } from "@/lib/demo";
 import { supabase } from "@/lib/supabase/client";
@@ -21,6 +22,7 @@ const emptyForm = {
 };
 
 export function ContractsAdmin() {
+  const { canEdit } = useAdminAccess();
   const [artists, setArtists] = useState<ArtistProfile[]>([]);
   const [contracts, setContracts] = useState<ContractRow[]>([]);
   const [form, setForm] = useState(emptyForm);
@@ -139,10 +141,12 @@ export function ContractsAdmin() {
 
   return (
     <div className="space-y-8">
+      {canEdit ? (
       <div className="flex justify-end">
         <Button variant="lux" onClick={startCreate}>Crear contrato</Button>
       </div>
-      {showForm ? (
+      ) : null}
+      {canEdit && showForm ? (
         <section className="border border-border bg-stage p-6">
           <h2 className="font-display text-3xl">{editingId ? "Editar contrato" : "Crear contrato"}</h2>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -180,9 +184,9 @@ export function ContractsAdmin() {
       ) : null}
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {message ? <p className="text-sm text-success">{message}</p> : null}
-      <ContractTable title="Contratos por vencer" rows={expiring} empty="No hay contratos dentro del plazo de alerta." onEdit={startEdit} badge={expiring.length} />
-      <ContractTable title="Contratos vencidos" rows={expired} empty="No hay contratos vencidos." onEdit={startEdit} />
-      <ContractTable title="Contratos activos" rows={active} empty="No hay contratos activos." onEdit={startEdit} />
+      <ContractTable title="Contratos por vencer" rows={expiring} empty="No hay contratos dentro del plazo de alerta." onEdit={canEdit ? startEdit : undefined} badge={expiring.length} />
+      <ContractTable title="Contratos vencidos" rows={expired} empty="No hay contratos vencidos." onEdit={canEdit ? startEdit : undefined} />
+      <ContractTable title="Contratos activos" rows={active} empty="No hay contratos activos." onEdit={canEdit ? startEdit : undefined} />
     </div>
   );
 }
@@ -197,7 +201,7 @@ function ContractTable({
   title: string;
   rows: ContractRow[];
   empty: string;
-  onEdit: (contract: ContractRow) => void;
+  onEdit?: (contract: ContractRow) => void;
   badge?: number;
 }) {
   return (
@@ -231,7 +235,7 @@ function ContractTable({
                     <td className="px-4 py-3">{formatDateEs(row.start_date) || "—"}</td>
                     <td className="px-4 py-3">{formatDateEs(row.end_date) || "—"}</td>
                     <td className="px-4 py-3">{days === null ? "—" : days < 0 ? `Venció hace ${Math.abs(days)} días` : `${days} días`}</td>
-                    <td className="px-4 py-3"><button type="button" className="text-xs uppercase tracking-[0.16em] text-gold" onClick={() => onEdit(row)}>Editar</button></td>
+                    <td className="px-4 py-3">{onEdit ? <button type="button" className="text-xs uppercase tracking-[0.16em] text-gold" onClick={() => onEdit(row)}>Editar</button> : null}</td>
                   </tr>
                 );
               })}

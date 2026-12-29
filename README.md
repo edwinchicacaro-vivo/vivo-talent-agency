@@ -6,8 +6,10 @@ Sitio de Vivo Talent Agency en Next.js (App Router). El diseño proviene del pro
 
 - `/` — inicio: portada, trayectoria, talento, producciones y contacto
 - `/postulate` — portal de artistas
-- `/acceso` — entrada para artistas nuevos, artistas con perfil y equipo
+- `/acceso` — entrada solo para artistas
 - `/register`, `/login`, `/perfil` — registro, acceso y ficha de artista (Supabase)
+- `/equipo` — acceso del equipo
+- `/equipo/crear-contrasena` — el colaborador elige su contraseña desde el correo de invitación
 - `/recuperar-contrasena`, `/restablecer-contrasena` — recuperación de contraseña
 - `/admin` — panel del equipo: artistas, contratos, ofertas y comunicados
 
@@ -36,11 +38,12 @@ Las migraciones están en `supabase/migrations/`. Aplícalas en el proyecto desp
 3. `20261228233000_admin_panel_feedback.sql`
 4. `20261228234500_team_access.sql`
 5. `20261229001000_team_self_signup.sql`
+6. `20261229003000_team_roles_and_invites.sql`
 
 Después de aplicarlas:
 
 - Confirma que existe el usuario de Auth `director@vivoentretenimiento.co` (ya está creado en el proyecto actual). La migración lo marca como administrador por correo.
-- Si creas otro administrador, inserta su correo en `public.admins`.
+- Un superadmin crea a los demás colaboradores desde la pestaña Equipo. Los roles son `superadmin`, `editor` y `lectura`.
 - El bucket `artist-photos` y `artist-documents` siguen privados; la app usa URLs firmadas.
 - Se crea el bucket público `offer-images` para las imágenes de ofertas.
 

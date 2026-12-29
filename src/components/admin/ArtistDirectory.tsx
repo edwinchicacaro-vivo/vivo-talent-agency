@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { useAdminAccess } from "@/lib/admin-access";
 import { DEMO_ARTISTS, DEMO_CONTRACTS, isDemoMode } from "@/lib/demo";
 import { isActive } from "@/lib/contracts";
 import { signedFileUrl } from "@/lib/storage";
@@ -21,6 +22,7 @@ import {
 } from "@/lib/types";
 
 export function ArtistDirectory() {
+  const { canEdit } = useAdminAccess();
   const [artists, setArtists] = useState<ArtistProfile[]>([]);
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
@@ -118,9 +120,11 @@ export function ArtistDirectory() {
             <Stat key={item.value} label={item.label} value={artists.filter((artist) => artist.main_category === item.value).length} />
           ))}
         </div>
-        <Button asChild variant="lux">
-          <Link href="/admin/artistas/nuevo">Agregar artista</Link>
-        </Button>
+        {canEdit ? (
+          <Button asChild variant="lux">
+            <Link href="/admin/artistas/nuevo">Agregar artista</Link>
+          </Button>
+        ) : null}
       </div>
       <div className="mb-6 grid gap-3 md:grid-cols-4">
         <input
