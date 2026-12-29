@@ -3,14 +3,34 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { LanguageSwitch } from "@/components/site/LanguageSwitch";
 import { VivoLogo } from "@/components/site/VivoLogo";
 import { useLang } from "@/i18n/lang";
-import { checkIsAdmin } from "@/lib/auth";
+import { getTeamProfile, type TeamProfile } from "@/lib/auth";
+import { isDemoMode } from "@/lib/demo";
+import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
+
+function teamRoleLabel(role: TeamProfile["role"]) {
+  if (role === "superadmin") return "Superadministrador";
+  if (role === "editor") return "Editor";
+  return "Solo lectura";
+}
+
+function avatarLetter(profile: TeamProfile) {
+  const source = profile.name?.trim() || profile.email;
+  return source.charAt(0).toUpperCase();
+}
 
 /** Brand lockup: the Vivo script mark with the agency name set as its tag. */
 export function Wordmark({ className, tone = "brand" }: { className?: string; tone?: "brand" | "header" }) {
@@ -40,9 +60,10 @@ const NAV = [
 
 export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists"; coverIndex?: number }) {
   const { tr, l } = useLang();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [team, setTeam] = useState<TeamProfile | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -52,8 +73,32 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
   }, []);
 
   useEffect(() => {
-    void checkIsAdmin().then(setIsAdmin);
+    let cancelled = false;
+    async function loadTeam() {
+      const profile = await getTeamProfile();
+      if (!cancelled) setTeam(profile);
+    }
+    void loadTeam();
+    if (isDemoMode()) {
+      return () => {
+        cancelled = true;
+      };
+    }
+    const { data } = supabase.auth.onAuthStateChange(() => {
+      void loadTeam();
+    });
+    return () => {
+      cancelled = true;
+      data.subscription.unsubscribe();
+    };
   }, []);
+
+  async function signOutTeam() {
+    setOpen(false);
+    if (!isDemoMode()) await supabase.auth.signOut();
+    setTeam(null);
+    router.push("/");
+  }
 
   const solid = page !== "home" || scrolled || open;
   const navLink = "whitespace-nowrap text-[0.58rem] uppercase tracking-[0.12em] text-foreground/80 transition-colors hover:text-foreground xl:text-[0.64rem] xl:tracking-[0.16em] 2xl:text-[0.68rem] 2xl:tracking-[0.2em]";
@@ -97,14 +142,36 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
 
         <div className="flex min-w-0 items-center gap-1 sm:gap-3">
           <LanguageSwitch className="lg:min-h-8" />
-          {isAdmin ? (
-            <Link href="/admin" className={navLink}>
-              Admin
-            </Link>
-          ) : null}
-          <Button asChild variant="brand" size="sm" className="h-8 shrink-0 px-2.5 text-[0.6rem] tracking-[0.12em] sm:px-4 sm:text-[0.65rem] sm:tracking-[0.24em]">
-            <Link href="/acceso">{tr("Acceder", "Account access")}</Link>
-          </Button>
+          {team ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground"
+                  aria-label={tr("Cuenta del equipo", "Team account")}
+                >
+                  {avatarLetter(team)}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64 rounded-none border-border bg-stage p-3 text-foreground">
+                <div className="px-2 pb-3">
+                  <p className="text-sm text-foreground">{team.name?.trim() || team.email}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{team.email}</p>
+                  <p className="mt-2 text-xs uppercase tracking-[0.16em] text-primary">{teamRoleLabel(team.role)}</p>
+                </div>
+                <DropdownMenuItem asChild className="cursor-pointer rounded-none px-2 py-2 text-sm">
+                  <Link href="/admin">{tr("Ir al panel", "Go to the panel")}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer rounded-none px-2 py-2 text-sm" onSelect={() => void signOutTeam()}>
+                  {tr("Cerrar sesión", "Sign out")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button asChild variant="brand" size="sm" className="h-8 shrink-0 px-2.5 text-[0.6rem] tracking-[0.12em] sm:px-4 sm:text-[0.65rem] sm:tracking-[0.24em]">
+              <Link href="/acceso">{tr("Acceder", "Account access")}</Link>
+            </Button>
+          )}
           <button
             type="button"
             className="inline-flex size-10 items-center justify-center text-foreground lg:hidden"
@@ -127,19 +194,26 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
                 </Link>
               </li>
             ))}
-            {isAdmin ? (
-              <li>
-                <Link href="/admin" onClick={() => setOpen(false)} className="block font-display text-[1.85rem] leading-tight sm:text-3xl">
-                  Admin
-                </Link>
-              </li>
-            ) : null}
           </ul>
-          <Button asChild variant="brand" size="xl" className="mt-8 w-full">
-            <Link href="/acceso" onClick={() => setOpen(false)}>
-              {tr("Acceder", "Account access")}
-            </Link>
-          </Button>
+          {team ? (
+            <div className="mt-8 border-t border-border pt-6">
+              <p className="text-base text-foreground">{team.name?.trim() || team.email}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{team.email}</p>
+              <p className="mt-2 text-xs uppercase tracking-[0.16em] text-primary">{teamRoleLabel(team.role)}</p>
+              <Link href="/admin" onClick={() => setOpen(false)} className="mt-5 block text-sm uppercase tracking-[0.16em] text-foreground">
+                {tr("Ir al panel", "Go to the panel")}
+              </Link>
+              <button type="button" onClick={() => void signOutTeam()} className="mt-4 block text-sm uppercase tracking-[0.16em] text-foreground">
+                {tr("Cerrar sesión", "Sign out")}
+              </button>
+            </div>
+          ) : (
+            <Button asChild variant="brand" size="xl" className="mt-8 w-full">
+              <Link href="/acceso" onClick={() => setOpen(false)}>
+                {tr("Acceder", "Account access")}
+              </Link>
+            </Button>
+          )}
         </nav>
       ) : null}
     </header>
