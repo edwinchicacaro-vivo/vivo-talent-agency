@@ -4,6 +4,8 @@ const dict: Record<string, string> = {
   "Talento": "아티스트",
   "Producciones": "프로덕션",
   "Contacto": "연락처",
+  "Audiciones": "오디션",
+  "Información general": "일반 문의",
   "Artistas": "아티스트 지원",
   "Artista": "아티스트",
   "Acceder": "로그인",

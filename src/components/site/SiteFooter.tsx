@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { Wordmark } from "@/components/site/SiteHeader";
+import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { useLang } from "@/i18n/lang";
 
 export function SiteFooter() {
@@ -40,17 +41,26 @@ export function SiteFooter() {
           <h2 className="eyebrow !text-primary-vivid">{tr("Contacto", "Contact")}</h2>
           <ul className="mt-6 space-y-4 text-sm text-foreground/80">
             <li>{contact.cityLine}</li>
-            <li className="flex flex-col gap-1">
-              {contact.phones.map((p) => (
-                <a key={p.href} href={p.href} className={link}>
-                  {p.label}
-                </a>
+            <li className="flex flex-col gap-3">
+              {contact.phones.map((phone) => (
+                <div key={phone.href} className="flex items-center gap-2">
+                  <a href={phone.href} className={link}>
+                    <span className="block text-[0.68rem] uppercase tracking-[0.16em] text-muted-foreground">
+                      {tr(phone.labelEs, phone.labelEn)}
+                    </span>
+                    {phone.display}
+                  </a>
+                  <a
+                    href={phone.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`WhatsApp ${tr(phone.labelEs, phone.labelEn)}`}
+                    className={`inline-flex size-8 items-center justify-center ${link}`}
+                  >
+                    <WhatsAppIcon className="size-4" />
+                  </a>
+                </div>
               ))}
-            </li>
-            <li>
-              <a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className={link}>
-                WhatsApp
-              </a>
             </li>
             <li className="flex flex-col gap-1">
               {contact.emails.map((email) => (

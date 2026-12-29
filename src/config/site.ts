@@ -13,8 +13,20 @@ export const siteConfig = {
     addressLine: "San Fernando, Calle 5 B5 # 36-94",
     cityLine: "Santiago de Cali, Colombia",
     phones: [
-      { label: "+57 300 601 2736", href: "tel:+573006012736" },
-      { label: "+57 318 775 2294", href: "tel:+573187752294" },
+      {
+        labelEs: "Audiciones",
+        labelEn: "Auditions",
+        display: "+57 300 601 2736",
+        href: "tel:+573006012736",
+        whatsappUrl: "https://wa.me/573006012736",
+      },
+      {
+        labelEs: "Información general",
+        labelEn: "General information",
+        display: "+57 318 775 2294",
+        href: "tel:+573187752294",
+        whatsappUrl: "https://wa.me/573187752294",
+      },
     ],
     whatsappUrl: "https://wa.me/573006012736",
     emails: ["audiciones@vivoentretenimiento.co", "paola.araque@vivoentretenimiento.co"],
