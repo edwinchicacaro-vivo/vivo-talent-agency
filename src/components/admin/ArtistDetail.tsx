@@ -87,6 +87,7 @@ export function ArtistDetail() {
       setContracts(DEMO_CONTRACTS.filter((item) => item.artist_id === artistId));
       setRoster(DEMO_ARTISTS);
       setGroup(demoAdminGroup(artistId));
+      setDocLinks(found?.cv_url ? { cv: "/demo/cv-lucia.pdf" } : {});
       setLoading(false);
       return;
     }

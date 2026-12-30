@@ -127,10 +127,28 @@ html[data-work-theme="light"] ::placeholder {
 }
 
 html[data-work-theme="light"] header {
-  background-color: #ffffff;
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
 }
 
-html[data-work-theme="light"] header a[aria-label="Vivo Talent Agency"] {
+html[data-work-theme="light"] header a,
+html[data-work-theme="light"] header button,
+html[data-work-theme="light"] header nav,
+html[data-work-theme="light"] header p {
+  color: #ffffff;
+}
+
+html[data-work-theme="light"] header .decoration-primary {
+  text-decoration-color: #ffffff;
+}
+
+html[data-work-theme="light"] header [data-account-avatar] {
+  background-color: #ffffff;
+  color: var(--primary);
+}
+
+html[data-work-theme="light"] .profile-title {
   color: var(--primary);
 }
 

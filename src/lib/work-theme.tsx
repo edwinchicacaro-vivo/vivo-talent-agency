@@ -96,7 +96,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label="Cambiar tema"
       title="Cambiar tema"
       className={cn(
-        "inline-flex size-9 shrink-0 items-center justify-center border border-border text-foreground transition-colors hover:border-primary hover:text-primary",
+        "inline-flex size-9 shrink-0 items-center justify-center border border-black bg-black text-white transition-colors hover:bg-black hover:text-white",
         className,
       )}
     >

@@ -200,6 +200,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
+                  data-account-avatar=""
                   className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground"
                   aria-label={tr("Cuenta del equipo", "Team account")}
                 >
@@ -226,6 +227,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
+                  data-account-avatar=""
                   className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground"
                   aria-label={tr("Cuenta del artista", "Artist account")}
                 >

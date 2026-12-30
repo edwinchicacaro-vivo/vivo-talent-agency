@@ -77,6 +77,7 @@ function PerfilContent() {
   const [documents, setDocuments] = useState<ArtistDocument[]>([]);
   const [photoItems, setPhotoItems] = useState<PhotoItem[]>([]);
   const [cvMeta, setCvMeta] = useState<{ name: string; size: number | null; progress: number | null } | null>(null);
+  const [cvHref, setCvHref] = useState<string | null>(null);
   const [offers, setOffers] = useState<Offer[]>([]);
   const [interested, setInterested] = useState<Record<string, boolean>>({});
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -121,8 +122,11 @@ function PerfilContent() {
     );
     if (nextProfile.cv_url) {
       setCvMeta({ name: fileLabel(nextProfile.cv_url), size: null, progress: null });
+      if (isDemoMode()) setCvHref("/demo/cv-lucia.pdf");
+      else setCvHref(await signedFileUrl("artist-documents", nextProfile.cv_url));
     } else {
       setCvMeta(null);
+      setCvHref(null);
     }
     void nextDocs;
   }
@@ -599,6 +603,7 @@ function PerfilContent() {
             profile={profile}
             photos={photoItems.map((item) => item.preview)}
             documents={documents}
+            cvHref={cvHref}
             onOpenCv={() => void openDocument(profile.cv_url)}
             onEdit={() => router.push("/perfil?editar=1")}
             editLabel={tr("Editar perfil", "Edit profile")}
