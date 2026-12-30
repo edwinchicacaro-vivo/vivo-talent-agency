@@ -2,7 +2,15 @@
 
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { isDemoMode } from "@/lib/demo";
-import { SITE_FIELD_MAP, SITE_FIELDS, type SiteField } from "@/lib/site-content-catalog";
+import {
+  SITE_FIELD_MAP,
+  SITE_FIELDS,
+  SITE_GALLERIES,
+  SITE_GALLERY_MAP,
+  parseGallery,
+  type GalleryPhoto,
+  type SiteField,
+} from "@/lib/site-content-catalog";
 import { supabase } from "@/lib/supabase/client";
 
 export const DEMO_SITE_CONTENT_KEY = "vivo-site-content";
@@ -19,6 +27,7 @@ type SiteContentValue = {
   field: (key: string) => SiteField;
   text: (key: string) => { es: string; en: string };
   image: (key: string) => string;
+  gallery: (key: string) => GalleryPhoto[];
   rows: Record<string, SiteContentRow>;
   reload: () => Promise<void>;
 };
@@ -32,12 +41,16 @@ const Ctx = createContext<SiteContentValue | null>(null);
 const listeners = new Set<() => void>();
 
 function defaults(): Record<string, SiteContentRow> {
-  return Object.fromEntries(
-    SITE_FIELDS.map((field) => [
+  return Object.fromEntries([
+    ...SITE_FIELDS.map((field) => [
       field.key,
       { key: field.key, value_es: field.es, value_en: field.en, image_url: field.image ?? null },
     ]),
-  );
+    ...SITE_GALLERIES.map((gallery) => [
+      gallery.key,
+      { key: gallery.key, value_es: JSON.stringify(gallery.photos), value_en: null, image_url: null },
+    ]),
+  ]);
 }
 
 const SERVER_SNAPSHOT: Snapshot = { ready: false, rows: defaults() };
@@ -66,7 +79,7 @@ async function fetchLiveRows(): Promise<Record<string, SiteContentRow>> {
   const { data, error } = await supabase.from("site_content").select("key, value_es, value_en, image_url");
   if (error || !data) return base;
   for (const row of data as SiteContentRow[]) {
-    if (!SITE_FIELD_MAP.has(row.key)) continue;
+    if (!SITE_FIELD_MAP.has(row.key) && !SITE_GALLERY_MAP.has(row.key)) continue;
     base[row.key] = {
       key: row.key,
       value_es: row.value_es,
@@ -134,6 +147,10 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
         const fallback = field(key);
         return current.rows[key]?.image_url || fallback.image || "";
       },
+      gallery(key) {
+        const fallback = SITE_GALLERY_MAP.get(key)?.photos ?? [];
+        return parseGallery(current.rows[key]?.value_es, fallback);
+      },
     };
   }, [current]);
 
@@ -159,6 +176,9 @@ export function useSiteContent() {
       },
       image(key: string) {
         return SITE_FIELD_MAP.get(key)?.image ?? "";
+      },
+      gallery(key: string) {
+        return SITE_GALLERY_MAP.get(key)?.photos ?? [];
       },
     } satisfies SiteContentValue;
   }

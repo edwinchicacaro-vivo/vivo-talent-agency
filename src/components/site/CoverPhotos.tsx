@@ -3,7 +3,6 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { siteConfig } from "@/config/site";
 import { useLang } from "@/i18n/lang";
 import { useSiteContent } from "@/lib/site-content";
 import { siteImageUnoptimized } from "@/lib/site-image";
@@ -26,12 +25,10 @@ function subscribeMounted() {
 /** Home cover: photographs that fade into one another, with controls to stop or step through them. */
 export function CoverPhotos({ onActiveChange }: { onActiveChange?: (index: number) => void }) {
   const { tr, l } = useLang();
-  const { image, text } = useSiteContent();
-  const slides = siteConfig.images.cover.map((slide, index) => ({
+  const { gallery } = useSiteContent();
+  const slides = gallery("hero.covers").map((slide) => ({
     ...slide,
-    src: image(`hero.cover.${index + 1}`) || slide.src,
-    es: text(`hero.cover.${index + 1}`).es,
-    en: text(`hero.cover.${index + 1}`).en,
+    fit: "cover" as const,
   }));
   const [{ active, previous }, setSlide] = useState<{ active: number; previous: number | null }>({ active: 0, previous: null });
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
@@ -81,9 +78,9 @@ export function CoverPhotos({ onActiveChange }: { onActiveChange?: (index: numbe
                 className={cn("cover-img object-cover", isMoving && "cover-drift")}
                 style={{
                   "--cover-pos": slide.position,
-                  "--cover-pos-mobile": "mobilePosition" in slide ? slide.mobilePosition : slide.position,
-                  "--cover-y-mobile": "mobileOffsetY" in slide ? slide.mobileOffsetY : "0%",
-                  "--cover-y-desktop": "desktopOffsetY" in slide ? slide.desktopOffsetY : "0%",
+                  "--cover-pos-mobile": slide.mobilePosition ?? slide.position,
+                  "--cover-y-mobile": slide.mobileOffsetY ?? "0%",
+                  "--cover-y-desktop": "0%",
                   animationPlayState: playing ? "running" : "paused",
                 } as CSSProperties}
               />

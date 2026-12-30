@@ -20,7 +20,6 @@ import { DEMO_ARTIST_SESSION, isDemoMode } from "@/lib/demo";
 import { ThemeMenuItem, ThemeToggle } from "@/lib/work-theme";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { siteConfig } from "@/config/site";
 import { useSiteContent } from "@/lib/site-content";
 import { siteImageUnoptimized } from "@/lib/site-image";
 
@@ -68,11 +67,8 @@ const NAV = [
 
 export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists"; coverIndex?: number }) {
   const { tr, l } = useLang();
-  const { text, image } = useSiteContent();
-  const coverSlides = siteConfig.images.cover.map((slide, index) => ({
-    ...slide,
-    src: image(`hero.cover.${index + 1}`) || slide.src,
-  }));
+  const { text, gallery } = useSiteContent();
+  const coverSlides = gallery("hero.covers");
   const router = useRouter();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);

@@ -134,7 +134,7 @@ function TrackRecord() {
 
 function Talent() {
   const { l } = useLang();
-  const { text, image } = useSiteContent();
+  const { text, image, gallery } = useSiteContent();
   const categories = CATEGORIES.filter((cat) =>
     ["dancers", "musicians", "acrobats", "technicians"].includes(cat.value),
   ).map((cat) => {
@@ -161,15 +161,22 @@ function Talent() {
         </div>
 
         <div className="mt-16 grid grid-cols-2 items-stretch gap-x-4 gap-y-12 sm:gap-x-6 lg:mt-10 lg:grid-cols-4 lg:gap-x-4 lg:gap-y-8 xl:gap-x-5 2xl:mt-16 2xl:gap-x-6">
-          {categories.map((cat, index) => (
+          {categories.map((cat, index) => {
+            const detail = siteConfig.images.talentDetails[cat.value];
+            const editedGallery = gallery(`talent.gallery.${cat.value}`);
+            return (
             <TalentCard
               key={cat.value}
               category={cat}
               index={index}
-              detailImage={siteConfig.images.talentDetails[cat.value]}
+              detailImage={{
+                ...detail,
+                collage: editedGallery.length ? editedGallery : "collage" in detail ? detail.collage : undefined,
+              }}
               coverSrc={image(`talent.img.${cat.value}`)}
             />
-          ))}
+            );
+          })}
         </div>
         <div data-testid="talent-section-request" className="mt-10 flex flex-col items-center gap-6 sm:mt-12 lg:mt-10 lg:flex-row lg:items-center lg:justify-between lg:gap-10 2xl:mt-14">
           <p className="max-w-2xl text-center text-base leading-relaxed text-muted-foreground lg:max-w-[60%] lg:text-left">

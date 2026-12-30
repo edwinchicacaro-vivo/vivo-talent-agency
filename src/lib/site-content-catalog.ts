@@ -335,6 +335,134 @@ export const SITE_PAGES = [
   { id: CONTACT, label: CONTACT_LABEL, href: "/#contacto" },
 ] as const;
 
+export type GalleryFocus = "original" | "arriba" | "centro" | "abajo";
+
+export type GalleryPhoto = {
+  id: string;
+  src: string;
+  es: string;
+  en: string;
+  position: string;
+  mobilePosition?: string;
+  width: number;
+  height: number;
+  focus: GalleryFocus;
+  mobileOffsetY?: string;
+};
+
+export type SiteGallery = {
+  key: string;
+  page: string;
+  section: string;
+  sectionLabel: string;
+  label: string;
+  recommended: string;
+  maxEdge: number;
+  photos: GalleryPhoto[];
+};
+
+export const FOCUS_POSITION: Record<Exclude<GalleryFocus, "original">, string> = {
+  arriba: "50% 18%",
+  centro: "50% 50%",
+  abajo: "50% 82%",
+};
+
+function galleryPhoto(
+  id: string,
+  src: string,
+  es: string,
+  en: string,
+  position: string,
+  width: number,
+  height: number,
+  mobilePosition?: string,
+  mobileOffsetY?: string,
+): GalleryPhoto {
+  return { id, src, es, en, position, mobilePosition, width, height, focus: "original", mobileOffsetY };
+}
+
+const TALENT_GALLERIES: { key: string; label: string; category: "dancers" | "musicians" | "acrobats" }[] = [
+  { key: "talent.gallery.dancers", label: "Galería de bailarines", category: "dancers" },
+  { key: "talent.gallery.musicians", label: "Galería de músicos y cantantes", category: "musicians" },
+  { key: "talent.gallery.acrobats", label: "Galería de acróbatas", category: "acrobats" },
+];
+
+export const SITE_GALLERIES: SiteGallery[] = [
+  {
+    key: "hero.covers",
+    page: HOME,
+    section: "hero",
+    sectionLabel: "Portada",
+    label: "Fotos de portada",
+    recommended: "1920 × 1280 px, horizontal",
+    maxEdge: 1920,
+    photos: siteConfig.images.cover.map((slide, index) =>
+      galleryPhoto(
+        `cover-${index + 1}`,
+        slide.src,
+        slide.es,
+        slide.en,
+        slide.position,
+        slide.width,
+        slide.height,
+        "mobilePosition" in slide ? slide.mobilePosition : undefined,
+        "mobileOffsetY" in slide ? slide.mobileOffsetY : undefined,
+      ),
+    ),
+  },
+  ...TALENT_GALLERIES.map((gallery) => {
+    const detail = siteConfig.images.talentDetails[gallery.category];
+    const collage = "collage" in detail ? detail.collage ?? [] : [];
+    return {
+      key: gallery.key,
+      page: HOME,
+      section: "talent",
+      sectionLabel: "Talento",
+      label: gallery.label,
+      recommended: "1600 × 1200 px",
+      maxEdge: 1920,
+      photos: collage.map((photo, index) =>
+        galleryPhoto(
+          `${gallery.category}-${index + 1}`,
+          photo.src,
+          photo.es,
+          photo.en,
+          photo.position,
+          photo.width,
+          photo.height,
+          photo.mobilePosition,
+        ),
+      ),
+    };
+  }),
+];
+
+export const SITE_GALLERY_MAP = new Map(SITE_GALLERIES.map((gallery) => [gallery.key, gallery]));
+
+export function parseGallery(raw: string | null | undefined, fallback: GalleryPhoto[]): GalleryPhoto[] {
+  if (!raw?.trim()) return fallback;
+  try {
+    const parsed = JSON.parse(raw) as GalleryPhoto[];
+    if (!Array.isArray(parsed) || parsed.length === 0) return fallback;
+    return parsed
+      .filter((photo) => photo && typeof photo.src === "string" && photo.src)
+      .map((photo, index) => ({
+        id: photo.id || `photo-${index + 1}`,
+        src: photo.src,
+        es: photo.es || "",
+        en: photo.en || "",
+        position: photo.focus && photo.focus !== "original" ? FOCUS_POSITION[photo.focus] : photo.position || "50% 50%",
+        mobilePosition: photo.mobilePosition,
+        width: photo.width || 1600,
+        height: photo.height || 1200,
+        focus: photo.focus || "original",
+        mobileOffsetY: photo.mobileOffsetY,
+      }));
+  } catch {
+    return fallback;
+  }
+}
+
 export function phoneLinks(display: string) {
   const digits = display.replace(/\D/g, "");
   return {
