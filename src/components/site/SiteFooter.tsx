@@ -50,6 +50,7 @@ export function SiteFooter() {
           <h2 className="eyebrow !text-primary-vivid">{l(text("contact.heading"))}</h2>
           <ul className="mt-6 space-y-4 text-sm text-foreground/80">
             <li>{l(text("contact.city"))}</li>
+            <li>{l(text("contact.city_panama"))}</li>
             <li className="flex flex-col gap-3">
               {phones.map((phone) => (
                 <div key={phone.href} className="flex items-center gap-2">
@@ -99,7 +100,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border px-5 py-6 text-center text-[0.65rem] uppercase tracking-[0.24em] text-muted-foreground">
-        © {siteConfig.name} · {text("contact.city").es}
+        © {siteConfig.name} · {text("contact.city").es} · {text("contact.city_panama").es}
       </div>
     </footer>
   );

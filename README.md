@@ -45,6 +45,7 @@ Migraciones aditivas de esta entrega (se pueden aplicar en vivo):
 
 - `20261230230000_legal_consent.sql`
 - `20261230231000_fk_indexes.sql`
+- `20261230235000_contact_city_panama.sql`
 
 Pendientes al merge, porque restringen permisos o límites del almacenamiento actual:
 
