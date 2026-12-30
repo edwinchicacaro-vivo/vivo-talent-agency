@@ -156,8 +156,10 @@ export default function RegisterPage() {
               if (field.id === "register_email") {
                 return (
                   <div key={field.id}>
-                    <label className="mb-1 block text-sm text-foreground/80">{label}</label>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className={fieldClass} />
+                    <label className="mb-1 block text-sm text-foreground/80">
+                      {label}
+                      <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className={`${fieldClass} mt-1`} />
+                    </label>
                     {help ? <span className="mt-1 block text-xs text-muted-foreground">{help}</span> : null}
                   </div>
                 );
@@ -166,13 +168,17 @@ export default function RegisterPage() {
                 return (
                   <div key={field.id} className="space-y-4">
                     <div>
-                      <label className="mb-1 block text-sm text-foreground/80">{label}</label>
-                      <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} className={fieldClass} />
+                      <label className="mb-1 block text-sm text-foreground/80">
+                        {label}
+                        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} className={`${fieldClass} mt-1`} />
+                      </label>
                       {help ? <span className="mt-1 block text-xs text-muted-foreground">{help}</span> : null}
                     </div>
                     <div>
-                      <label className="mb-1 block text-sm text-foreground/80">{tr("Confirmar contraseña", "Confirm password")}</label>
-                      <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} className={fieldClass} />
+                      <label className="mb-1 block text-sm text-foreground/80">
+                        {tr("Confirmar contraseña", "Confirm password")}
+                        <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={8} className={`${fieldClass} mt-1`} />
+                      </label>
                     </div>
                   </div>
                 );
@@ -180,8 +186,10 @@ export default function RegisterPage() {
               if (field.id === "register_first_name") {
                 return (
                   <div key={field.id}>
-                    <label className="mb-1 block text-sm text-foreground/80">{label}</label>
-                    <input value={firstName} onChange={(e) => setFirstName(e.target.value)} required className={fieldClass} />
+                    <label className="mb-1 block text-sm text-foreground/80">
+                      {label}
+                      <input value={firstName} onChange={(e) => setFirstName(e.target.value)} required className={`${fieldClass} mt-1`} />
+                    </label>
                     {help ? <span className="mt-1 block text-xs text-muted-foreground">{help}</span> : null}
                   </div>
                 );
@@ -189,8 +197,10 @@ export default function RegisterPage() {
               if (field.id === "register_last_name") {
                 return (
                   <div key={field.id}>
-                    <label className="mb-1 block text-sm text-foreground/80">{label}</label>
-                    <input value={lastName} onChange={(e) => setLastName(e.target.value)} required className={fieldClass} />
+                    <label className="mb-1 block text-sm text-foreground/80">
+                      {label}
+                      <input value={lastName} onChange={(e) => setLastName(e.target.value)} required className={`${fieldClass} mt-1`} />
+                    </label>
                     {help ? <span className="mt-1 block text-xs text-muted-foreground">{help}</span> : null}
                   </div>
                 );
