@@ -150,6 +150,13 @@ html[data-work-theme="light"] header [data-account-avatar] {
   color: var(--primary);
 }
 
+html[data-work-theme="light"] header button[aria-label="Cambiar tema"],
+html[data-work-theme="light"] header button[aria-label="Cambiar tema"]:hover {
+  border-color: #ffffff;
+  color: #ffffff;
+  background-color: transparent;
+}
+
 html[data-work-theme="light"] .profile-title {
   color: var(--primary);
 }
