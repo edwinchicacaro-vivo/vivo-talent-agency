@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 85, 90],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "xkqpctkmobepnbtejekm.supabase.co",
+        pathname: "/storage/v1/object/public/site-images/**",
+      },
+    ],
   },
   turbopack: {
     rules: {

@@ -20,7 +20,8 @@ import { DEMO_ARTIST_SESSION, isDemoMode } from "@/lib/demo";
 import { ThemeMenuItem, ThemeToggle } from "@/lib/work-theme";
 import { supabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { siteConfig } from "@/config/site";
+import { useSiteContent } from "@/lib/site-content";
+import { siteImageUnoptimized } from "@/lib/site-image";
 
 function teamRoleLabel(role: TeamProfile["role"]) {
   if (role === "superadmin") return "Superadministrador";
@@ -57,15 +58,17 @@ export function Wordmark({ className, tone = "brand" }: { className?: string; to
 }
 
 const NAV = [
-  { href: "/#trayectoria", es: "Quiénes somos", en: "About us" },
-  { href: "/#talento", es: "Talento", en: "Talent" },
-  { href: "/#producciones", es: "Producciones", en: "Productions" },
-  { href: "/postulate", es: "Postúlate como artista", en: "Join the roster" },
-  { href: "/#contacto", es: "Contacto", en: "Contact" },
+  { href: "/#trayectoria", key: "nav.about" },
+  { href: "/#talento", key: "nav.talent" },
+  { href: "/#producciones", key: "nav.productions" },
+  { href: "/postulate", key: "nav.apply" },
+  { href: "/#contacto", key: "nav.contact" },
 ] as const;
 
 export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists"; coverIndex?: number }) {
   const { tr, l } = useLang();
+  const { text, gallery } = useSiteContent();
+  const coverSlides = gallery("hero.covers");
   const router = useRouter();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -164,14 +167,15 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
     >
       {page === "home" && scrolled && !open ? (
         <div aria-hidden="true" data-testid="menu-photo" className="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
-          {siteConfig.images.cover.map((slide, index) => (
+          {coverSlides.map((slide, index) => (
             <Image
-              key={slide.src}
+              key={`${slide.src}-${index}`}
               src={slide.src}
               alt=""
               fill
               sizes="192vw"
               quality={90}
+              unoptimized={siteImageUnoptimized(slide.src)}
               className={cn("object-cover transition-opacity duration-[1800ms]", coverIndex === index ? "opacity-100" : "opacity-0")}
               style={{ objectPosition: slide.position }}
             />
@@ -187,7 +191,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
         <nav className="hidden items-center gap-3 lg:flex xl:gap-4 2xl:gap-6" aria-label={tr("Principal", "Main")}>
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} className={navLink}>
-              {l(item)}
+              {l(text(item.key))}
             </Link>
           ))}
         </nav>
@@ -273,7 +277,7 @@ export function SiteHeader({ page, coverIndex = 0 }: { page: "home" | "artists";
             {NAV.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={() => setOpen(false)} className="block font-display text-[1.85rem] leading-tight sm:text-3xl">
-                  {l(item)}
+                  {l(text(item.key))}
                 </Link>
               </li>
             ))}
