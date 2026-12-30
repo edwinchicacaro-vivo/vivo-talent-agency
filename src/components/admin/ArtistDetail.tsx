@@ -5,6 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/artist/DatePicker";
 import { ProfileView } from "@/components/artist/ProfileView";
+import { HiddenFieldsPanel } from "@/components/artist/HiddenFieldsPanel";
+import { DEFAULT_FORM_CONFIG, type ArtistFormConfig } from "@/lib/artist-form-config";
+import { loadArtistFormConfig } from "@/lib/artist-form-store";
 import { GroupSummary } from "@/components/artist/GroupPanel";
 import { demoAdminGroup, demoLinkArtists, demoRenameGroup, demoTransferLeader, demoUnlinkMember } from "@/lib/demo-groups";
 import type { GroupMembership, GroupType } from "@/lib/groups";
@@ -58,6 +61,7 @@ export function ArtistDetail() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [formConfig, setFormConfig] = useState<ArtistFormConfig>(DEFAULT_FORM_CONFIG);
   const [group, setGroup] = useState<GroupMembership | null>(null);
   const [roster, setRoster] = useState<ArtistProfile[]>([]);
   const [linkType, setLinkType] = useState<GroupType>("pareja");
@@ -88,6 +92,7 @@ export function ArtistDetail() {
       setRoster(DEMO_ARTISTS);
       setGroup(demoAdminGroup(artistId));
       setDocLinks(found?.cv_url ? { cv: "/demo/cv-lucia.pdf" } : {});
+      setFormConfig(await loadArtistFormConfig());
       setLoading(false);
       return;
     }
@@ -127,6 +132,7 @@ export function ArtistDetail() {
     setRoster((rosterRows ?? []) as ArtistProfile[]);
     setNotes((noteRows ?? []) as AdminNote[]);
     setContracts((contractRows ?? []) as Contract[]);
+    setFormConfig(await loadArtistFormConfig());
     setLoading(false);
   }
 
@@ -299,7 +305,10 @@ export function ArtistDetail() {
         photos={photos}
         documents={documents}
         cvHref={docLinks.cv}
+        formConfig={formConfig}
       />
+
+      <HiddenFieldsPanel profile={artist} config={formConfig} />
 
       <section className="border border-border bg-stage p-6">
         <h3 className="mb-4 font-display text-2xl">Pareja / Grupo</h3>

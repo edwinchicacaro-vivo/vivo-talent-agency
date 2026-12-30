@@ -6,6 +6,17 @@ import { DatePicker } from "@/components/artist/DatePicker";
 import { PhoneField } from "@/components/artist/PhoneField";
 import { SpecialtyFields } from "@/components/artist/SpecialtyFields";
 import { UnsavedGuard } from "@/components/artist/UnsavedGuard";
+import { CustomFieldInputs } from "@/components/artist/CustomFieldInputs";
+import { HiddenFieldsPanel } from "@/components/artist/HiddenFieldsPanel";
+import {
+  DEFAULT_FORM_CONFIG,
+  asCustomAnswers,
+  fieldLabel,
+  isFieldVisible,
+  type ArtistFormConfig,
+  type CustomFieldValue,
+} from "@/lib/artist-form-config";
+import { loadArtistFormConfig, writeDemoCustomFields } from "@/lib/artist-form-store";
 import { useAdminAccess } from "@/lib/admin-access";
 import { normalizeProfile, profilePayload } from "@/lib/artist-ficha";
 import { DEMO_ARTISTS, isDemoMode } from "@/lib/demo";
@@ -26,6 +37,7 @@ export function AdminArtistEditor() {
   const [saved, setSaved] = useState<ArtistProfile | null>(null);
   const [error, setError] = useState("");
   const [leaveOpen, setLeaveOpen] = useState(false);
+  const [formConfig, setFormConfig] = useState<ArtistFormConfig>(DEFAULT_FORM_CONFIG);
   const fieldClass = "w-full border border-input bg-background px-3 py-2 text-sm text-foreground";
   const dirty = Boolean(profile && saved && JSON.stringify(profilePayload(profile)) !== JSON.stringify(profilePayload(saved)));
 
@@ -38,6 +50,7 @@ export function AdminArtistEditor() {
           setProfile(next);
           setSaved(next);
         }
+        setFormConfig(await loadArtistFormConfig());
         return;
       }
       const { data, error: loadError } = await supabase.from("artist_profiles").select("*").eq("id", params.id).single();
@@ -48,6 +61,7 @@ export function AdminArtistEditor() {
       const next = normalizeProfile(data as ArtistProfile);
       setProfile(next);
       setSaved(next);
+      setFormConfig(await loadArtistFormConfig());
     }
     void load();
   }, [params.id]);
@@ -58,6 +72,9 @@ export function AdminArtistEditor() {
 
   async function save() {
     if (!profile) return;
+    if (isDemoMode()) {
+      writeDemoCustomFields(profile.id, profile.custom_fields ?? {});
+    }
     if (!isDemoMode()) {
       const { error: saveError } = await supabase.from("artist_profiles").update(profilePayload(profile)).eq("id", profile.id);
       if (saveError) {
@@ -81,10 +98,10 @@ export function AdminArtistEditor() {
         <p className="mt-2 text-sm text-muted-foreground">{legalName(profile)}</p>
       </div>
       <section className="grid gap-4 border border-border bg-stage p-6 md:grid-cols-2">
-        <label className="text-sm">Nombres<input className={`${fieldClass} mt-1`} value={profile.first_name || ""} onChange={(e) => update("first_name", e.target.value)} /></label>
-        <label className="text-sm">Apellidos<input className={`${fieldClass} mt-1`} value={profile.last_name || ""} onChange={(e) => update("last_name", e.target.value)} /></label>
-        <label className="text-sm">Nombre artístico<input className={`${fieldClass} mt-1`} value={profile.artistic_name || ""} onChange={(e) => update("artistic_name", e.target.value)} /></label>
-        <DatePicker label="Fecha de nacimiento" value={profile.birth_date?.slice(0, 10) || ""} onChange={(value) => update("birth_date", value)} className={fieldClass} />
+        <label className="text-sm">{fieldLabel(formConfig.fields.find((item) => item.id === "first_name")!, (es) => es)}<input className={`${fieldClass} mt-1`} value={profile.first_name || ""} onChange={(e) => update("first_name", e.target.value)} /></label>
+        <label className="text-sm">{fieldLabel(formConfig.fields.find((item) => item.id === "last_name")!, (es) => es)}<input className={`${fieldClass} mt-1`} value={profile.last_name || ""} onChange={(e) => update("last_name", e.target.value)} /></label>
+        {isFieldVisible(formConfig, "artistic_name") ? <label className="text-sm">{fieldLabel(formConfig.fields.find((item) => item.id === "artistic_name")!, (es) => es)}<input className={`${fieldClass} mt-1`} value={profile.artistic_name || ""} onChange={(e) => update("artistic_name", e.target.value)} /></label> : null}
+        {isFieldVisible(formConfig, "birth_date") ? <DatePicker label={fieldLabel(formConfig.fields.find((item) => item.id === "birth_date")!, (es) => es)} value={profile.birth_date?.slice(0, 10) || ""} onChange={(value) => update("birth_date", value)} className={fieldClass} /> : null}
         <label className="text-sm">
           Género
           <select className={`${fieldClass} mt-1`} value={profile.gender || ""} onChange={(e) => update("gender", e.target.value)}>
@@ -116,7 +133,19 @@ export function AdminArtistEditor() {
         <div className="md:col-span-2">
           <SpecialtyFields profile={profile} onChange={update} className={fieldClass} tr={(es) => es} />
         </div>
+        <div className="md:col-span-2">
+          <CustomFieldInputs
+            fields={formConfig.fields.filter((field) => field.kind === "custom" && field.visible && !field.deleted)}
+            answers={asCustomAnswers(profile.custom_fields)}
+            onChange={(id: string, value: CustomFieldValue) =>
+              setProfile((current) => (current ? { ...current, custom_fields: { ...(current.custom_fields ?? {}), [id]: value } } : current))
+            }
+            className={fieldClass}
+            tr={(es) => es}
+          />
+        </div>
       </section>
+      <HiddenFieldsPanel profile={profile} config={formConfig} />
       <div className="flex gap-3">
         <button type="button" className="bg-primary px-4 py-2 text-xs uppercase tracking-[0.14em] text-primary-foreground" onClick={() => void save()}>Guardar</button>
         <button

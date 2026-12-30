@@ -6,6 +6,8 @@ import type {
   ExperienceItem,
   LanguageLevel,
 } from "@/lib/types";
+import { isDemoMode } from "@/lib/demo";
+import { readDemoCustomFields } from "@/lib/artist-form-store";
 
 export function asStringList(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -98,6 +100,12 @@ export function normalizeProfile(profile: ArtistProfile): ArtistProfile {
     videos: asStringList(profile.videos),
     photos: profile.photos ?? [],
     weight_kg: profile.weight_kg == null || profile.weight_kg === "" ? null : Number(profile.weight_kg),
+    custom_fields:
+      isDemoMode() && typeof window !== "undefined"
+        ? { ...(profile.custom_fields ?? {}), ...readDemoCustomFields(profile.id) }
+        : profile.custom_fields && typeof profile.custom_fields === "object"
+          ? profile.custom_fields
+          : {},
   };
 }
 
@@ -157,6 +165,7 @@ export function profilePayload(profile: ArtistProfile) {
     photos: profile.photos,
     videos: asStringList(profile.videos),
     cv_url: profile.cv_url,
+    custom_fields: profile.custom_fields && typeof profile.custom_fields === "object" ? profile.custom_fields : {},
   };
 }
 
