@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useLang } from "@/i18n/lang";
+import { useSiteContent } from "@/lib/site-content";
+import { siteImageUnoptimized } from "@/lib/site-image";
 import { cn } from "@/lib/utils";
 
 const PHOTOS = [
@@ -71,6 +73,13 @@ function getReducedMotion() {
 
 export function PostulateStrip() {
   const { l } = useLang();
+  const { image, text } = useSiteContent();
+  const photos = PHOTOS.map((photo, index) => ({
+    ...photo,
+    src: image(`post.photo.${index + 1}`) || photo.src,
+    es: text(`post.photo.${index + 1}`).es,
+    en: text(`post.photo.${index + 1}`).en,
+  }));
   const stripRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
@@ -97,7 +106,7 @@ export function PostulateStrip() {
         reducedMotion && "is-static",
       )}
     >
-      {PHOTOS.map((photo, index) => (
+      {photos.map((photo, index) => (
         <figure
           key={photo.src}
           className="postulate-panel relative h-[260px] w-[43vw] shrink-0 snap-start overflow-hidden bg-stage lg:h-[460px] lg:w-auto"
@@ -112,6 +121,7 @@ export function PostulateStrip() {
                 sizes="(min-width: 1024px) 17vw, 43vw"
                 priority={index === 0}
                 loading={index === 0 ? "eager" : "lazy"}
+                unoptimized={siteImageUnoptimized(photo.src)}
                 className="object-cover"
                 style={{ objectPosition: photo.position }}
               />

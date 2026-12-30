@@ -17,6 +17,7 @@ const NAV = [
   { href: "/admin/artistas", label: "Artistas" },
   { href: "/admin/contratos", label: "Contratos" },
   { href: "/admin/ofertas", label: "Ofertas y comunicados" },
+  { href: "/admin/sitio", label: "Sitio web", superadminOnly: true },
   { href: "/admin/formulario", label: "Formulario de artistas", superadminOnly: true },
   { href: "/admin/equipo", label: "Equipo", superadminOnly: true },
 ];
@@ -49,7 +50,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         router.replace("/perfil");
         return;
       }
-      if ((pathname.startsWith("/admin/equipo") || pathname.startsWith("/admin/formulario")) && nextRole !== "superadmin") {
+      if ((pathname.startsWith("/admin/equipo") || pathname.startsWith("/admin/sitio") || pathname.startsWith("/admin/formulario")) && nextRole !== "superadmin") {
         router.replace("/admin");
         return;
       }

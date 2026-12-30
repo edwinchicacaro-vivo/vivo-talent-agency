@@ -13,13 +13,16 @@ export function TalentRequest({
   cover = false,
   proposal = false,
   outline = false,
+  label,
 }: {
   category?: TalentValue;
   cover?: boolean;
   proposal?: boolean;
   outline?: boolean;
+  label?: { es: string; en: string };
 }) {
-  const { tr } = useLang();
+  const { tr, l } = useLang();
+  const buttonLabel = label ? l(label) : proposal ? tr("Solicitar una propuesta", "Request a proposal") : tr("Solicita un talento", "Request talent");
   const { contact } = siteConfig;
   const mailto = `mailto:${contact.talentRequestsEmail}?subject=${encodeURIComponent(
     proposal ? "Solicitud de propuesta — Vivo Talent Agency" : "Solicitud de talento — Vivo Talent Agency",
@@ -41,7 +44,7 @@ export function TalentRequest({
                   : "mt-9 w-full self-start px-4 text-[0.65rem] sm:w-auto"
           }
         >
-          {proposal ? tr("Solicitar una propuesta", "Request a proposal") : tr("Solicita un talento", "Request talent")}
+          {buttonLabel}
           <ArrowUpRight aria-hidden="true" />
         </Button>
       </DialogTrigger>
@@ -51,7 +54,7 @@ export function TalentRequest({
       >
         <span className="eyebrow-stage pr-8">Vivo Talent Agency</span>
         <DialogTitle className="font-display text-4xl font-normal leading-tight">
-          {proposal ? tr("Solicitar una propuesta", "Request a proposal") : tr("Solicita un talento", "Request talent")}
+          {buttonLabel}
         </DialogTitle>
         <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
           {tr(

@@ -59,6 +59,7 @@ type TalentCardProps = {
   category: TalentCardCategory;
   index: number;
   detailImage: TalentDetailImage;
+  coverSrc?: string;
 };
 
 function TalentGallery({ images, category }: { images: NonNullable<TalentDetailImage["collage"]>; category: string }) {
@@ -121,10 +122,11 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
       >
         {images.map((photo, photoIndex) => (
           <Image
-            key={photo.src}
+            key={`${photo.src}-${photoIndex}`}
             {...(photoIndex === active ? { "data-testid": "talent-gallery-main" } : {})}
             data-gallery-photo={photoIndex}
             src={photo.src}
+            unoptimized={photo.src.startsWith("http") || photo.src.startsWith("data:") || photo.src.startsWith("blob:")}
             alt={photoIndex === active ? l(photo) : ""}
             aria-hidden={photoIndex !== active}
             fill
@@ -154,9 +156,9 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
         <div ref={stripRef} data-testid="talent-gallery-strip" className="overflow-hidden">
         <div className="flex touch-pan-y">
         {images.map((photo, photoIndex) => (
-          <div key={photo.src} className="min-w-0 flex-[0_0_auto] pr-2 sm:pr-3">
+          <div key={`${photo.src}-${photoIndex}`} className="min-w-0 flex-[0_0_auto] pr-2 sm:pr-3">
           <button type="button" aria-label={l(photo)} aria-pressed={active === photoIndex} onClick={() => { setPaused(true); strip?.scrollTo(photoIndex); }} className={`talent-gallery-thumb relative block h-[4.75rem] cursor-pointer overflow-clip border-2 transition-opacity focus-visible:outline-2 focus-visible:outline-foreground sm:h-[5.5rem] lg:h-[5rem] ${active === photoIndex ? "border-primary-vivid opacity-100" : "border-transparent opacity-60 hover:opacity-100"}`} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
-            <Image src={photo.src} alt="" fill sizes="16rem" quality={85} style={photoPositionStyle(photo)} className={galleryPhotoPositionClass} data-gallery-thumb={photoIndex} />
+            <Image src={photo.src} alt="" fill sizes="16rem" quality={85} unoptimized={photo.src.startsWith("http") || photo.src.startsWith("data:") || photo.src.startsWith("blob:")} style={photoPositionStyle(photo)} className={galleryPhotoPositionClass} data-gallery-thumb={photoIndex} />
           </button>
           </div>
         ))}
@@ -167,7 +169,7 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
   );
 }
 
-export function TalentCard({ category, index, detailImage }: TalentCardProps) {
+export function TalentCard({ category, index, detailImage, coverSrc }: TalentCardProps) {
   const { tr, l } = useLang();
   const title = l(category);
   const cardTitle = l(category.cardTitle ?? category);
@@ -207,7 +209,8 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
             className="relative block aspect-3/4 w-full cursor-pointer overflow-hidden bg-card text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
           >
             <Image
-              src={siteConfig.images.categories[category.value]}
+              src={coverSrc || siteConfig.images.categories[category.value]}
+              unoptimized={Boolean(coverSrc && (coverSrc.startsWith("http") || coverSrc.startsWith("data:") || coverSrc.startsWith("blob:")))}
               alt={cardTitle}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
