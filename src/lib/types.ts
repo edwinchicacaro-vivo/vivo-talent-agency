@@ -222,6 +222,7 @@ export type ArtistProfile = {
   videos: string[] | null;
   cv_url: string | null;
   bio?: string | null;
+  custom_fields?: Record<string, string | number | boolean | string[] | null> | null;
   created_at?: string | null;
   updated_at?: string | null;
 };
