@@ -59,6 +59,7 @@ type TalentCardProps = {
   category: TalentCardCategory;
   index: number;
   detailImage: TalentDetailImage;
+  coverSrc?: string;
 };
 
 function TalentGallery({ images, category }: { images: NonNullable<TalentDetailImage["collage"]>; category: string }) {
@@ -167,7 +168,7 @@ function TalentGallery({ images, category }: { images: NonNullable<TalentDetailI
   );
 }
 
-export function TalentCard({ category, index, detailImage }: TalentCardProps) {
+export function TalentCard({ category, index, detailImage, coverSrc }: TalentCardProps) {
   const { tr, l } = useLang();
   const title = l(category);
   const cardTitle = l(category.cardTitle ?? category);
@@ -207,7 +208,8 @@ export function TalentCard({ category, index, detailImage }: TalentCardProps) {
             className="relative block aspect-3/4 w-full cursor-pointer overflow-hidden bg-card text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
           >
             <Image
-              src={siteConfig.images.categories[category.value]}
+              src={coverSrc || siteConfig.images.categories[category.value]}
+              unoptimized={Boolean(coverSrc && (coverSrc.startsWith("http") || coverSrc.startsWith("data:") || coverSrc.startsWith("blob:")))}
               alt={cardTitle}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"

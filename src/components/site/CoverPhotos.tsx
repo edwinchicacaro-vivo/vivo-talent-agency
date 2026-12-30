@@ -5,9 +5,9 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { useLang } from "@/i18n/lang";
+import { useSiteContent } from "@/lib/site-content";
+import { siteImageUnoptimized } from "@/lib/site-image";
 import { cn } from "@/lib/utils";
-
-const slides = siteConfig.images.cover;
 
 function subscribeReducedMotion(onStoreChange: () => void) {
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -26,6 +26,13 @@ function subscribeMounted() {
 /** Home cover: photographs that fade into one another, with controls to stop or step through them. */
 export function CoverPhotos({ onActiveChange }: { onActiveChange?: (index: number) => void }) {
   const { tr, l } = useLang();
+  const { image, text } = useSiteContent();
+  const slides = siteConfig.images.cover.map((slide, index) => ({
+    ...slide,
+    src: image(`hero.cover.${index + 1}`) || slide.src,
+    es: text(`hero.cover.${index + 1}`).es,
+    en: text(`hero.cover.${index + 1}`).en,
+  }));
   const [{ active, previous }, setSlide] = useState<{ active: number; previous: number | null }>({ active: 0, previous: null });
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
   const ready = useSyncExternalStore(subscribeMounted, () => true, () => false);
@@ -42,7 +49,7 @@ export function CoverPhotos({ onActiveChange }: { onActiveChange?: (index: numbe
       setSlide((current) => ({ previous: current.active, active: (current.active + 1) % slides.length }));
     }, 4500);
     return () => window.clearInterval(timer);
-  }, [playing]);
+  }, [playing, slides.length]);
 
   function step(direction: number) {
     setPaused(true);
@@ -59,7 +66,7 @@ export function CoverPhotos({ onActiveChange }: { onActiveChange?: (index: numbe
           const isMoving = isActive || previous === index;
           return (
             <div
-              key={slide.src}
+              key={`${slide.src}-${index}`}
               aria-hidden={!isActive}
               className={cn("cover-photo absolute inset-0 overflow-hidden", isActive && "is-active")}
             >
@@ -70,6 +77,7 @@ export function CoverPhotos({ onActiveChange }: { onActiveChange?: (index: numbe
                 priority={index === 0}
                 sizes="(min-width: 1024px) 192vw, 200vw"
                 quality={90}
+                unoptimized={siteImageUnoptimized(slide.src)}
                 className={cn("cover-img object-cover", isMoving && "cover-drift")}
                 style={{
                   "--cover-pos": slide.position,
