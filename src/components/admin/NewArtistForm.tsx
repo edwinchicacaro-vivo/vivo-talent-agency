@@ -7,6 +7,7 @@ import { DatePicker } from "@/components/artist/DatePicker";
 import { PhoneField } from "@/components/artist/PhoneField";
 import { isDemoMode } from "@/lib/demo";
 import { supabase } from "@/lib/supabase/client";
+import { prepareUpload } from "@/lib/uploads";
 import {
   ARTIST_CATEGORIES,
   ARTIST_STATUSES,
@@ -61,10 +62,12 @@ export function NewArtistForm() {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  async function upload(bucket: string, artistId: string, file: File) {
-    const ext = file.name.split(".").pop();
+  async function upload(bucket: "artist-photos" | "artist-documents", artistId: string, file: File) {
+    const prepared = await prepareUpload(bucket, file, (es) => es);
+    if (prepared.error) throw new Error(prepared.error);
+    const ext = prepared.file.name.split(".").pop();
     const path = `profiles/${artistId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from(bucket).upload(path, file);
+    const { error: uploadError } = await supabase.storage.from(bucket).upload(path, prepared.file);
     if (uploadError) throw new Error(uploadError.message);
     return path;
   }

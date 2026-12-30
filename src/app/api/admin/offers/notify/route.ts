@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { offerEmailHtml } from "@/components/offers/OfferDetails";
 import type { Offer } from "@/lib/types";
 
+const BATCH_SIZE = 100;
+
 function envConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM);
 }
@@ -39,7 +41,7 @@ export async function POST(request: Request) {
   }
 
   if (!envConfigured()) {
-    return NextResponse.json({ skipped: true, sent: 0 });
+    return NextResponse.json({ skipped: true, sent: 0, failed: 0, failures: [] });
   }
 
   const { data: offer, error: offerError } = await supabase.from("offers").select("*").eq("id", body.offerId).single();
@@ -58,23 +60,49 @@ export async function POST(request: Request) {
   }
 
   const recipients = (artists ?? []).map((artist) => artist.email).filter((email): email is string => Boolean(email));
+  const html = offerEmailHtml(typedOffer);
   let sent = 0;
-  for (const email of recipients) {
-    const response = await fetch("https://api.resend.com/emails", {
+  const failures: { email: string; error: string }[] = [];
+
+  for (let index = 0; index < recipients.length; index += BATCH_SIZE) {
+    const chunk = recipients.slice(index, index + BATCH_SIZE);
+    const response = await fetch("https://api.resend.com/emails/batch", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        from: process.env.RESEND_FROM,
-        to: [email],
-        subject: offer.title,
-        html: offerEmailHtml(typedOffer),
-      }),
+      body: JSON.stringify(
+        chunk.map((email) => ({
+          from: process.env.RESEND_FROM,
+          to: [email],
+          subject: typedOffer.title,
+          html,
+        })),
+      ),
     });
-    if (response.ok) sent += 1;
+
+    if (!response.ok) {
+      let message = `Error ${response.status}`;
+      try {
+        const payload = (await response.json()) as { message?: string };
+        message = payload.message || message;
+      } catch {
+        // Keep the status text when the body is not JSON.
+      }
+      for (const email of chunk) failures.push({ email, error: message });
+      continue;
+    }
+
+    const payload = (await response.json()) as { data?: { id?: string }[] };
+    const accepted = payload.data?.length ?? chunk.length;
+    sent += accepted;
+    if (accepted < chunk.length) {
+      for (const email of chunk.slice(accepted)) {
+        failures.push({ email, error: "Resend no confirmó el envío." });
+      }
+    }
   }
 
-  return NextResponse.json({ skipped: false, sent });
+  return NextResponse.json({ skipped: false, sent, failed: failures.length, failures });
 }

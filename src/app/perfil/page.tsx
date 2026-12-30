@@ -17,6 +17,9 @@ import { ProfileView } from "@/components/artist/ProfileView";
 import { ArtistFichaForm } from "@/components/artist/ArtistFichaForm";
 import { DEFAULT_FORM_CONFIG, missingRequiredFields, type ArtistFormConfig, type CustomFieldValue, type FormFieldConfig } from "@/lib/artist-form-config";
 import { clearPendingRegister, loadArtistFormConfig, readPendingRegister, writeDemoCustomFields } from "@/lib/artist-form-store";
+import { LegalConsentPrompt } from "@/components/legal/LegalConsentPrompt";
+import { consentFromUnknown, consentMetadata, isMinorBirthDate, profileHasCurrentConsent, type LegalConsentRecord } from "@/lib/legal-consent";
+import { prepareUpload } from "@/lib/uploads";
 import { ArtistTeam } from "@/components/artist/ArtistTeam";
 import { GroupNotice, GroupSummary } from "@/components/artist/GroupPanel";
 import { demoGroupState, demoLeaveGroup, demoRequestGroup, demoRespondInvite, demoTransferLeader } from "@/lib/demo-groups";
@@ -85,6 +88,7 @@ function PerfilContent() {
   const [otherType, setOtherType] = useState("examen_medico");
   const [otherName, setOtherName] = useState("");
   const [formConfig, setFormConfig] = useState<ArtistFormConfig>(DEFAULT_FORM_CONFIG);
+  const [needsConsent, setNeedsConsent] = useState(false);
   const dirty = Boolean(
     editing &&
       profile &&
@@ -185,20 +189,37 @@ function PerfilContent() {
         nextProfile = { ...nextProfile, email: nextUser.email };
       }
       const pending = readPendingRegister(nextUser.email);
-      if (pending) {
-        const mergedCustom = { ...(nextProfile.custom_fields ?? {}), ...pending.custom_fields };
+      const meta = (nextUser.user_metadata ?? {}) as Record<string, unknown>;
+      const metaCustom =
+        meta.custom_fields && typeof meta.custom_fields === "object"
+          ? (meta.custom_fields as ArtistProfile["custom_fields"])
+          : null;
+      const metaConsent = consentFromUnknown(meta.legal_consent) ?? consentFromUnknown(meta);
+      if (pending || meta.first_name || meta.last_name || metaCustom || metaConsent) {
+        const mergedCustom = { ...(nextProfile.custom_fields ?? {}), ...(metaCustom ?? {}), ...(pending?.custom_fields ?? {}) };
+        const firstName = nextProfile.first_name || pending?.first_name || (typeof meta.first_name === "string" ? meta.first_name : "") || null;
+        const lastName = nextProfile.last_name || pending?.last_name || (typeof meta.last_name === "string" ? meta.last_name : "") || null;
+        const consent = pending?.consent ?? metaConsent;
         const patch = {
-          first_name: nextProfile.first_name || pending.first_name || null,
-          last_name: nextProfile.last_name || pending.last_name || null,
-          full_name:
-            [nextProfile.first_name || pending.first_name, nextProfile.last_name || pending.last_name].filter(Boolean).join(" ") ||
-            nextProfile.full_name,
+          first_name: firstName,
+          last_name: lastName,
+          full_name: [firstName, lastName].filter(Boolean).join(" ") || nextProfile.full_name,
           custom_fields: mergedCustom,
+          ...(consent && !profileHasCurrentConsent(nextProfile)
+            ? {
+                terms_accepted_at: consent.terms_accepted_at,
+                privacy_accepted_at: consent.privacy_accepted_at,
+                sensitive_data_accepted_at: consent.sensitive_data_accepted_at,
+                legal_policy_version: consent.legal_policy_version,
+                guardian_authorized_at: consent.guardian_authorized_at ?? nextProfile.guardian_authorized_at ?? null,
+              }
+            : {}),
         };
         await supabase.from("artist_profiles").update(patch).eq("id", nextProfile.id);
         nextProfile = normalizeProfile({ ...nextProfile, ...patch });
-        clearPendingRegister();
+        if (pending) clearPendingRegister();
       }
+      setNeedsConsent(!profileHasCurrentConsent(nextProfile));
 
       setProfile(nextProfile);
       setSavedProfile(nextProfile);
@@ -270,9 +291,15 @@ function PerfilContent() {
       setUploading(false);
       return;
     }
-    const fileExt = file.name.split(".").pop();
+    const prepared = await prepareUpload("artist-documents", file, tr);
+    if (prepared.error) {
+      setError(prepared.error);
+      setUploading(false);
+      return;
+    }
+    const fileExt = prepared.file.name.split(".").pop();
     const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
-    const result = await uploadWithProgress("artist-documents", path, file, () => undefined);
+    const result = await uploadWithProgress("artist-documents", path, prepared.file, () => undefined);
     if (result.error) {
       setError("Error al subir archivo: " + result.error);
       setUploading(false);
@@ -292,6 +319,12 @@ function PerfilContent() {
     const missing = missingRequiredFields(formConfig, profile, documents, tr);
     if (missing.length > 0) {
       setError(`${tr("Este campo es obligatorio", "This field is required")}: ${missing.join(", ")}`);
+      setSaving(false);
+      return;
+    }
+    if (isMinorBirthDate(profile.birth_date) && !profile.guardian_authorized_at) {
+      setError(tr("Si el artista es menor de 18 años, el representante legal debe autorizar el registro.", "If the artist is under 18, a legal guardian must authorize registration."));
+      setNeedsConsent(true);
       setSaving(false);
       return;
     }
@@ -334,9 +367,9 @@ function PerfilContent() {
   async function handlePhotoFiles(files: File[]) {
     if (!profile || files.length === 0) return;
     const room = 10 - (profile.photos?.length ?? 0);
-    const chosen = files.filter((file) => file.type.startsWith("image/")).slice(0, Math.max(room, 0));
+    const chosen = files.slice(0, Math.max(room, 0));
     if (chosen.length === 0) {
-      setError(room <= 0 ? "Ya tienes 10 fotos." : "Selecciona archivos de imagen.");
+      setError(room <= 0 ? tr("Ya tienes 10 fotos.", "You already have 10 photos.") : tr("Selecciona archivos de imagen.", "Select image files."));
       return;
     }
     setUploading(true);
@@ -345,10 +378,15 @@ function PerfilContent() {
     const uploaded: string[] = [];
     const failures: string[] = [];
     for (const file of chosen) {
-      const preview = URL.createObjectURL(file);
+      const prepared = await prepareUpload("artist-photos", file, tr);
+      if (prepared.error) {
+        failures.push(`${file.name}: ${prepared.error}`);
+        continue;
+      }
+      const preview = URL.createObjectURL(prepared.file);
       setPhotoItems((current) => [
         ...current,
-        { path: preview, preview, name: file.name, size: file.size, progress: 8 },
+        { path: preview, preview, name: prepared.file.name, size: prepared.file.size, progress: 8 },
       ]);
       if (isDemoMode()) {
         uploaded.push(preview);
@@ -359,9 +397,9 @@ function PerfilContent() {
         failures.push(`${file.name}: Sesión no válida`);
         continue;
       }
-      const fileExt = file.name.split(".").pop();
+      const fileExt = prepared.file.name.split(".").pop();
       const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
-      const result = await uploadWithProgress("artist-photos", path, file, (percent) => {
+      const result = await uploadWithProgress("artist-photos", path, prepared.file, (percent) => {
         setPhotoItems((current) => current.map((item) => (item.path === preview ? { ...item, progress: percent } : item)));
       });
       if (result.error) failures.push(`${file.name}: ${result.error}`);
@@ -425,23 +463,29 @@ function PerfilContent() {
   async function handleDocumentFiles(files: File[], type: string, description?: string, replace = true) {
     const file = files[0];
     if (!file || !profile) return;
+    const prepared = await prepareUpload("artist-documents", file, tr);
+    if (prepared.error) {
+      setError(prepared.error);
+      return;
+    }
+    const ready = prepared.file;
     setUploading(true);
     setMessage("");
     setError("");
-    if (type === "cv") setCvMeta({ name: file.name, size: file.size, progress: 12 });
+    if (type === "cv") setCvMeta({ name: ready.name, size: ready.size, progress: 12 });
     if (isDemoMode()) {
       if (type === "cv") {
-        setProfile({ ...profile, cv_url: file.name });
-        setCvMeta({ name: file.name, size: file.size, progress: null });
+        setProfile({ ...profile, cv_url: ready.name });
+        setCvMeta({ name: ready.name, size: ready.size, progress: null });
       } else {
         setDocuments([
           {
             id: `demo-doc-${Date.now()}`,
             artist_id: profile.id,
             document_type: type,
-            file_name: file.name,
-            file_url: file.name,
-            file_size: file.size,
+            file_name: ready.name,
+            file_url: ready.name,
+            file_size: ready.size,
             description: description || null,
             uploaded_at: new Date().toISOString(),
           },
@@ -457,10 +501,10 @@ function PerfilContent() {
       setUploading(false);
       return;
     }
-    const fileExt = file.name.split(".").pop();
+    const fileExt = ready.name.split(".").pop();
     const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
-    const result = await uploadWithProgress("artist-documents", path, file, (percent) => {
-      if (type === "cv") setCvMeta({ name: file.name, size: file.size, progress: percent });
+    const result = await uploadWithProgress("artist-documents", path, ready, (percent) => {
+      if (type === "cv") setCvMeta({ name: ready.name, size: ready.size, progress: percent });
     });
     if (result.error) {
       setError("Error al subir archivo: " + result.error);
@@ -470,7 +514,7 @@ function PerfilContent() {
     if (type === "cv") {
       const nextProfile = { ...profile, cv_url: path };
       setProfile(nextProfile);
-      setCvMeta({ name: file.name, size: file.size, progress: null });
+      setCvMeta({ name: ready.name, size: ready.size, progress: null });
       const saved = await persistProfile(nextProfile);
       if (!saved) {
         setUploading(false);
@@ -481,9 +525,9 @@ function PerfilContent() {
       const { error: insertError } = await supabase.from("artist_documents").insert({
         artist_id: profile.id,
         document_type: type,
-        file_name: file.name,
+        file_name: ready.name,
         file_url: path,
-        file_size: file.size,
+        file_size: ready.size,
         description: description || null,
       });
       if (insertError) {
@@ -827,6 +871,27 @@ function PerfilContent() {
 
         {message ? <p className="mt-4 text-sm text-success">{message}</p> : null}
         {error ? <p className="mt-4 text-sm text-destructive">{error}</p> : null}
+        {needsConsent ? (
+          <LegalConsentPrompt
+            birthDate={profile.birth_date}
+            onAccept={async (consent: LegalConsentRecord) => {
+              if (isDemoMode()) {
+                const next = { ...profile, ...consent };
+                setProfile(next);
+                setSavedProfile(next);
+                setNeedsConsent(false);
+                return;
+              }
+              const { error: consentError } = await supabase.from("artist_profiles").update(consent).eq("id", profile.id);
+              if (consentError) throw new Error(consentError.message);
+              await supabase.auth.updateUser({ data: consentMetadata(consent) });
+              const next = { ...profile, ...consent };
+              setProfile(next);
+              setSavedProfile(next);
+              setNeedsConsent(false);
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );

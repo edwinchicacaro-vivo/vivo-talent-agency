@@ -1,3 +1,4 @@
+import { escapeHtml } from "@/lib/escape-html";
 import { categoryLabel, formatDateEs, type Offer } from "@/lib/types";
 
 export function OfferDetails({
@@ -49,7 +50,7 @@ export function offerEmailHtml(offer: Offer) {
     ["Salario", offer.salary],
   ].filter(([, value]) => Boolean(value));
 
-  return `${rows.map(([label, value]) => `<p><strong>${label}:</strong> ${value}</p>`).join("")}${
-    offer.description ? `<p>${offer.description}</p>` : ""
+  return `${rows.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`).join("")}${
+    offer.description ? `<p>${escapeHtml(offer.description)}</p>` : ""
   }<p>Entra a tu perfil en Vivo Talent Agency para marcar si te interesa.</p>`;
 }

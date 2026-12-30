@@ -12,6 +12,13 @@ export type PendingRegisterPayload = {
   first_name: string;
   last_name: string;
   custom_fields: Record<string, string | number | boolean | string[] | null>;
+  consent?: {
+    terms_accepted_at: string;
+    privacy_accepted_at: string;
+    sensitive_data_accepted_at: string;
+    legal_policy_version: string;
+    guardian_authorized_at?: string | null;
+  };
 };
 
 export async function loadArtistFormConfig(): Promise<ArtistFormConfig> {

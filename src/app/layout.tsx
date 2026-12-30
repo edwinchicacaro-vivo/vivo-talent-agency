@@ -22,11 +22,33 @@ const jost = Jost({
   display: "swap",
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vivo-talent-agency.vercel.app";
+
 export const metadata: Metadata = {
-  title: "Vivo Talent Agency — Agencia internacional de talento para escenarios del mundo",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Vivo Talent Agency — Agencia internacional de talento para escenarios del mundo",
+    template: "%s — Vivo Talent Agency",
+  },
   description:
     "Agencia internacional de talento con sede en Cali, Colombia. Más de 20 años representando bailarines, músicos, acróbatas y elencos para cruceros, teatros, hoteles, festivales y parques temáticos.",
   icons: { icon: "/favicon.svg" },
+  openGraph: {
+    type: "website",
+    locale: "es_CO",
+    siteName: "Vivo Talent Agency",
+    title: "Vivo Talent Agency — Agencia internacional de talento para escenarios del mundo",
+    description:
+      "Agencia internacional de talento con sede en Cali, Colombia. Más de 20 años representando bailarines, músicos, acróbatas y elencos para cruceros, teatros, hoteles, festivales y parques temáticos.",
+    images: [{ url: "/media/vivo-aerial-hoop.jpg", width: 1920, height: 1277, alt: "Artista en aro aéreo de Las Vegas Cabaret" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Vivo Talent Agency — Agencia internacional de talento para escenarios del mundo",
+    description:
+      "Agencia internacional de talento con sede en Cali, Colombia. Más de 20 años representando bailarines, músicos, acróbatas y elencos.",
+    images: ["/media/vivo-aerial-hoop.jpg"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

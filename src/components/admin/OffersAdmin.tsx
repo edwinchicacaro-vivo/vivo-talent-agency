@@ -7,6 +7,7 @@ import { DatePicker } from "@/components/artist/DatePicker";
 import { OfferDetails } from "@/components/offers/OfferDetails";
 import { DEMO_ARTISTS, DEMO_INTERESTS, DEMO_OFFERS, isDemoMode } from "@/lib/demo";
 import { supabase } from "@/lib/supabase/client";
+import { prepareUpload } from "@/lib/uploads";
 import {
   ARTIST_CATEGORIES,
   artistDisplayName,
@@ -128,9 +129,15 @@ export function OffersAdmin() {
 
     let imageUrl: string | undefined;
     if (imageFile) {
-      const ext = imageFile.name.split(".").pop();
+      const prepared = await prepareUpload("offer-images", imageFile, (es) => es);
+      if (prepared.error) {
+        setError(prepared.error);
+        setSaving(false);
+        return;
+      }
+      const ext = prepared.file.name.split(".").pop();
       const path = `offers/${Date.now()}.${ext}`;
-      const { error: uploadError } = await supabase.storage.from("offer-images").upload(path, imageFile);
+      const { error: uploadError } = await supabase.storage.from("offer-images").upload(path, prepared.file);
       if (uploadError) {
         setError("No se pudo subir la imagen: " + uploadError.message);
         setSaving(false);
@@ -160,13 +167,18 @@ export function OffersAdmin() {
         },
         body: JSON.stringify({ offerId: saved.id }),
       });
-      const notifyJson = (await notify.json()) as { skipped?: boolean; sent?: number; error?: string };
+      const notifyJson = (await notify.json()) as { skipped?: boolean; sent?: number; failed?: number; error?: string };
       if (notifyJson.skipped) {
         setMessage("Convocatoria publicada. Los correos no están configurados (faltan RESEND_API_KEY o RESEND_FROM).");
       } else if (!notify.ok) {
         setMessage("Convocatoria publicada, pero el envío de correos falló: " + (notifyJson.error || "error desconocido"));
       } else {
-        setMessage(`Convocatoria publicada. Correos enviados: ${notifyJson.sent ?? 0}.`);
+        const failed = notifyJson.failed ?? 0;
+        setMessage(
+          failed > 0
+            ? `Convocatoria publicada. Correos enviados: ${notifyJson.sent ?? 0}. Fallidos: ${failed}.`
+            : `Convocatoria publicada. Correos enviados: ${notifyJson.sent ?? 0}.`,
+        );
       }
     } else {
       setMessage(editingId ? "Convocatoria actualizada." : "Convocatoria publicada.");
