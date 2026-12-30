@@ -135,7 +135,9 @@ html[data-work-theme="light"] header {
 html[data-work-theme="light"] header a,
 html[data-work-theme="light"] header button,
 html[data-work-theme="light"] header nav,
-html[data-work-theme="light"] header p {
+html[data-work-theme="light"] header p,
+html[data-work-theme="light"] header a[aria-label="Vivo Talent Agency"] span,
+html[data-work-theme="light"] header a[aria-label="Vivo Talent Agency"] svg {
   color: #ffffff;
 }
 
