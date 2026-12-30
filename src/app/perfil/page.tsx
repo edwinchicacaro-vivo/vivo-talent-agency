@@ -20,7 +20,7 @@ import { SpecialtyFields } from "@/components/artist/SpecialtyFields";
 import { ProfileView } from "@/components/artist/ProfileView";
 import { ArtistTeam } from "@/components/artist/ArtistTeam";
 import { GroupNotice, GroupSummary } from "@/components/artist/GroupPanel";
-import { demoGroupState, demoLeaveGroup, demoRequestGroup, demoRespondInvite } from "@/lib/demo-groups";
+import { demoGroupState, demoLeaveGroup, demoRequestGroup, demoRespondInvite, demoTransferLeader } from "@/lib/demo-groups";
 import type { ArtistGroupState, GroupType } from "@/lib/groups";
 import { ThemeToggle, WorkThemeProvider } from "@/lib/work-theme";
 import {
@@ -77,6 +77,7 @@ function PerfilContent() {
   const [documents, setDocuments] = useState<ArtistDocument[]>([]);
   const [photoItems, setPhotoItems] = useState<PhotoItem[]>([]);
   const [cvMeta, setCvMeta] = useState<{ name: string; size: number | null; progress: number | null } | null>(null);
+  const [cvHref, setCvHref] = useState<string | null>(null);
   const [offers, setOffers] = useState<Offer[]>([]);
   const [interested, setInterested] = useState<Record<string, boolean>>({});
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -121,8 +122,11 @@ function PerfilContent() {
     );
     if (nextProfile.cv_url) {
       setCvMeta({ name: fileLabel(nextProfile.cv_url), size: null, progress: null });
+      if (isDemoMode()) setCvHref("/demo/cv-lucia.pdf");
+      else setCvHref(await signedFileUrl("artist-documents", nextProfile.cv_url));
     } else {
       setCvMeta(null);
+      setCvHref(null);
     }
     void nextDocs;
   }
@@ -599,6 +603,7 @@ function PerfilContent() {
             profile={profile}
             photos={photoItems.map((item) => item.preview)}
             documents={documents}
+            cvHref={cvHref}
             onOpenCv={() => void openDocument(profile.cv_url)}
             onEdit={() => router.push("/perfil?editar=1")}
             editLabel={tr("Editar perfil", "Edit profile")}
@@ -608,6 +613,18 @@ function PerfilContent() {
               <GroupSummary
                 membership={groupState.membership}
                 selfId={profile.id}
+                onTransfer={(memberId) => {
+                  void (async () => {
+                    if (isDemoMode()) {
+                      demoTransferLeader(memberId);
+                      setGroupState(demoGroupState(profile.id, profile.email ?? null));
+                      return;
+                    }
+                    const { data, error: transferError } = await supabase.rpc("transfer_group_leadership", { p_member_id: memberId });
+                    if (transferError) setError(transferError.message);
+                    else if (data) setGroupState(data as ArtistGroupState);
+                  })();
+                }}
                 onLeave={() => {
                   void (async () => {
                     if (!groupState.membership) return;

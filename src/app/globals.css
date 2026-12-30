@@ -87,10 +87,10 @@
 /* Light palette applies only inside the admin panel and the artist portal. */
 html[data-work-theme="light"] {
   color-scheme: light;
-  --background: #f4f1ec;
-  --stage: #ffffff;
+  --background: #ffffff;
+  --stage: #f6f1ea;
   --foreground: #1a1714;
-  --card: #ffffff;
+  --card: #f6f1ea;
   --card-foreground: #1a1714;
   --popover: #ffffff;
   --popover-foreground: #1a1714;
@@ -111,8 +111,8 @@ html[data-work-theme="light"] {
   --wine-foreground: #1a1714;
   --wine-muted: #4a453f;
   --success: #0f6b4c;
-  --border: #8d847a;
-  --input: #6f675f;
+  --border: #7d746b;
+  --input: #5f574f;
   --ring: #9e1b32;
   --shadow-card: 0 18px 40px -28px rgb(26 23 20 / 0.35);
 }
@@ -124,6 +124,41 @@ html[data-work-theme="light"] input[type="date"]::-webkit-calendar-picker-indica
 html[data-work-theme="light"] ::placeholder {
   color: var(--muted-foreground);
   opacity: 1;
+}
+
+html[data-work-theme="light"] header {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+html[data-work-theme="light"] header a,
+html[data-work-theme="light"] header button,
+html[data-work-theme="light"] header nav,
+html[data-work-theme="light"] header p,
+html[data-work-theme="light"] header a[aria-label="Vivo Talent Agency"] span,
+html[data-work-theme="light"] header a[aria-label="Vivo Talent Agency"] svg {
+  color: #ffffff;
+}
+
+html[data-work-theme="light"] header .decoration-primary {
+  text-decoration-color: #ffffff;
+}
+
+html[data-work-theme="light"] header [data-account-avatar] {
+  background-color: #ffffff;
+  color: var(--primary);
+}
+
+html[data-work-theme="light"] header button[aria-label="Cambiar tema"],
+html[data-work-theme="light"] header button[aria-label="Cambiar tema"]:hover {
+  border-color: #ffffff;
+  color: #ffffff;
+  background-color: transparent;
+}
+
+html[data-work-theme="light"] .profile-title {
+  color: var(--primary);
 }
 
 .theme-icon-moon {

@@ -8,7 +8,7 @@ import { useAdminAccess } from "@/lib/admin-access";
 import { DEMO_ARTISTS, DEMO_CONTRACTS, isDemoMode } from "@/lib/demo";
 import { isActive } from "@/lib/contracts";
 import { artistSearchText, foldSearch, languageValues, specialtyLabels } from "@/lib/artist-ficha";
-import { demoAcceptedGroupTypes } from "@/lib/demo-groups";
+import { demoAcceptedGroupTypes, demoGroupContacts } from "@/lib/demo-groups";
 import { groupBadge, type GroupType } from "@/lib/groups";
 import { signedFileUrl } from "@/lib/storage";
 import { supabase } from "@/lib/supabase/client";
@@ -37,6 +37,7 @@ export function ArtistDirectory() {
   const [language, setLanguage] = useState("");
   const [groupFilter, setGroupFilter] = useState("");
   const [groupTypes, setGroupTypes] = useState<Record<string, GroupType>>({});
+  const [groupContacts, setGroupContacts] = useState<Record<string, string>>({});
   const searchParams = useSearchParams();
   const [status, setStatus] = useState(searchParams.get("status") || "");
   const specialFilter = searchParams.get("filtro") || "";
@@ -50,6 +51,7 @@ export function ArtistDirectory() {
         setContracts(DEMO_CONTRACTS);
         setThumbs(Object.fromEntries(DEMO_ARTISTS.map((artist) => [artist.id, artist.photos?.[0] || ""])));
         setGroupTypes(Object.fromEntries(demoAcceptedGroupTypes()));
+        setGroupContacts(Object.fromEntries(demoGroupContacts()));
         setLoading(false);
         return;
       }
@@ -75,15 +77,26 @@ export function ArtistDirectory() {
       setThumbs(Object.fromEntries(entries));
       const [{ data: groupRows }, { data: memberRows }] = await Promise.all([
         supabase.from("artist_groups").select("id, type"),
-        supabase.from("group_members").select("group_id, artist_id, status").eq("status", "accepted"),
+        supabase.from("group_members").select("group_id, artist_id, status, is_leader").eq("status", "accepted"),
       ]);
       const typeByGroup = new Map(((groupRows ?? []) as { id: string; type: GroupType }[]).map((group) => [group.id, group.type]));
       const nextTypes: Record<string, GroupType> = {};
-      for (const member of (memberRows ?? []) as { group_id: string; artist_id: string | null }[]) {
+      const leaderByGroup = new Map<string, string>();
+      for (const member of (memberRows ?? []) as { group_id: string; artist_id: string | null; is_leader?: boolean }[]) {
         const type = typeByGroup.get(member.group_id);
         if (member.artist_id && type) nextTypes[member.artist_id] = type;
+        if (member.is_leader && member.artist_id) {
+          const leader = profiles.find((artist) => artist.id === member.artist_id);
+          if (leader) leaderByGroup.set(member.group_id, legalName(leader) || leader.email || "Contacto");
+        }
+      }
+      const nextContacts: Record<string, string> = {};
+      for (const member of (memberRows ?? []) as { group_id: string; artist_id: string | null }[]) {
+        const contact = leaderByGroup.get(member.group_id);
+        if (member.artist_id && contact) nextContacts[member.artist_id] = contact;
       }
       setGroupTypes(nextTypes);
+      setGroupContacts(nextContacts);
       setLoading(false);
     }
     void load();
@@ -257,6 +270,7 @@ export function ArtistDirectory() {
                       {groupBadge(groupTypes[artist.id])}
                     </span>
                   ) : null}
+                  {groupContacts[artist.id] ? <p className="text-xs text-muted-foreground">Contacto: {groupContacts[artist.id]}</p> : null}
                   <p className="text-xs text-muted-foreground">{artist.email}</p>
                 </td>
                 <td className="px-4 py-3">{categoryLabel(artist.main_category)}</td>

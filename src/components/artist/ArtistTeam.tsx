@@ -23,18 +23,16 @@ export function ArtistTeam() {
               key={person.id}
               className="border border-border bg-stage p-5 transition-colors duration-300 hover:border-primary/70"
             >
-              <div className="grid size-16 place-items-center rounded-full bg-linear-to-br from-primary/30 via-stage to-primary/10 p-[1px]">
-                <div className="grid size-full place-items-center rounded-full border border-primary/80 bg-stage text-sm tracking-[0.14em] text-foreground">
-                  {showPhoto ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={person.photo ?? ""} alt="" className="size-full rounded-full object-cover" />
-                  ) : (
-                    person.initials
-                  )}
-                </div>
+              <div className="grid size-16 place-items-center rounded-full bg-primary text-sm font-medium tracking-[0.14em] text-primary-foreground">
+                {showPhoto ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={person.photo ?? ""} alt="" className="size-full rounded-full object-cover" />
+                ) : (
+                  person.initials
+                )}
               </div>
               <h3 className="mt-4 font-display text-2xl">{person.name}</h3>
-              <p className="mt-1 text-xs uppercase tracking-[0.14em] text-primary">{tr(person.role.es, person.role.en)}</p>
+              <p className="mt-1 text-xs font-medium uppercase tracking-[0.14em] text-[#c41230]">{tr(person.role.es, person.role.en)}</p>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{tr(person.line.es, person.line.en)}</p>
               <a href={`mailto:${person.email}`} className="mt-4 inline-block text-sm underline decoration-primary underline-offset-4">
                 {person.email}

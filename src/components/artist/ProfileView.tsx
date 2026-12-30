@@ -63,13 +63,15 @@ export function ProfileView({
     <div>
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-4xl sm:text-5xl">{legalName(profile) || artistDisplayName(profile)}</h1>
+          <h1 className="profile-title font-display text-4xl sm:text-5xl">{legalName(profile) || artistDisplayName(profile)}</h1>
           {profile.artistic_name ? (
             <p className="mt-2 font-display text-xl italic text-foreground/80">
               {tr("Nombre artístico", "Stage name")}: {profile.artistic_name}
             </p>
           ) : null}
-          <p className="mt-2 text-sm uppercase tracking-[0.18em] text-muted-foreground">Vivo Talent Agency</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {[categoryLabel(profile.main_category), specialties.slice(0, 3).join(", ")].filter((item) => item && item !== "—").join(" · ")}
+          </p>
         </div>
         {onEdit ? (
           <button
@@ -196,22 +198,30 @@ export function ProfileView({
               </Block>
               <Block title={tr("Hoja de vida", "CV")}>
                 {profile.cv_url ? (
-                  <div className="flex flex-wrap items-center gap-4 text-sm">
-                    <span>{fileLabel(profile.cv_url)}</span>
-                    {cvHref ? (
-                      <>
-                        <a href={cvHref} target="_blank" rel="noopener noreferrer" className="underline decoration-primary underline-offset-4">
-                          {tr("Ver", "View")}
-                        </a>
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-4 text-sm">
+                      <span>{fileLabel(profile.cv_url)}</span>
+                      {cvHref ? (
                         <a href={cvHref} download className="underline decoration-primary underline-offset-4">
                           {tr("Descargar", "Download")}
                         </a>
+                      ) : (
+                        <button type="button" className="underline decoration-primary underline-offset-4" onClick={onOpenCv}>
+                          {tr("Ver", "View")}
+                        </button>
+                      )}
+                    </div>
+                    {cvHref ? (
+                      <>
+                        <iframe title={tr("Hoja de vida", "CV")} src={cvHref} className="hidden h-[80vh] w-full border border-border bg-white md:block" />
+                        <p className="text-sm text-muted-foreground md:hidden">
+                          {tr("Este navegador no muestra el PDF aquí.", "This browser does not show the PDF here.")}{" "}
+                          <a href={cvHref} download className="underline decoration-primary underline-offset-4">
+                            {tr("Descargar CV", "Download CV")}
+                          </a>
+                        </p>
                       </>
-                    ) : (
-                      <button type="button" className="underline decoration-primary underline-offset-4" onClick={onOpenCv}>
-                        {tr("Ver", "View")}
-                      </button>
-                    )}
+                    ) : null}
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">{tr("Todavía no hay CV.", "No CV yet.")}</p>

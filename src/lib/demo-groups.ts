@@ -8,6 +8,7 @@ type DemoMember = {
   email: string | null;
   status: "pending" | "accepted" | "rejected";
   role: "owner" | "member";
+  is_leader: boolean;
 };
 
 type DemoGroup = {
@@ -22,8 +23,8 @@ let groups: DemoGroup[] = [
 ];
 
 let members: DemoMember[] = [
-  { member_id: "demo-member-1", group_id: "demo-group-1", artist_id: "demo-artist-1", email: "lucia.mora@example.com", status: "accepted", role: "owner" },
-  { member_id: "demo-member-2", group_id: "demo-group-1", artist_id: "demo-artist-2", email: "marco.silva@example.com", status: "accepted", role: "member" },
+  { member_id: "demo-member-1", group_id: "demo-group-1", artist_id: "demo-artist-1", email: "lucia.mora@example.com", status: "accepted", role: "owner", is_leader: true },
+  { member_id: "demo-member-2", group_id: "demo-group-1", artist_id: "demo-artist-2", email: "marco.silva@example.com", status: "accepted", role: "member", is_leader: false },
 ];
 
 function artistName(artistId: string | null, email: string | null) {
@@ -49,6 +50,7 @@ function membershipFor(artistId: string): GroupMembership | null {
         name: artistName(member.artist_id, member.email),
         email: member.email,
         status: member.status,
+        is_leader: member.is_leader,
       })),
   };
 }
@@ -86,6 +88,16 @@ export function demoAcceptedGroupTypes() {
   return map;
 }
 
+export function demoGroupContacts() {
+  const map = new Map<string, string>();
+  for (const member of members) {
+    if (member.status !== "accepted" || !member.artist_id) continue;
+    const leader = members.find((item) => item.group_id === member.group_id && item.is_leader && item.status === "accepted");
+    if (leader) map.set(member.artist_id, artistName(leader.artist_id, leader.email));
+  }
+  return map;
+}
+
 export function demoRequestGroup(artistId: string, email: string | null, type: GroupType, emails: string[], name: string) {
   if (members.some((member) => member.artist_id === artistId && member.status === "accepted")) {
     throw new Error("Ya perteneces a una pareja o grupo. Sal primero para crear otro vínculo.");
@@ -94,7 +106,7 @@ export function demoRequestGroup(artistId: string, email: string | null, type: G
   groups = [...groups, { id, type, name: name.trim() || null, created_by: artistId }];
   members = [
     ...members,
-    { member_id: `${id}-owner`, group_id: id, artist_id: artistId, email, status: "accepted", role: "owner" },
+    { member_id: `${id}-owner`, group_id: id, artist_id: artistId, email, status: "accepted", role: "owner", is_leader: true },
     ...emails.map((item, index) => {
       const partner = DEMO_ARTISTS.find((artist) => artist.email?.toLowerCase() === item.toLowerCase());
       return {
@@ -104,6 +116,7 @@ export function demoRequestGroup(artistId: string, email: string | null, type: G
         email: item.toLowerCase(),
         status: "pending" as const,
         role: "member" as const,
+        is_leader: false,
       };
     }),
   ];
@@ -112,7 +125,7 @@ export function demoRequestGroup(artistId: string, email: string | null, type: G
 
 export function demoRespondInvite(artistId: string, email: string | null, memberId: string, accept: boolean) {
   members = members.map((member) =>
-    member.member_id === memberId ? { ...member, artist_id: artistId, email, status: accept ? "accepted" : "rejected" } : member,
+    member.member_id === memberId ? { ...member, artist_id: artistId, email, status: accept ? "accepted" : "rejected", is_leader: false } : member,
   );
   return demoGroupState(artistId, email);
 }
@@ -123,6 +136,9 @@ export function demoLeaveGroup(artistId: string, email: string | null, groupId: 
   if (accepted.length < 2) {
     groups = groups.filter((group) => group.id !== groupId);
     members = members.filter((member) => member.group_id !== groupId);
+  } else if (!accepted.some((member) => member.is_leader)) {
+    const next = accepted[0];
+    members = members.map((member) => (member.member_id === next.member_id ? { ...member, is_leader: true } : member));
   }
   return demoGroupState(artistId, email);
 }
@@ -142,6 +158,7 @@ export function demoLinkArtists(artistIds: string[], type: GroupType, name: stri
       email: DEMO_ARTISTS.find((artist) => artist.id === artistId)?.email ?? null,
       status: "accepted" as const,
       role: index === 0 ? ("owner" as const) : ("member" as const),
+      is_leader: index === 0,
     })),
   ];
   return membershipFor(artistIds[0]);
@@ -159,5 +176,16 @@ export function demoUnlinkMember(memberId: string) {
   if (accepted.length < 2) {
     groups = groups.filter((group) => group.id !== target.group_id);
     members = members.filter((member) => member.group_id !== target.group_id);
+  } else if (!accepted.some((member) => member.is_leader)) {
+    const next = accepted[0];
+    members = members.map((member) => (member.member_id === next.member_id ? { ...member, is_leader: true } : member));
   }
+}
+
+export function demoTransferLeader(memberId: string) {
+  const target = members.find((member) => member.member_id === memberId && member.status === "accepted");
+  if (!target) return;
+  members = members.map((member) =>
+    member.group_id === target.group_id ? { ...member, is_leader: member.member_id === memberId } : member,
+  );
 }
