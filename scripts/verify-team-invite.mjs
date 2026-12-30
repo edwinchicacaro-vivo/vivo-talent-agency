@@ -37,6 +37,10 @@ async function verifyOutgoingRequest() {
   assert(!source.includes("code_challenge"), "team-invite.ts must not send a PKCE code_challenge");
   assert(source.includes("create_user: true"), "invite request must allow creating the invited user");
   assert(source.includes("/equipo/crear-contrasena"), "invite redirect must land on the set-password page");
+  assert(source.includes("/api/admin/team/invite"), "the browser must send invitations through the server route");
+  const route = readFileSync(new URL("../src/app/api/admin/team/invite/route.ts", import.meta.url), "utf8");
+  assert(route.includes("is_superadmin"), "the invite route must verify the caller is a superadmin");
+  assert(!route.includes("is_authorized_team_email"), "the invite route must not call is_authorized_team_email");
 
   const pkce = await captureOtp("pkce");
   const implicit = await captureOtp("implicit");

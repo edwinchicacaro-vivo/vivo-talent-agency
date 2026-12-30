@@ -4,7 +4,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { WorkThemeProvider } from "@/lib/work-theme";
 
 export const metadata: Metadata = {
-  title: "Panel del equipo — Vivo Talent Agency",
+  title: "Panel del equipo",
   description: "Acceso privado del equipo de Vivo Talent Agency.",
   robots: { index: false },
 };

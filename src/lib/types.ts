@@ -223,6 +223,11 @@ export type ArtistProfile = {
   cv_url: string | null;
   bio?: string | null;
   custom_fields?: Record<string, string | number | boolean | string[] | null> | null;
+  terms_accepted_at?: string | null;
+  privacy_accepted_at?: string | null;
+  sensitive_data_accepted_at?: string | null;
+  legal_policy_version?: string | null;
+  guardian_authorized_at?: string | null;
   created_at?: string | null;
   updated_at?: string | null;
 };

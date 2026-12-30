@@ -8,6 +8,7 @@ Sitio de Vivo Talent Agency en Next.js (App Router). El diseño proviene del pro
 - `/postulate` — portal de artistas
 - `/acceso` — entrada solo para artistas
 - `/register`, `/login`, `/perfil` — registro, acceso y ficha de artista (Supabase)
+- `/privacidad`, `/terminos` — política de datos y términos de uso
 - `/equipo` — acceso del equipo
 - `/equipo/crear-contrasena` — el colaborador elige su contraseña desde el correo de invitación
 - `/recuperar-contrasena`, `/restablecer-contrasena` — recuperación de contraseña
@@ -39,6 +40,19 @@ Las migraciones están en `supabase/migrations/`. Aplícalas en el proyecto desp
 4. `20261228234500_team_access.sql`
 5. `20261229001000_team_self_signup.sql`
 6. `20261229003000_team_roles_and_invites.sql`
+
+Migraciones aditivas de esta entrega (se pueden aplicar en vivo):
+
+- `20261230230000_legal_consent.sql`
+- `20261230231000_fk_indexes.sql`
+
+Pendientes al merge, porque restringen permisos o límites del almacenamiento actual:
+
+- `20261230232000_storage_limits.sql`
+- `20261230233000_permissions_hardening.sql`
+- `20261230234000_offer_interests_select.sql`
+
+Ajustes de Auth pendientes al merge: longitud mínima de contraseña 8 y protección de contraseñas filtradas (esta última requiere plan Pro de Supabase).
 
 Después de aplicarlas:
 

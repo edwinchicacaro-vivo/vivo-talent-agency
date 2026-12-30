@@ -7,6 +7,7 @@ import { UnsavedGuard } from "@/components/artist/UnsavedGuard";
 import { useAdminAccess } from "@/lib/admin-access";
 import { isDemoMode } from "@/lib/demo";
 import { compressSiteImage, isAllowedSiteImage } from "@/lib/site-image";
+import { SITE_IMAGE_MAX_BYTES, formatMb } from "@/lib/uploads";
 import { DEMO_SITE_CONTENT_KEY, useSiteContent, type SiteContentRow } from "@/lib/site-content";
 import {
   FOCUS_POSITION,
@@ -106,7 +107,9 @@ export function SiteContentAdmin() {
     setError("");
     try {
       if (!isAllowedSiteImage(file)) throw new Error("Usa una imagen JPG, PNG o WEBP.");
+      if (file.size > SITE_IMAGE_MAX_BYTES * 4) throw new Error(`La imagen supera el máximo de ${formatMb(SITE_IMAGE_MAX_BYTES)} después de comprimir, o es demasiado grande para procesarla.`);
       const blob = await compressSiteImage(file, field.maxEdge ?? 1920);
+      if (blob.size > SITE_IMAGE_MAX_BYTES) throw new Error(`La imagen supera el máximo de ${formatMb(SITE_IMAGE_MAX_BYTES)}.`);
       const preview = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result));
@@ -155,7 +158,9 @@ export function SiteContentAdmin() {
     setError("");
     try {
       if (!isAllowedSiteImage(file)) throw new Error("Usa una imagen JPG, PNG o WEBP.");
+      if (file.size > SITE_IMAGE_MAX_BYTES * 4) throw new Error(`La imagen supera el máximo de ${formatMb(SITE_IMAGE_MAX_BYTES)} después de comprimir, o es demasiado grande para procesarla.`);
       const blob = await compressSiteImage(file, gallery.maxEdge);
+      if (blob.size > SITE_IMAGE_MAX_BYTES) throw new Error(`La imagen supera el máximo de ${formatMb(SITE_IMAGE_MAX_BYTES)}.`);
       const preview = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result));

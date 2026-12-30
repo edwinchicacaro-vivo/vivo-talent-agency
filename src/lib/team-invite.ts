@@ -19,40 +19,31 @@ export function teamInviteRedirectTo(origin: string) {
 }
 
 export async function sendTeamInvite(email: string) {
-  const normalized = email.trim().toLowerCase();
-  const { data: authorized, error: authError } = await supabase.rpc("is_authorized_team_email", {
-    check_email: normalized,
-  });
-  if (authError) return { ok: false as const, error: authError.message };
-  if (!authorized) {
-    return { ok: false as const, error: "Este correo no está autorizado como equipo." };
-  }
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return { ok: false as const, error: "Sesión no válida." };
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !anonKey) {
-    return { ok: false as const, error: "Faltan las variables de Supabase." };
-  }
-
-  const redirectTo = teamInviteRedirectTo(window.location.origin);
-  const response = await fetch(`${supabaseUrl}/auth/v1/otp?redirect_to=${encodeURIComponent(redirectTo)}`, {
+  const response = await fetch("/api/admin/team/invite", {
     method: "POST",
     headers: {
-      apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
       "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify(teamInviteOtpBody(normalized)),
+    body: JSON.stringify({
+      email: email.trim().toLowerCase(),
+      origin: window.location.origin,
+    }),
   });
 
+  let payload: { error?: string } = {};
+  try {
+    payload = (await response.json()) as { error?: string };
+  } catch {
+    payload = {};
+  }
+
   if (!response.ok) {
-    let message = "No se pudo enviar la invitación.";
-    try {
-      const payload = (await response.json()) as { msg?: string; error_description?: string; message?: string };
-      message = payload.msg || payload.error_description || payload.message || message;
-    } catch {
-      // Keep the default message when the error body is not JSON.
-    }
+    const message = payload.error || "No se pudo enviar la invitación.";
     if (isRateLimitError(message) || response.status === 429) {
       return {
         ok: false as const,

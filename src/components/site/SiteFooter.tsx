@@ -37,6 +37,12 @@ export function SiteFooter() {
             <Link href="/postulate" className="text-foreground underline decoration-primary decoration-2 underline-offset-8">
               {l(text("contact.apply"))}
             </Link>
+            <Link href="/privacidad" className={`text-muted-foreground ${link}`}>
+              {l({ es: "Privacidad", en: "Privacy" })}
+            </Link>
+            <Link href="/terminos" className={`text-muted-foreground ${link}`}>
+              {l({ es: "Términos", en: "Terms" })}
+            </Link>
           </div>
         </div>
 
